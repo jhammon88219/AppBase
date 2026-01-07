@@ -22,7 +22,7 @@
         <ListView Grid.Row="1"
                   x:Name="TestListView"
                   ItemsSource="{x:Bind ViewModel.Items}"
-                  SelectionChanged="TestListView_OnSelectionChanged">
+                  SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
                     <TextBlock Text="{x:Bind}" 
@@ -30,7 +30,6 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
-        
         
     </Grid>
 </Page>
