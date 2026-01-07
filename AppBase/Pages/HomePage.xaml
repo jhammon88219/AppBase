@@ -7,8 +7,30 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       mc:Ignorable="d">
 
-    <Grid>
-        <TextBlock Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
-                   Style="{StaticResource TitleTextBlockStyle}"/>
+    <Grid Padding="20">
+        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <TextBlock Grid.Row="0"
+                   Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
+                   Style="{StaticResource TitleTextBlockStyle}"
+                   Margin="0,0,0,20"/>
+
+        <ListView Grid.Row="1"
+                  x:Name="TestListView"
+                  ItemsSource="{x:Bind ViewModel.Items}"
+                  SelectionChanged="TestListView_OnSelectionChanged">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{x:Bind}" 
+                               Padding="10"/>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        
+        
     </Grid>
 </Page>
