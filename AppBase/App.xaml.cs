@@ -1,6 +1,8 @@
 ﻿using AppBase.Pages;
+using AppBase.Pages.Examples;
 using AppBase.Services.Navigation;
 using AppBase.ViewModels;
+using AppBase.ViewModels.Examples;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using System;
@@ -33,12 +35,14 @@ namespace AppBase
 			services.AddTransient<HomeViewModel>();
 			services.AddTransient<SettingsViewModel>();
 			services.AddTransient<AboutViewModel>();
+			services.AddTransient<ExampleDetailViewModel>();
 
 			// Pages
 			services.AddTransient<NavigationShellPage>();
 			services.AddTransient<HomePage>();
 			services.AddTransient<SettingsPage>();
 			services.AddTransient<AboutPage>();
+			services.AddTransient<ExampleDetailPage>();
 
 			return services.BuildServiceProvider();
 		}

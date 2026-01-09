@@ -12,10 +12,17 @@ namespace AppBase.Pages
 		public HomePage(HomeViewModel viewModel)
 		{
 			ViewModel = viewModel;
-
 			InitializeComponent();
-
 			this.DataContext = ViewModel;
+		}
+
+		private void TestListView_OnItemClick(object sender, ItemClickEventArgs e)
+		{
+			if (e.ClickedItem is string itemName)
+			{
+				// Navigate to Detail page with the item name as a parameter
+				ViewModel.NavigationService.NavigateTo("Detail", itemName);
+			}
 		}
 	}
 }

@@ -6,7 +6,10 @@ namespace AppBase.ViewModels
 {
 	public partial class HomeViewModel : ObservableObject
 	{
-		[ObservableProperty] private string _pageTitle = "Home";
+		private readonly INavigationService _navigationService;
+
+		[ObservableProperty]
+		private string _pageTitle = "Home";
 
 		[ObservableProperty]
 		[property: ResetOnNavigate]
@@ -14,8 +17,12 @@ namespace AppBase.ViewModels
 
 		public ObservableCollection<string> Items { get; }
 
-		public HomeViewModel()
+		public INavigationService NavigationService => _navigationService;
+
+		public HomeViewModel(INavigationService navigationService)
 		{
+			_navigationService = navigationService;
+
 			Items = new ObservableCollection<string>();
 			for (int i = 1; i <= 50; i++)
 			{

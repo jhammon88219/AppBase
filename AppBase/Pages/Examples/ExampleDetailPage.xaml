@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="AppBase.Pages.Examples.ExampleDetailPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="using:AppBase.Pages.Examples"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d">
+
+    <Grid Padding="40">
+        <StackPanel Spacing="20" MaxWidth="600">
+            
+            <TextBlock Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
+                       Style="{StaticResource TitleTextBlockStyle}"/>
+
+            <TextBlock Text="Navigation Parameter Demo"
+                       Style="{StaticResource SubtitleTextBlockStyle}"/>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="20">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Selected Item:"
+                               FontWeight="SemiBold"/>
+                    <TextBlock Text="{x:Bind ViewModel.ItemName, Mode=OneWay}"
+                               Style="{StaticResource SubtitleTextBlockStyle}"
+                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                    
+                    <TextBlock Text="{x:Bind ViewModel.ItemDescription, Mode=OneWay}"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                <Run Text="💡 "/>
+                <Run Text="This page demonstrates the ReceivesParameters feature. The item name was passed as a parameter during navigation."/>
+            </TextBlock>
+
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                <Run Text="Click the back button to return to Home. Your scroll position and any selections will be preserved due to page caching!"/>
+            </TextBlock>
+
+        </StackPanel>
+    </Grid>
+</Page>

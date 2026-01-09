@@ -15,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Pages\AboutPage.xaml" />
+    <None Remove="Pages\Examples\ExampleDetailPage.xaml" />
     <None Remove="Pages\HomePage.xaml" />
     <None Remove="Pages\NavigationShellPage.xaml" />
     <None Remove="Pages\SettingsPage.xaml" />
@@ -66,6 +67,11 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="Pages\HomePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Pages\Examples\ExampleDetailPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
