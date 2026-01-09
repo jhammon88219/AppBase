@@ -18,5 +18,12 @@ namespace AppBase.Services.Navigation
 		/// and state preservation.
 		/// </summary>
 		public PageCacheMode CacheMode { get; init; } = PageCacheMode.Enabled;
+
+		/// <summary>
+		/// Indicates whether this page can receive navigation parameters.
+		/// Pages with this set to true should implement INavigationParameterReceiver.
+		/// Default is false.
+		/// </summary>
+		public bool ReceivesParameters { get; init; } = false;
 	}
 }

@@ -10,5 +10,6 @@ namespace AppBase.Services.Navigation
 		public required int Order { get; init; }
 		public bool IsFooter { get; init; }
 		public PageCacheMode CacheMode { get; init; } = PageCacheMode.Enabled;
+		public bool ReceivesParameters { get; init; } = false;
 	}
 }
