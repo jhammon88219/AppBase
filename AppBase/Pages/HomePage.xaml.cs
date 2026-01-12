@@ -4,7 +4,12 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace AppBase.Pages
 {
-	[NavigationPage(Key = "Home", DisplayName = "Home", Icon = Symbol.Home, Order = 1, IsFooter = false, CacheMode = PageCacheMode.Enabled)]
+	[NavigationPage(Key = "Home",
+		            DisplayName = "Home",
+		            Icon = Symbol.Home, Order = 1,
+		            IsFooter = false,
+		            CacheMode = PageCacheMode.Enabled,
+		            ReceivesParameters = false)]
 	public sealed partial class HomePage : Page
 	{
 		public HomeViewModel ViewModel { get; }
@@ -21,7 +26,7 @@ namespace AppBase.Pages
 			if (e.ClickedItem is string itemName)
 			{
 				// Navigate to Detail page with the item name as a parameter
-				ViewModel.NavigationService.NavigateTo("Detail", itemName);
+				ViewModel.NavigationService.NavigateTo("ExDetail", itemName);
 			}
 		}
 	}

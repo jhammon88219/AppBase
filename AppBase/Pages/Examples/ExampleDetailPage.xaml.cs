@@ -4,11 +4,15 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace AppBase.Pages.Examples
 {
-	/// <summary>
-	/// An empty page that can be used on its own or navigated to within a Frame.
-	/// </summary>
-	[NavigationPage(Key = "ExDetail", DisplayName = "ExDetail", Icon = Symbol.Document, Order = 2, IsFooter = false, ReceivesParameters = true)]
-	public sealed partial class ExampleDetailPage : Page
+	// PAGE DECORATION
+	[NavigationPage(Key = "ExDetail",
+		            DisplayName = "ExDetail",
+		            Icon = Symbol.Document,
+		            Order = 2,
+		            IsFooter = false,
+		            CacheMode = PageCacheMode.Enabled,
+					ReceivesParameters = true)]
+	public sealed partial class ExampleDetailPage : Page, INavigationParameterReceiver
 	{
 		public ExampleDetailViewModel ViewModel { get; }
 
