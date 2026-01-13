@@ -24,6 +24,10 @@ namespace AppBase.Services.Navigation
 		/// </summary>
 		bool CanGoBack { get; }
 		/// <summary>
+		/// Gets the current depth of the back navigation stack.
+		/// </summary>
+		int BackStackDepth { get; }
+		/// <summary>
 		/// Initializes the navigation service with the Frame and NavigationView controls.
 		/// Call this once from ShellPage after controls are loaded.
 		/// </summary>
@@ -87,6 +91,7 @@ namespace AppBase.Services.Navigation
 		public IReadOnlyList<NavigationItem> MainNavigationItems => _mainNavigationItems;
 		public IReadOnlyList<NavigationItem> FooterNavigationItems => _footerNavigationItems;
 		public bool CanGoBack => _backStack.Count > 0;
+		public int BackStackDepth => _backStack.Count;
 
 		/* Public Methods */
 		public void Initialize(Frame frame, NavigationView navigationView)
