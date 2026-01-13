@@ -7,38 +7,232 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       mc:Ignorable="d">
 
-    <Grid Padding="20">
-        
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        
-        <TextBlock Grid.Row="0"
-                   Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
-                   Style="{StaticResource TitleTextBlockStyle}"
-                   Margin="0,0,0,10"/>
+    <ScrollViewer>
+        <StackPanel Padding="20" Spacing="24">
 
-        <TextBlock Grid.Row="1"
-                   Text="Click any item to navigate to the Detail page with that item as a parameter"
-                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                   Margin="0,0,0,20"/>
+            <!-- Page Title -->
+            <TextBlock Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
+                       Style="{StaticResource TitleTextBlockStyle}"/>
 
-        <ListView Grid.Row="2"
-                  x:Name="TestListView"
-                  ItemsSource="{x:Bind ViewModel.Items}"
-                  SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}"
-                  IsItemClickEnabled="True"
-                  ItemClick="TestListView_OnItemClick">
-            <ListView.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                    <Grid Padding="12,8">
-                        <TextBlock Text="{x:Bind}" />
+            <TextBlock Text="This page demonstrates all navigation features included in this template. Delete this page or customize it as your starting point."
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       MaxWidth="800"
+                       HorizontalAlignment="Left"/>
+
+            <!-- Basic Navigation Section -->
+            <StackPanel Spacing="12">
+                <TextBlock Text="Basic Navigation"
+                           Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="Navigate to different pages in your application"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Navigate to Detail Page"
+                            Command="{x:Bind ViewModel.NavigateToDetailCommand}"
+                            Style="{StaticResource AccentButtonStyle}"/>
+                    <Button Content="Navigate to Settings"
+                            Command="{x:Bind ViewModel.NavigateToSettingsCommand}"/>
+                    <Button Content="Navigate to About"
+                            Command="{x:Bind ViewModel.NavigateToAboutCommand}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Parameter Passing Section -->
+            <StackPanel Spacing="12">
+                <TextBlock Text="Parameter Passing"
+                           Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="Pass data between pages during navigation"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                <!-- String Parameter Example -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Example 1: Pass a string parameter"
+                               FontWeight="SemiBold"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="StringParameterBox"
+                                 PlaceholderText="Enter text to pass..."
+                                 Width="250"
+                                 Text="{x:Bind ViewModel.StringParameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="Send to Detail Page"
+                                Command="{x:Bind ViewModel.NavigateWithStringParameterCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Complex Object Parameter Example -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Example 2: Pass a complex object parameter"
+                               FontWeight="SemiBold"/>
+                    <Grid ColumnSpacing="8" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="250"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   Text="Name:"
+                                   VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="0" Grid.Column="1"
+                                 Text="{x:Bind ViewModel.ComplexName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 PlaceholderText="Enter name..."/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0"
+                                   Text="Value:"
+                                   VerticalAlignment="Center"/>
+                        <NumberBox Grid.Row="1" Grid.Column="1"
+                                   Value="{x:Bind ViewModel.ComplexValue, Mode=TwoWay}"
+                                   SpinButtonPlacementMode="Inline"
+                                   Minimum="0"
+                                   Maximum="100"/>
+
+                        <Button Grid.Row="2" Grid.Column="1"
+                                Content="Send Complex Object to Detail"
+                                Command="{x:Bind ViewModel.NavigateWithComplexParameterCommand}"
+                                HorizontalAlignment="Left"/>
                     </Grid>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
-        
-    </Grid>
+                </StackPanel>
+
+                <!-- ListView Parameter Example -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Example 3: ListView item navigation (with [ResetOnNavigate])"
+                               FontWeight="SemiBold"/>
+                    <TextBlock Text="Click any item to navigate to Detail page. Notice SelectedItem resets when you return."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                    <ListView x:Name="TestListView"
+                              ItemsSource="{x:Bind ViewModel.Items}"
+                              SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}"
+                              IsItemClickEnabled="True"
+                              ItemClick="TestListView_OnItemClick"
+                              MaxHeight="200"
+                              BorderThickness="1"
+                              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid Padding="12,8">
+                                    <TextBlock Text="{x:Bind}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Back Navigation Section -->
+            <StackPanel Spacing="12">
+                <TextBlock Text="Back Navigation"
+                           Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="Navigate backwards through your navigation history"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="16">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Stack Depth:"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock Text="{x:Bind ViewModel.BackStackDepth, Mode=OneWay}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Can Go Back:"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock Text="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"/>
+                        </StackPanel>
+                        <Button Content="Go Back"
+                                Command="{x:Bind ViewModel.GoBackCommand}"
+                                IsEnabled="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Code Examples Section -->
+            <StackPanel Spacing="12">
+                <TextBlock Text="Code Examples"
+                           Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="How to use these features in your code"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                <Expander Header="View Navigation Service Usage Examples"
+                          HorizontalAlignment="Stretch"
+                          IsExpanded="False">
+                    <StackPanel Spacing="12" Padding="12">
+                        <!-- Example 1 -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Basic Navigation:" FontWeight="SemiBold"/>
+                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    Padding="12"
+                                    CornerRadius="4">
+                                <TextBlock FontFamily="Consolas" TextWrapping="Wrap">
+                                    <Run Text="_navigationService.NavigateTo(&quot;ExDetail&quot;);"/>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Example 2 -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Navigation with String Parameter:" FontWeight="SemiBold"/>
+                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    Padding="12"
+                                    CornerRadius="4">
+                                <TextBlock FontFamily="Consolas" TextWrapping="Wrap">
+                                    <Run Text="_navigationService.NavigateTo(&quot;ExDetail&quot;, &quot;Hello World&quot;);"/>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Example 3 -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Navigation with Complex Object:" FontWeight="SemiBold"/>
+                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    Padding="12"
+                                    CornerRadius="4">
+                                <TextBlock FontFamily="Consolas" TextWrapping="Wrap">
+                                    <Run Text="var data = new MyDataObject { Name = &quot;Test&quot;, Value = 42 };"/><LineBreak/>
+                                    <Run Text="_navigationService.NavigateTo(&quot;ExDetail&quot;, data);"/>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Example 4 -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Go Back:" FontWeight="SemiBold"/>
+                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    Padding="12"
+                                    CornerRadius="4">
+                                <TextBlock FontFamily="Consolas" TextWrapping="Wrap">
+                                    <Run Text="if (_navigationService.CanGoBack)"/><LineBreak/>
+                                    <Run Text="{"/><LineBreak/>
+                                    <Run Text="    _navigationService.GoBack();"/><LineBreak/>
+                                    <Run Text="}"/>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Example 5 -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Using [ResetOnNavigate] Attribute:" FontWeight="SemiBold"/>
+                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    Padding="12"
+                                    CornerRadius="4">
+                                <TextBlock FontFamily="Consolas" TextWrapping="Wrap">
+                                    <Run Text="[ObservableProperty]"/><LineBreak/>
+                                    <Run Text="[property: ResetOnNavigate]"/><LineBreak/>
+                                    <Run Text="private string? _selectedItem;"/>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
 </Page>
