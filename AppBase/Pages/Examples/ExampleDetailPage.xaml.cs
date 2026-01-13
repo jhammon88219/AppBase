@@ -23,6 +23,7 @@ namespace AppBase.Pages.Examples
 			this.DataContext = ViewModel;
 		}
 
+		// NAV PARAMETERS
 		public void ReceiveParameters(object? parameter)
 		{
 			if (parameter is string itemName)
