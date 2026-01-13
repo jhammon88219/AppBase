@@ -209,7 +209,7 @@
                                     CornerRadius="4">
                                 <TextBlock FontFamily="Consolas" TextWrapping="Wrap">
                                     <Run Text="if (_navigationService.CanGoBack)"/><LineBreak/>
-                                    <Run Text="{"/><LineBreak/>
+                                    <Run Text=""/><LineBreak/>
                                     <Run Text="    _navigationService.GoBack();"/><LineBreak/>
                                     <Run Text="}"/>
                                 </TextBlock>
