@@ -1,545 +1,257 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using AppBase.Pages;
+using AppBase.Services.Dialog;
+using AppBase.Services.Navigation.Interfaces;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AppBase.Services.Navigation
 {
 	public interface INavigationService
 	{
+
 		/// <summary>
-		/// Gets the list of main menu navigation items (discovered from [NavigationPage] attributes).
+		/// Checks if navigation back can happen.
 		/// </summary>
-		IReadOnlyList<NavigationItem> MainNavigationItems { get; }
+		bool CanNavigateBack { get;}
 		/// <summary>
-		/// Gets the list of footer navigation items (discovered from [NavigationPage] attributes).
+		/// The currently displayed Page.
 		/// </summary>
-		IReadOnlyList<NavigationItem> FooterNavigationItems { get; }
+		string? CurrentPageKey { get;}
+
 		/// <summary>
-		/// Gets a value indicating whether backward navigation is possible.
+		/// Init. the Nav. service with the required Frame and optional NavigationView.
 		/// </summary>
-		bool CanGoBack { get; }
+		/// <param name="frame"></param>
+		/// <param name="navigationView"></param>
+		void Initialize(Frame frame, NavigationView? navigationView = null);
 		/// <summary>
-		/// Gets the current depth of the back navigation stack.
+		/// Navigate to the desired Page by PageKey, with an optional nav parameter and the ability to clear the back stack.
 		/// </summary>
-		int BackStackDepth { get; }
+		/// <param name="pageKey"></param>
+		/// <param name="parameter"></param>
+		/// <param name="clearStack"></param>
+		/// <returns></returns>
+		Task<bool> NavigateToAsync(string pageKey, object? parameter = null, bool clearStack = false);
 		/// <summary>
-		/// Initializes the navigation service with the Frame and NavigationView controls.
-		/// Call this once from ShellPage after controls are loaded.
+		/// Navigate to the previous Page with the back button.
 		/// </summary>
-		void Initialize(Frame frame, NavigationView navigationView);
+		/// <returns></returns>
+		Task<bool> GoBackAsync();
+
 		/// <summary>
-		/// Navigates to the page registered with the specified key.
+		/// Fires when navigation to a new Page completes. Passes the new PageKey.
 		/// </summary>
-		/// <param name="pageKey">The unique key from [NavigationPage(Key = "...")]</param>
-		/// <param name="parameter">Optional parameter to pass to the target page. 
-		/// The page must have ReceivesParameters = true and implement INavigationParameterReceiver.</param>
-		/// <returns>True if navigation succeeded; otherwise, false.</returns>
-		bool NavigateTo(string pageKey, object? parameter = null);
-		/// <summary>
-		/// Navigates backward in the navigation stack.
-		/// </summary>
-		/// <returns>True if navigation succeeded; otherwise, false.</returns>
-		bool GoBack();
-		/// <summary>
-		/// Raised after navigation occurs (forward or back).
-		/// </summary>
-		event EventHandler? Navigated;
+		event EventHandler<string>? Navigated;
 	}
 
-	public sealed class NavigationService : INavigationService
+	public class NavigationService : INavigationService
 	{
-		/* Dependencies */
-		private readonly IServiceProvider _serviceProvider;
+		// Private Fields
 		private readonly ILogger<NavigationService> _logger;
-
-		/* Page Registry - Maps page keys to their types and metadata */
-		private readonly Dictionary<string, Type> _pageRegistry = new();
-		private readonly Dictionary<string, NavigationItem> _navigationItemRegistry = new();
-		private readonly List<NavigationItem> _mainNavigationItems = [];
-		private readonly List<NavigationItem> _footerNavigationItems = [];
-
-		/* Page Cache - Maps page keys to (page instance, last parameter) tuples */
-		private readonly Dictionary<string, (Page page, object? parameter)> _pageCache = new();
-
-		/* Navigation State */
-		private readonly Stack<(string pageKey, object? parameter)> _backStack = new();
-		private string? _currentPageKey;
-		private object? _currentParameter;
-		private Page? _currentPage;
+		private readonly IDialogService _dialogService;
+		private readonly IServiceProvider _serviceProvider;
 		private Frame? _frame;
 		private NavigationView? _navigationView;
+		private readonly SemaphoreSlim _semaphore = new SemaphoreSlim(1, 1);
+		private readonly Dictionary<string, Type> _pageRegistry = new();
+		private string? _currentPageKey;
 
-		/* Events */
-		public event EventHandler? Navigated;
+		// Public Fields (Inerface)
+		public bool CanNavigateBack => _frame?.CanGoBack ?? false;
+		public string? CurrentPageKey => _currentPageKey;
 
-		/* Ctor */
-		public NavigationService(IServiceProvider serviceProvider,
-								 ILogger<NavigationService> logger)
+		// Construtor
+		public NavigationService(ILogger<NavigationService> logger, IDialogService dialogService, IServiceProvider serviceProvider)
 		{
-			_serviceProvider = serviceProvider;
 			_logger = logger;
-
-			DiscoverNavigationPages();
+			_dialogService = dialogService;
+			_serviceProvider = serviceProvider;
 		}
 
-		/* Properties */
-		public IReadOnlyList<NavigationItem> MainNavigationItems => _mainNavigationItems;
-		public IReadOnlyList<NavigationItem> FooterNavigationItems => _footerNavigationItems;
-		public bool CanGoBack => _backStack.Count > 0;
-		public int BackStackDepth => _backStack.Count;
-
-		/* Public Methods */
-		public void Initialize(Frame frame, NavigationView navigationView)
+		// Public Members (Interface)
+		public void Initialize(Frame frame, NavigationView? navigationView = null)
 		{
-			_frame = frame;
-			_navigationView = navigationView;
+			// Frame is required
+			if (frame == null)
+			{
+				_logger.LogError("NavigationService.Initialize called with null frame.");
+				throw new ArgumentNullException(nameof(frame));
+			}
 
-			PopulateNavigationView();
+			// Store references
+			_frame = frame;
+			_navigationView = navigationView;  // Can be null, that's fine
 
 			_logger.LogInformation("NavigationService initialized.");
+			RegisterPages();
 		}
-		public bool NavigateTo(string pageKey, object? parameter = null)
+		public async Task<bool> NavigateToAsync(string pageKey, object? parameter = null, bool clearStack = false)
 		{
-			var pageType = _pageRegistry.GetValueOrDefault(pageKey);
-
-			if (pageType is null)
+			// 1. Validate page exists
+			if (!_pageRegistry.TryGetValue(pageKey, out Type? pageType))
 			{
-				_logger.LogError("Navigation failed: No page registered with key '{PageKey}'.", pageKey);
-				throw new ArgumentException($"Navigation failed: No page registered with key '{pageKey}'.", nameof(pageKey));
-			}
-
-			if (_frame is null)
-			{
-				_logger.LogError("Navigation failed: NavigationService has not been initialized. Call Initialize() first.");
-				throw new InvalidOperationException("Navigation failed: NavigationService has not been initialized. Call Initialize() first.");
-			}
-
-			var navigationItem = _navigationItemRegistry[pageKey];
-
-			// Skip navigation if already on same page with same parameter
-			if (_frame.Content?.GetType() == pageType &&
-				_currentPageKey == pageKey &&
-				Equals(_currentParameter, parameter))
-			{
-				_logger.LogDebug("Navigation skipped: Already on page '{PageKey}' with same parameter.", pageKey);
+				_logger.LogError("Unknown page key: {PageKey}", pageKey);
 				return false;
 			}
 
-			// Build navigation context
-			var context = new NavigationContext
+			// 2. Thread safety
+			await _semaphore.WaitAsync();
+			try
 			{
-				SourcePageKey = _currentPageKey,
-				TargetPageKey = pageKey,
-				Parameter = parameter,
-				IsBackNavigation = false
-			};
+				// 3. Check navigation guard (is current page okay with leaving?)
+				if (_frame?.Content is Page currentPage && currentPage.DataContext is INavigationGuard guard)
+				{
+					NavigationBlocker? blocker = guard.GetNavigationBlocker();
+					if (blocker != null)
+					{
+						// Show dialog: "You have unsaved work. Leave anyway?"
+						DialogResult result = await _dialogService.ShowChoiceAsync(
+							blocker.Title,
+							blocker.Message,
+							"Stay",
+							"Leave",
+							"Cancel"
+						);
 
-			// Notify current page that we're leaving
-			if (_currentPage is not null)
-			{
-				NotifyNavigatingFrom(_currentPage, context);
+						if (result == DialogResult.Primary) // Stay
+						{
+							return false;
+						}
+						else if (result == DialogResult.Secondary && blocker.CancelWorkAsync != null) // Leave
+						{
+							await blocker.CancelWorkAsync();
+						}
+						else if (result == DialogResult.Cancel)
+						{
+							return false;
+						}
+					}
+				}
+
+				// 4. Clear back stack if requested
+				if (clearStack)
+				{
+					_frame?.BackStack.Clear();
+				}
+
+				// 5. Do the actual navigation (create page through DI)
+				Page? newPage = _serviceProvider.GetService(pageType) as Page;
+				if (newPage == null)
+				{
+					_logger.LogError("Could not create page: {PageKey}", pageKey);
+					return false;
+				}
+				_frame!.Content = newPage;
+
+				// 6. Update current page key
+				_currentPageKey = pageKey;
+
+				// 7. Call OnNavigatedToAsync if ViewModel supports it
+				if (newPage.DataContext is INavigationAware aware)
+				{
+					await aware.OnNavigatedToAsync(new NavigationContext(parameter));
+				}
+
+				// 8. Fire Navigated event
+				Navigated?.Invoke(this, pageKey);
+
+				// 9. Log and return success
+				_logger.LogInformation("Navigated to {PageKey}", pageKey);
+				return true;
 			}
-
-			// Push current page and parameter to back stack before navigating away
-			if (_currentPageKey is not null)
+			finally
 			{
-				_backStack.Push((_currentPageKey, _currentParameter));
-				_logger.LogDebug("Pushed '{PageKey}' to back stack. Stack depth: {Depth}", _currentPageKey, _backStack.Count);
+				_semaphore.Release();
 			}
-
-			// Get or create the page instance based on cache mode
-			var page = GetOrCreatePage(pageKey, pageType, navigationItem.CacheMode, parameter);
-
-			// Reset properties marked with [ResetOnNavigate]
-			ResetNavigationProperties(page);
-
-			// Pass parameters if the page accepts them
-			if (parameter is not null)
-			{
-				PassParametersToPage(page, pageKey, navigationItem, parameter);
-			}
-
-			// Set the page as the Frame's content
-			_frame.Content = page;
-			_currentPageKey = pageKey;
-			_currentParameter = parameter;
-			_currentPage = page;
-
-			// Notify new page that navigation completed
-			NotifyNavigatedTo(page, context);
-
-			_logger.LogInformation("Navigated to '{PageKey}' (cached: {IsCached}, parameter: {HasParameter}).",
-				pageKey, navigationItem.CacheMode == PageCacheMode.Enabled, parameter is not null);
-			UpdateSelectedItem(pageKey);
-			Navigated?.Invoke(this, EventArgs.Empty);
-
-			return true;
 		}
-		public bool GoBack()
+		public async Task<bool> GoBackAsync()
 		{
-			if (_frame is null)
+			// 1. Can we go back?
+			if (!CanNavigateBack)
 			{
-				_logger.LogError("GoBack failed: NavigationService has not been initialized. Call Initialize() first.");
-				throw new InvalidOperationException("GoBack failed: NavigationService has not been initialized. Call Initialize() first.");
-			}
-
-			if (_backStack.Count == 0)
-			{
-				_logger.LogDebug("GoBack skipped: No back stack available.");
+				_logger.LogWarning("GoBackAsync called but cannot go back.");
 				return false;
 			}
 
-			var (previousPageKey, previousParameter) = _backStack.Pop();
-			var pageType = _pageRegistry[previousPageKey];
-			var navigationItem = _navigationItemRegistry[previousPageKey];
-
-			// Build navigation context
-			var context = new NavigationContext
+			// 2. Thread safety
+			await _semaphore.WaitAsync();
+			try
 			{
-				SourcePageKey = _currentPageKey,
-				TargetPageKey = previousPageKey,
-				Parameter = previousParameter,
-				IsBackNavigation = true
-			};
+				// 3. Check navigation guard
+				if (_frame?.Content is Page currentPage && currentPage.DataContext is INavigationGuard guard)
+				{
+					NavigationBlocker? blocker = guard.GetNavigationBlocker();
+					if (blocker != null)
+					{
+						DialogResult result = await _dialogService.ShowChoiceAsync(
+							blocker.Title,
+							blocker.Message,
+							"Stay",
+							"Leave",
+							"Cancel"
+						);
 
-			// Notify current page that we're leaving
-			if (_currentPage is not null)
-			{
-				NotifyNavigatingFrom(_currentPage, context);
+						if (result == DialogResult.Primary) // Stay
+						{
+							return false;
+						}
+						else if (result == DialogResult.Secondary && blocker.CancelWorkAsync != null) // Leave
+						{
+							await blocker.CancelWorkAsync();
+						}
+						else if (result == DialogResult.Cancel)
+						{
+							return false;
+						}
+					}
+				}
+
+				// 4. Do the back navigation
+				_frame?.GoBack();
+
+				// 5. Update current page key (we need to figure out what page we're now on)
+				_currentPageKey = GetPageKeyFromType(_frame?.Content?.GetType());
+
+				// 6. Fire event, log, return
+				if (_currentPageKey != null)
+				{
+					Navigated?.Invoke(this, _currentPageKey);
+				}
+				_logger.LogInformation("Navigated back to {PageKey}", _currentPageKey);
+				return true;
 			}
-
-			// Get or create the page instance based on cache mode
-			var page = GetOrCreatePage(previousPageKey, pageType, navigationItem.CacheMode, previousParameter);
-
-			// Reset properties marked with [ResetOnNavigate]
-			ResetNavigationProperties(page);
-
-			// Pass parameters if the page accepts them
-			if (previousParameter is not null)
+			finally
 			{
-				PassParametersToPage(page, previousPageKey, navigationItem, previousParameter);
+				_semaphore.Release();
 			}
-
-			_frame.Content = page;
-			_currentPageKey = previousPageKey;
-			_currentParameter = previousParameter;
-			_currentPage = page;
-
-			// Notify new page that navigation completed
-			NotifyNavigatedTo(page, context);
-
-			_logger.LogInformation("Navigated back to '{PageKey}'. Stack depth: {Depth}", previousPageKey, _backStack.Count);
-			UpdateSelectedItem(previousPageKey);
-			Navigated?.Invoke(this, EventArgs.Empty);
-
-			return true;
 		}
-		private void DiscoverNavigationPages()
+
+		// Helpers
+		private void RegisterPages()
 		{
-			var assembly = Assembly.GetExecutingAssembly();
-			var pagesWithAttribute = assembly.GetTypes()
-				.Where(t => t.GetCustomAttribute<NavigationPageAttribute>() is not null)
-				.Select(t => (Type: t, Attribute: t.GetCustomAttribute<NavigationPageAttribute>()!))
-				.ToList();
-
-			foreach (var (pageType, attribute) in pagesWithAttribute)
-			{
-				if (_pageRegistry.ContainsKey(attribute.Key))
-				{
-					_logger.LogError("Duplicate navigation key '{Key}' found on type '{Type}'.", attribute.Key, pageType.FullName);
-					throw new InvalidOperationException($"Duplicate navigation key '{attribute.Key}' found on type '{pageType.FullName}'.");
-				}
-
-				// Validate: If ReceivesParameters is true, page must implement INavigationParameterReceiver
-				if (attribute.ReceivesParameters && !typeof(INavigationParameterReceiver).IsAssignableFrom(pageType))
-				{
-					_logger.LogError("Page '{Type}' has ReceivesParameters=true but doesn't implement INavigationParameterReceiver.", pageType.FullName);
-					throw new InvalidOperationException(
-						$"Page '{pageType.FullName}' has ReceivesParameters=true but doesn't implement INavigationParameterReceiver. " +
-						$"Either implement the interface or set ReceivesParameters=false.");
-				}
-
-				_pageRegistry[attribute.Key] = pageType;
-
-				var navigationItem = new NavigationItem
-				{
-					Key = attribute.Key,
-					DisplayName = attribute.DisplayName,
-					Icon = attribute.Icon,
-					Order = attribute.Order,
-					IsFooter = attribute.IsFooter,
-					CacheMode = attribute.CacheMode,
-					ReceivesParameters = attribute.ReceivesParameters
-				};
-
-				_navigationItemRegistry[attribute.Key] = navigationItem;
-
-				if (attribute.IsFooter)
-				{
-					_footerNavigationItems.Add(navigationItem);
-				}
-				else
-				{
-					_mainNavigationItems.Add(navigationItem);
-				}
-
-				_logger.LogDebug("Discovered navigation page: {Key} -> {Type} (CacheMode: {CacheMode}, ReceivesParameters: {ReceivesParameters})",
-					attribute.Key, pageType.FullName, attribute.CacheMode, attribute.ReceivesParameters);
-			}
-
-			_mainNavigationItems.Sort((a, b) => a.Order.CompareTo(b.Order));
-			_footerNavigationItems.Sort((a, b) => a.Order.CompareTo(b.Order));
-
-			_logger.LogInformation(
-				"Page discovery complete. Found {MainCount} main items and {FooterCount} footer items.",
-				_mainNavigationItems.Count,
-				_footerNavigationItems.Count);
+			_pageRegistry[PageKey.Home] = typeof(HomePage);
+			_pageRegistry[PageKey.Settings] = typeof(SettingsPage);
+			_pageRegistry[PageKey.About] = typeof(AboutPage);
 		}
-		private Page GetOrCreatePage(string pageKey, Type pageType, PageCacheMode cacheMode, object? parameter)
+		private string? GetPageKeyFromType(Type? pageType)
 		{
-			// If caching is disabled, always create a fresh instance
-			if (cacheMode == PageCacheMode.Disabled)
-			{
-				_logger.LogDebug("Creating fresh instance of '{PageKey}' (caching disabled).", pageKey);
-				return (Page)_serviceProvider.GetRequiredService(pageType);
-			}
+			if (pageType == null) return null;
 
-			// Check if we have a cached instance
-			if (_pageCache.TryGetValue(pageKey, out var cached))
+			foreach (var kvp in _pageRegistry)
 			{
-				// If cached parameter matches requested parameter, return cached page
-				if (Equals(cached.parameter, parameter))
+				if (kvp.Value == pageType)
 				{
-					_logger.LogDebug("Retrieved cached instance of '{PageKey}' with matching parameter.", pageKey);
-					return cached.page;
+					return kvp.Key;
 				}
-
-				// Parameter changed - need new instance for this parameter
-				_logger.LogDebug("Cached instance of '{PageKey}' has different parameter, creating new instance.", pageKey);
 			}
-
-			// Create a new instance and cache it with its parameter
-			var newPage = (Page)_serviceProvider.GetRequiredService(pageType);
-			_pageCache[pageKey] = (newPage, parameter);
-			_logger.LogDebug("Created and cached new instance of '{PageKey}' with parameter.", pageKey);
-
-			return newPage;
+			return null;
 		}
-		private void PassParametersToPage(Page page, string pageKey, NavigationItem navigationItem, object parameter)
-		{
-			if (!navigationItem.ReceivesParameters)
-			{
-				_logger.LogWarning(
-					"Navigation to '{PageKey}' included a parameter, but page doesn't have ReceivesParameters=true. Parameter ignored.",
-					pageKey);
-				return;
-			}
 
-			if (page is INavigationParameterReceiver receiver)
-			{
-				try
-				{
-					receiver.ReceiveParameters(parameter);
-					_logger.LogDebug("Passed parameter to page '{PageKey}'.", pageKey);
-				}
-				catch (Exception ex)
-				{
-					_logger.LogError(ex, "Error passing parameter to page '{PageKey}'.", pageKey);
-				}
-			}
-			else
-			{
-				// This should never happen due to validation in DiscoverNavigationPages
-				_logger.LogError(
-					"Page '{PageKey}' has ReceivesParameters=true but doesn't implement INavigationParameterReceiver.",
-					pageKey);
-			}
-		}
-		private void NotifyNavigatedTo(Page page, NavigationContext context)
-		{
-			// Check if the Page implements INavigationAware
-			if (page is INavigationAware awarePage)
-			{
-				try
-				{
-					awarePage.OnNavigatedTo(context);
-					_logger.LogDebug("Called OnNavigatedTo on page '{PageKey}'.", context.TargetPageKey);
-				}
-				catch (Exception ex)
-				{
-					_logger.LogError(ex, "Error in OnNavigatedTo for page '{PageKey}'.", context.TargetPageKey);
-				}
-			}
-
-			// Also check the ViewModel (DataContext or ViewModel property)
-			var viewModel = GetViewModel(page);
-			if (viewModel is INavigationAware awareViewModel && viewModel != page)
-			{
-				try
-				{
-					awareViewModel.OnNavigatedTo(context);
-					_logger.LogDebug("Called OnNavigatedTo on ViewModel for page '{PageKey}'.", context.TargetPageKey);
-				}
-				catch (Exception ex)
-				{
-					_logger.LogError(ex, "Error in OnNavigatedTo for ViewModel of page '{PageKey}'.", context.TargetPageKey);
-				}
-			}
-		}
-		private void NotifyNavigatingFrom(Page page, NavigationContext context)
-		{
-			// Check if the Page implements INavigationAware
-			if (page is INavigationAware awarePage)
-			{
-				try
-				{
-					awarePage.OnNavigatingFrom(context);
-					_logger.LogDebug("Called OnNavigatingFrom on page '{PageKey}'.", context.SourcePageKey);
-				}
-				catch (Exception ex)
-				{
-					_logger.LogError(ex, "Error in OnNavigatingFrom for page '{PageKey}'.", context.SourcePageKey);
-				}
-			}
-
-			// Also check the ViewModel (DataContext or ViewModel property)
-			var viewModel = GetViewModel(page);
-			if (viewModel is INavigationAware awareViewModel && viewModel != page)
-			{
-				try
-				{
-					awareViewModel.OnNavigatingFrom(context);
-					_logger.LogDebug("Called OnNavigatingFrom on ViewModel for page '{PageKey}'.", context.SourcePageKey);
-				}
-				catch (Exception ex)
-				{
-					_logger.LogError(ex, "Error in OnNavigatingFrom for ViewModel of page '{PageKey}'.", context.SourcePageKey);
-				}
-			}
-		}
-		private static object? GetViewModel(Page page)
-		{
-			// First try DataContext
-			if (page.DataContext is not null)
-			{
-				return page.DataContext;
-			}
-
-			// Then try a ViewModel property
-			var viewModelProperty = page.GetType().GetProperty("ViewModel");
-			return viewModelProperty?.GetValue(page);
-		}
-		private void ResetNavigationProperties(Page page)
-		{
-			Debug.WriteLine($"[NavigationService.ResetNavigationProperties] ENTERED for page type: {page.GetType().Name}");
-
-			// Try to get the ViewModel from the page's DataContext or a ViewModel property
-			object? viewModel = GetViewModel(page);
-
-			Debug.WriteLine($"[NavigationService.ResetNavigationProperties] ViewModel is: {viewModel?.GetType().Name ?? "null"}");
-
-			if (viewModel is null)
-			{
-				Debug.WriteLine($"[NavigationService.ResetNavigationProperties] No ViewModel found, skipping property reset");
-				return;
-			}
-
-			// Find all properties marked with [ResetOnNavigate]
-			var propertiesToReset = viewModel.GetType()
-				.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-				.Where(p => p.GetCustomAttribute<ResetOnNavigateAttribute>() is not null)
-				.ToList();
-
-			Debug.WriteLine($"[NavigationService.ResetNavigationProperties] Found {propertiesToReset.Count} properties to reset on {viewModel.GetType().Name}");
-
-			foreach (var prop in propertiesToReset)
-			{
-				Debug.WriteLine($"[NavigationService.ResetNavigationProperties] Property to reset: {prop.Name}");
-			}
-
-			if (propertiesToReset.Count == 0)
-			{
-				Debug.WriteLine($"[NavigationService.ResetNavigationProperties] No properties marked with [ResetOnNavigate], exiting");
-				return;
-			}
-
-			// Reset each marked property to its default value
-			foreach (var property in propertiesToReset)
-			{
-				if (!property.CanWrite)
-				{
-					Debug.WriteLine($"[NavigationService.ResetNavigationProperties] WARNING: Property '{property.Name}' on '{viewModel.GetType().Name}' is marked with [ResetOnNavigate] but is read-only.");
-					continue;
-				}
-
-				try
-				{
-					var oldValue = property.GetValue(viewModel);
-
-					var defaultValue = property.PropertyType.IsValueType
-						? Activator.CreateInstance(property.PropertyType)
-						: null;
-
-					property.SetValue(viewModel, defaultValue);
-
-					Debug.WriteLine($"[NavigationService.ResetNavigationProperties] Reset property '{property.Name}' on '{viewModel.GetType().Name}' from '{oldValue ?? "null"}' to '{defaultValue ?? "null"}'.");
-				}
-				catch (Exception ex)
-				{
-					Debug.WriteLine($"[NavigationService.ResetNavigationProperties] ERROR: Failed to reset property '{property.Name}' on '{viewModel.GetType().Name}': {ex.Message}");
-				}
-			}
-		}
-		private void PopulateNavigationView()
-		{
-			if (_navigationView is null)
-			{
-				return;
-			}
-
-			_navigationView.MenuItems.Clear();
-			foreach (var item in _mainNavigationItems)
-			{
-				_navigationView.MenuItems.Add(CreateNavigationViewItem(item));
-			}
-
-			_navigationView.FooterMenuItems.Clear();
-			foreach (var item in _footerNavigationItems)
-			{
-				_navigationView.FooterMenuItems.Add(CreateNavigationViewItem(item));
-			}
-		}
-		private static NavigationViewItem CreateNavigationViewItem(NavigationItem item)
-		{
-			return new NavigationViewItem
-			{
-				Content = item.DisplayName,
-				Icon = new SymbolIcon(item.Icon),
-				Tag = item.Key
-			};
-		}
-		private void UpdateSelectedItem(string pageKey)
-		{
-			if (_navigationView is null)
-			{
-				return;
-			}
-
-			var allItems = _navigationView.MenuItems
-				.Concat(_navigationView.FooterMenuItems)
-				.OfType<NavigationViewItem>();
-
-			var targetItem = allItems.FirstOrDefault(i => i.Tag as string == pageKey);
-
-			if (targetItem is not null)
-			{
-				_navigationView.SelectedItem = targetItem;
-			}
-		}
+		// Events
+		public event EventHandler<string>? Navigated;
 	}
 }
