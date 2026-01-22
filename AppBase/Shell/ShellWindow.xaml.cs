@@ -7,9 +7,11 @@ namespace AppBase
 {
 	public sealed partial class ShellWindow : Window
 	{
+		// Private Fields
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
 
+		// Constructor
 		public ShellWindow(IDialogService dialogService, INavigationService navigationService)
 		{
 			InitializeComponent();
@@ -18,19 +20,27 @@ namespace AppBase
 			ShellRootGrid.Loaded += OnLoaded;
 		}
 
+		// Events??
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
-			await _navigationService.NavigateToAsync(PageKey.Home);
+			await _navigationService.NavigateToAsync(PageKey.About);
 		}
-
 		private async void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
 		{
-			if (args.SelectedItem is NavigationViewItem item && item.Tag is string pageKey)
+			if (args.IsSettingsSelected)
+			{
+				await _navigationService.NavigateToAsync(PageKey.Settings);
+			}
+			else if (args.SelectedItem is NavigationViewItem item && item.Tag is string pageKey)
 			{
 				await _navigationService.NavigateToAsync(pageKey);
 			}
+		}
+		private async void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
+		{
+			await _navigationService.GoBackAsync();
 		}
 	}
 }

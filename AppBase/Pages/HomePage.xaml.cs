@@ -11,7 +11,7 @@ namespace AppBase.Pages
 		{
 			ViewModel = viewModel;
 			InitializeComponent();
-			this.DataContext = ViewModel;
+			DataContext = ViewModel;
 		}
 	}
 }

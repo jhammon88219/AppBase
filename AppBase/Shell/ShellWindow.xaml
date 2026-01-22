@@ -10,11 +10,12 @@
 
     <Grid x:Name="ShellRootGrid">
         <NavigationView x:Name="ShellNavigationView"
-                        SelectionChanged="OnNavigationSelectionChanged">
+                        SelectionChanged="OnNavigationSelectionChanged"
+                        BackRequested="OnBackRequested"
+                        IsSettingsVisible="True">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Home" Tag="Home" />
-                <NavigationViewItem Content="Settings" Tag="Settings" />
-                <NavigationViewItem Content="About" Tag="About" />
+                <NavigationViewItem Content="Home" Tag="Home"/>
+                <NavigationViewItem Content="About" Tag="About"/>
             </NavigationView.MenuItems>
             <Frame x:Name="ShellNavigationViewFrame"/>
         </NavigationView>

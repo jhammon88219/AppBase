@@ -7,10 +7,56 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       mc:Ignorable="d">
 
-    <Grid>
-        <TextBlock Text="About Page"
-                   FontSize="36"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+    <Grid HorizontalAlignment="Center"
+          VerticalAlignment="Center">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Page Title -->
+        <Grid Grid.Row="0"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Margin="0,0,0,10">
+            <TextBlock Text="{x:Bind ViewModel.PageTitle}"
+                       Style="{StaticResource TitleTextBlockStyle}"/>
+        </Grid>
+        
+        <!-- AppBase Description -->
+        <Grid Grid.Row="1"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Margin="0,0,0,10">
+            <TextBlock Text="{x:Bind ViewModel.AppBaseDescription}"
+                       TextWrapping="Wrap"/>
+        </Grid>
+        
+        <!-- Feedback -->
+        <Grid Grid.Row="2"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <!-- Feedback Prompt + TextBox -->
+            <Grid Grid.Row="0">
+                <TextBox Text="{x:Bind ViewModel.FeedbackText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Header="Please Enter Some Feedback!"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Width="500"
+                         Height="250"/>
+            </Grid>
+            <!-- Submit Button -->
+            <Grid Grid.Row="1">
+                <Button Command="{x:Bind ViewModel.SubmitFeedbackCommand}"
+                        Content="Submit"/>
+            </Grid>
+        </Grid>
+        
     </Grid>
 </Page>

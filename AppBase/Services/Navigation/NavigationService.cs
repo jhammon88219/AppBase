@@ -12,7 +12,6 @@ namespace AppBase.Services.Navigation
 {
 	public interface INavigationService
 	{
-
 		/// <summary>
 		/// Checks if navigation back can happen.
 		/// </summary>
@@ -21,7 +20,6 @@ namespace AppBase.Services.Navigation
 		/// The currently displayed Page.
 		/// </summary>
 		string? CurrentPageKey { get;}
-
 		/// <summary>
 		/// Init. the Nav. service with the required Frame and optional NavigationView.
 		/// </summary>
@@ -41,7 +39,6 @@ namespace AppBase.Services.Navigation
 		/// </summary>
 		/// <returns></returns>
 		Task<bool> GoBackAsync();
-
 		/// <summary>
 		/// Fires when navigation to a new Page completes. Passes the new PageKey.
 		/// </summary>
@@ -59,12 +56,13 @@ namespace AppBase.Services.Navigation
 		private readonly SemaphoreSlim _semaphore = new SemaphoreSlim(1, 1);
 		private readonly Dictionary<string, Type> _pageRegistry = new();
 		private string? _currentPageKey;
+		private readonly Stack<string> _backStack = new();
 
-		// Public Fields (Inerface)
-		public bool CanNavigateBack => _frame?.CanGoBack ?? false;
+		// Public Properties (Interface)
+		public bool CanNavigateBack => _backStack.Count > 0;
 		public string? CurrentPageKey => _currentPageKey;
 
-		// Construtor
+		// Constructor
 		public NavigationService(ILogger<NavigationService> logger, IDialogService dialogService, IServiceProvider serviceProvider)
 		{
 			_logger = logger;
@@ -98,11 +96,18 @@ namespace AppBase.Services.Navigation
 				return false;
 			}
 
-			// 2. Thread safety
+			// 2. Skip if already on this page
+			if (_currentPageKey == pageKey)
+			{
+				_logger.LogDebug("Already on {PageKey}, skipping navigation.", pageKey);
+				return true;  // Return true because we're "successfully" on the requested page
+			}
+
+			// 3. Thread safety
 			await _semaphore.WaitAsync();
 			try
 			{
-				// 3. Check navigation guard (is current page okay with leaving?)
+				// 4. Check navigation guard (is current page okay with leaving?)
 				if (_frame?.Content is Page currentPage && currentPage.DataContext is INavigationGuard guard)
 				{
 					NavigationBlocker? blocker = guard.GetNavigationBlocker();
@@ -132,35 +137,44 @@ namespace AppBase.Services.Navigation
 					}
 				}
 
-				// 4. Clear back stack if requested
+				// 5. Clear back stack if requested
 				if (clearStack)
 				{
-					_frame?.BackStack.Clear();
+					_backStack.Clear();  // Clear OUR stack, not the Frame's
 				}
 
-				// 5. Do the actual navigation (create page through DI)
+				// 6. Do the actual navigation (create page through DI)
 				Page? newPage = _serviceProvider.GetService(pageType) as Page;
 				if (newPage == null)
 				{
 					_logger.LogError("Could not create page: {PageKey}", pageKey);
 					return false;
 				}
+
+				// Push current page onto back stack before navigating away
+				if (_currentPageKey != null)
+				{
+					_backStack.Push(_currentPageKey);
+				}
+
 				_frame!.Content = newPage;
 
-				// 6. Update current page key
+				// 7. Update current page key
 				_currentPageKey = pageKey;
 
-				// 7. Call OnNavigatedToAsync if ViewModel supports it
+				// 8. Call OnNavigatedToAsync if ViewModel supports it
 				if (newPage.DataContext is INavigationAware aware)
 				{
 					await aware.OnNavigatedToAsync(new NavigationContext(parameter));
 				}
 
-				// 8. Fire Navigated event
+				// 9. Fire Navigated event
 				Navigated?.Invoke(this, pageKey);
 
-				// 9. Log and return success
+				// 10. Log and return success
 				_logger.LogInformation("Navigated to {PageKey}", pageKey);
+				UpdateBackButtonState();
+				UpdateSelectedNavigationItem();
 				return true;
 			}
 			finally
@@ -170,18 +184,18 @@ namespace AppBase.Services.Navigation
 		}
 		public async Task<bool> GoBackAsync()
 		{
-			// 1. Can we go back?
+			// 1. Can we go back? Check our stack, not the Frame's.
 			if (!CanNavigateBack)
 			{
 				_logger.LogWarning("GoBackAsync called but cannot go back.");
 				return false;
 			}
 
-			// 2. Thread safety
+			// 2. Thread safety - only one navigation at a time
 			await _semaphore.WaitAsync();
 			try
 			{
-				// 3. Check navigation guard
+				// 3. Check navigation guard on current page (same as forward navigation)
 				if (_frame?.Content is Page currentPage && currentPage.DataContext is INavigationGuard guard)
 				{
 					NavigationBlocker? blocker = guard.GetNavigationBlocker();
@@ -195,11 +209,11 @@ namespace AppBase.Services.Navigation
 							"Cancel"
 						);
 
-						if (result == DialogResult.Primary) // Stay
+						if (result == DialogResult.Primary)
 						{
 							return false;
 						}
-						else if (result == DialogResult.Secondary && blocker.CancelWorkAsync != null) // Leave
+						else if (result == DialogResult.Secondary && blocker.CancelWorkAsync != null)
 						{
 							await blocker.CancelWorkAsync();
 						}
@@ -210,18 +224,41 @@ namespace AppBase.Services.Navigation
 					}
 				}
 
-				// 4. Do the back navigation
-				_frame?.GoBack();
+				// 4. Pop the previous page key from our stack
+				string previousPageKey = _backStack.Pop();
 
-				// 5. Update current page key (we need to figure out what page we're now on)
-				_currentPageKey = GetPageKeyFromType(_frame?.Content?.GetType());
-
-				// 6. Fire event, log, return
-				if (_currentPageKey != null)
+				// 5. Look up the page type in our registry
+				if (!_pageRegistry.TryGetValue(previousPageKey, out Type? pageType))
 				{
-					Navigated?.Invoke(this, _currentPageKey);
+					_logger.LogError("Back stack contained unknown page key: {PageKey}", previousPageKey);
+					return false;
 				}
-				_logger.LogInformation("Navigated back to {PageKey}", _currentPageKey);
+
+				// 6. Create the page through DI (same as forward navigation)
+				Page? newPage = _serviceProvider.GetService(pageType) as Page;
+				if (newPage == null)
+				{
+					_logger.LogError("Could not create page for back navigation: {PageKey}", previousPageKey);
+					return false;
+				}
+
+				// 7. Set the frame content — NOTE: we do NOT push to back stack here!
+				_frame!.Content = newPage;
+
+				// 8. Update current page key
+				_currentPageKey = previousPageKey;
+
+				// 9. Call OnNavigatedToAsync if the ViewModel supports it
+				if (newPage.DataContext is INavigationAware aware)
+				{
+					await aware.OnNavigatedToAsync(new NavigationContext());
+				}
+
+				// 10. Fire Navigated event and log
+				Navigated?.Invoke(this, previousPageKey);
+				_logger.LogInformation("Navigated back to {PageKey}", previousPageKey);
+				UpdateBackButtonState();
+				UpdateSelectedNavigationItem();
 				return true;
 			}
 			finally
@@ -237,18 +274,32 @@ namespace AppBase.Services.Navigation
 			_pageRegistry[PageKey.Settings] = typeof(SettingsPage);
 			_pageRegistry[PageKey.About] = typeof(AboutPage);
 		}
-		private string? GetPageKeyFromType(Type? pageType)
+		private void UpdateBackButtonState()
 		{
-			if (pageType == null) return null;
-
-			foreach (var kvp in _pageRegistry)
+			if (_navigationView != null)
 			{
-				if (kvp.Value == pageType)
+				_navigationView.IsBackEnabled = CanNavigateBack;
+			}
+		}
+		private void UpdateSelectedNavigationItem()
+		{
+			if (_navigationView == null || _currentPageKey == null) return;
+
+			// Handle Settings specially — it's not in MenuItems
+			if (_currentPageKey == PageKey.Settings)
+			{
+				_navigationView.SelectedItem = _navigationView.SettingsItem;
+				return;
+			}
+
+			foreach (object menuItem in _navigationView.MenuItems)
+			{
+				if (menuItem is NavigationViewItem navItem && navItem.Tag is string tag && tag == _currentPageKey)
 				{
-					return kvp.Key;
+					_navigationView.SelectedItem = navItem;
+					return;
 				}
 			}
-			return null;
 		}
 
 		// Events
