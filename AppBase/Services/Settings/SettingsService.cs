@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using AppBase.Constants;
+using Microsoft.Extensions.Logging;
 using System;
 using System.ComponentModel;
 using System.IO;
@@ -40,7 +41,8 @@ namespace AppBase.Services.Settings
 			_appSettings = new AppSettings();
 			_appSettings.PropertyChanged += OnSettingsPropertyChanged;
 
-			string settingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AppBase", "Settings");
+			string settingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),AppConstants.AppName,"Settings");
+
 			Directory.CreateDirectory(settingsDirectory);
 			_settingsFilePath = Path.Combine(settingsDirectory, "AppSettings.json");
 
@@ -50,6 +52,9 @@ namespace AppBase.Services.Settings
 		}
 
 		// Public Members (Interface)
+		/// <summary>
+		/// Holds all the app's settings.
+		/// </summary>
 		public AppSettings Settings => _appSettings;
 		public Task ResetToDefaultsAsync()
 		{
@@ -64,37 +69,57 @@ namespace AppBase.Services.Settings
 		{
 			lock (_lock)
 			{
-				if (File.Exists(_settingsFilePath))
+				if (!File.Exists(_settingsFilePath))
+				{
+					_logger.LogInformation("No settings file found. Using defaults.");
+					return;
+				}
+
+				try
 				{
 					string json = File.ReadAllText(_settingsFilePath);
 					AppSettings? loaded = JsonSerializer.Deserialize<AppSettings>(json);
+
 					if (loaded != null)
 					{
 						_appSettings = loaded;
 						_appSettings.PropertyChanged += OnSettingsPropertyChanged;
-
-						_logger.LogInformation("Settings loaded from file");
+						_logger.LogInformation("Settings loaded from file.");
 					}
 				}
-				else
+				catch (JsonException ex)
 				{
-					_logger.LogInformation("No settings file found. Using defaults.");
+					_logger.LogWarning(ex, "Settings file corrupted. Using defaults.");
+				}
+				catch (IOException ex)
+				{
+					_logger.LogWarning(ex, "Could not read settings file. Using defaults.");
 				}
 			}
 		}
 		private async Task SaveAsync()
 		{
-			string json = JsonSerializer.Serialize(_appSettings, new JsonSerializerOptions { WriteIndented = true }); // Convert the in-memory AppSettings object (_appSettings) to a JSON string.
-
-			await Task.Run(() => // The UI(Cook A) delegates a task to a background thread (Cook B). 
+			try
 			{
-				lock (_lock) // Cook B(bg thread) takes the key to the freezer(the file AppSettings.json). No other thread can write to that file until Cook B releases the key(_lock).
-				{
-					File.WriteAllText(_settingsFilePath, json); // Turn the JSON string into a real JSON file and save to disc. This is Cook B's work in the freezer(AppSettings.json).
+				string json = JsonSerializer.Serialize(_appSettings, new JsonSerializerOptions { WriteIndented = true });
 
-					_logger.LogInformation("Settings saved to file");
-				}
-			});
+				await Task.Run(() =>
+				{
+					lock (_lock)
+					{
+						File.WriteAllText(_settingsFilePath, json);
+						_logger.LogInformation("Settings saved to file.");
+					}
+				});
+			}
+			catch (IOException ex)
+			{
+				_logger.LogError(ex, "Failed to save settings to file.");
+			}
+			catch (JsonException ex)
+			{
+				_logger.LogError(ex, "Failed to serialize settings.");
+			}
 		}
 		private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{

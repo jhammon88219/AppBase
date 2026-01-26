@@ -1,4 +1,5 @@
-﻿using AppBase.Pages;
+﻿using AppBase.Constants;
+using AppBase.Pages;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
@@ -72,7 +73,7 @@ namespace AppBase
 		/// </summary>
 		private static void ConfigureLogging()
 		{
-			string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AppBase", "Logs");
+			string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),AppConstants.AppName,"Logs");
 			Directory.CreateDirectory(logDirectory);
 
 			string logPath = Path.Combine(logDirectory, "log-.txt");
