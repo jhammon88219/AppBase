@@ -21,7 +21,7 @@
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
               Margin="0,0,0,10">
-            <TextBlock Text="{x:Bind ViewModel.PageTitle}"
+            <TextBlock Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
                        Style="{StaticResource TitleTextBlockStyle}"/>
         </Grid>
         
@@ -30,7 +30,7 @@
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
               Margin="0,0,0,10">
-            <TextBlock Text="{x:Bind ViewModel.AppBaseDescription}"
+            <TextBlock Text="{x:Bind ViewModel.AppBaseDescription, Mode=OneWay}"
                        TextWrapping="Wrap"/>
         </Grid>
         

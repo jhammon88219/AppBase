@@ -15,14 +15,20 @@ namespace AppBase
     public partial class App : Application
     {
         private Window? _shellWindow;
+
+		/// <summary>
+		/// The application's dependency injection service provider.
+		/// </summary>
 		public IServiceProvider Services { get; }
 
-		// CTOR
+		// Constructor
 		public App()
         {
 			InitializeComponent();
+
 			ConfigureLogging();
 			Services = ConfigureServices();
+
 			Log.Information("Application started");
 		}
 

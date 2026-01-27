@@ -7,9 +7,9 @@ namespace AppBase.Pages
 	{
 		public SettingsViewModel ViewModel { get; }
 
-		public SettingsPage(SettingsViewModel viewmodel)
+		public SettingsPage(SettingsViewModel viewModel)
 		{
-			ViewModel = viewmodel;
+			ViewModel = viewModel;
 			InitializeComponent();
 			DataContext = ViewModel;
 		}

@@ -1,3 +1,4 @@
+using AppBase.Constants;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using Microsoft.UI.Xaml;
@@ -15,23 +16,26 @@ namespace AppBase
 		public ShellWindow(IDialogService dialogService, INavigationService navigationService)
 		{
 			InitializeComponent();
+
 			_dialogService = dialogService;
 			_navigationService = navigationService;
+
 			ShellRootGrid.Loaded += OnLoaded;
 		}
 
-		// Events??
+		// Event Handlers
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
-			await _navigationService.NavigateToAsync(PageKey.About);
+
+			await _navigationService.NavigateToAsync(PageKeys.About);
 		}
 		private async void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
 		{
 			if (args.IsSettingsSelected)
 			{
-				await _navigationService.NavigateToAsync(PageKey.Settings);
+				await _navigationService.NavigateToAsync(PageKeys.Settings);
 			}
 			else if (args.SelectedItem is NavigationViewItem item && item.Tag is string pageKey)
 			{

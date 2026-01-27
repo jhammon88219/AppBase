@@ -1,6 +1,5 @@
 ﻿using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
-using AppBase.Services.Navigation.Interfaces;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -31,8 +30,7 @@ namespace AppBase.ViewModels
 		}
 
 		// Commands
-		[RelayCommand]
-		private async Task SubmitFeedbackAsync()
+		[RelayCommand] private async Task SubmitFeedbackAsync()
 		{
 			if (string.IsNullOrWhiteSpace(FeedbackText))
 			{

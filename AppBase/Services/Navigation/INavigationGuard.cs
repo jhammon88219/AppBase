@@ -1,4 +1,4 @@
-﻿namespace AppBase.Services.Navigation.Interfaces
+﻿namespace AppBase.Services.Navigation
 {
 	public interface INavigationGuard
 	{

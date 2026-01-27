@@ -7,9 +7,9 @@ namespace AppBase.Pages
 	{
 		public AboutViewModel ViewModel { get; }
 
-		public AboutPage(AboutViewModel viewmodel)
+		public AboutPage(AboutViewModel viewModel)
 		{
-			ViewModel = viewmodel;
+			ViewModel = viewModel;
 			InitializeComponent();
 			DataContext = ViewModel;
 		}
