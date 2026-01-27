@@ -4,6 +4,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="AppBase.Tests/AppBase.Tests.csproj" Id="3378dc51-f7e3-4a96-869b-4c44ba5a444d" />
   <Project Path="AppBase/AppBase.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
