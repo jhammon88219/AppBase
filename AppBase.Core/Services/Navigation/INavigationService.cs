@@ -37,5 +37,11 @@ namespace AppBase.Services.Navigation
 		/// Fires when navigation to a new Page completes. Passes the new PageKey.
 		/// </summary>
 		event EventHandler<string>? Navigated;
+		/// <summary>
+		/// Register a page type with a key for navigation.
+		/// </summary>
+		/// <param name="pageKey">The key to identify the page.</param>
+		/// <param name="pageType">The Type of the page.</param>
+		void RegisterPage(string pageKey, Type pageType);
 	}
 }

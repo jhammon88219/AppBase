@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "AppBase.Tests (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "AppBase.Tests (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

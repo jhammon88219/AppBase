@@ -67,6 +67,12 @@ namespace AppBase
 		// App State
 		protected override void OnLaunched(LaunchActivatedEventArgs args)
 		{
+			// Register pages before creating the shell - Put in Helper method?
+			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
+			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
+			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
+			navigationService.RegisterPage(PageKeys.About, typeof(AboutPage));
+
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();
 		}

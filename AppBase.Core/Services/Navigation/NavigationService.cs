@@ -1,5 +1,4 @@
 ﻿using AppBase.Constants;
-using AppBase.Pages;
 using AppBase.Services.Dialog;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml.Controls;
@@ -56,7 +55,6 @@ namespace AppBase.Services.Navigation
 			_navigationView = navigationView;  // Can be null, that's fine
 
 			_logger.LogInformation("NavigationService initialized.");
-			RegisterPages();
 		}
 		public async Task<bool> NavigateToAsync(string pageKey, object? parameter = null, bool clearStack = false)
 		{
@@ -237,14 +235,13 @@ namespace AppBase.Services.Navigation
 				_semaphore.Release();
 			}
 		}
+		public void RegisterPage(string pageKey, Type pageType)
+		{
+			_pageRegistry[pageKey] = pageType;
+			_logger.LogDebug("Registered page: {PageKey} -> {PageType}", pageKey, pageType.Name);
+		}
 
 		// Helpers
-		private void RegisterPages()
-		{
-			_pageRegistry[PageKeys.Home] = typeof(HomePage);
-			_pageRegistry[PageKeys.Settings] = typeof(SettingsPage);
-			_pageRegistry[PageKeys.About] = typeof(AboutPage);
-		}
 		private void UpdateBackButtonState()
 		{
 			if (_navigationView != null)

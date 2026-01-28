@@ -4,7 +4,13 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="AppBase.Tests/AppBase.Tests.csproj" Id="3378dc51-f7e3-4a96-869b-4c44ba5a444d" />
+  <Project Path="AppBase.Core/AppBase.Core.csproj" Id="d5037694-2f5f-41c1-9053-59d7e4c41a0d" />
+  <Project Path="AppBase.Tests/AppBase.Tests.csproj" Id="83db409c-38de-4ffc-8031-efc400e59240">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x86" />
+    <Deploy />
+  </Project>
   <Project Path="AppBase/AppBase.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
