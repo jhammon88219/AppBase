@@ -49,9 +49,9 @@ namespace AppBase
 			services.AddSingleton<INavigationService, NavigationService>();
 
 			// ViewModels
-			services.AddTransient<HomeViewModel>();
-			services.AddTransient<SettingsViewModel>();
-			services.AddTransient<AboutViewModel>();
+			services.AddSingleton<HomeViewModel>();
+			services.AddSingleton<SettingsViewModel>();
+			services.AddSingleton<AboutViewModel>();
 
 			// Window
 			services.AddSingleton<ShellWindow>();

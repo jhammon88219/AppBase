@@ -33,13 +33,24 @@ namespace AppBase
 		}
 		private async void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
 		{
+			string? pageKey = null;
+
 			if (args.IsSettingsSelected)
 			{
-				await _navigationService.NavigateToAsync(PageKeys.Settings);
+				pageKey = PageKeys.Settings;
 			}
-			else if (args.SelectedItem is NavigationViewItem item && item.Tag is string pageKey)
+			else if (args.SelectedItem is NavigationViewItem item && item.Tag is string tag)
 			{
-				await _navigationService.NavigateToAsync(pageKey);
+				pageKey = tag;
+			}
+
+			if (pageKey != null)
+			{
+				bool success = await _navigationService.NavigateToAsync(pageKey);
+				if (!success)
+				{
+					_navigationService.SyncNavigationViewSelection();
+				}
 			}
 		}
 		private async void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)

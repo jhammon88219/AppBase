@@ -6,7 +6,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace AppBase.Tests
+namespace AppBase.Tests.Services
 {
 	[TestClass]
 	public class SettingsServiceTests
