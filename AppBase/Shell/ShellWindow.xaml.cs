@@ -1,4 +1,5 @@
 using AppBase.Constants;
+using AppBase.Core.Services.Theme;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using Microsoft.UI.Xaml;
@@ -11,14 +12,16 @@ namespace AppBase
 		// Private Fields
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
+		private readonly IThemeService _themeService;
 
 		// Constructor
-		public ShellWindow(IDialogService dialogService, INavigationService navigationService)
+		public ShellWindow(IDialogService dialogService, INavigationService navigationService, IThemeService themeService)
 		{
 			InitializeComponent();
 
 			_dialogService = dialogService;
 			_navigationService = navigationService;
+			_themeService = themeService;
 
 			ShellRootGrid.Loaded += OnLoaded;
 		}
@@ -26,6 +29,7 @@ namespace AppBase
 		// Event Handlers
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
+			_themeService.Initialize(this);
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
 

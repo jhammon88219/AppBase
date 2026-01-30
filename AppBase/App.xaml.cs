@@ -1,4 +1,5 @@
 ﻿using AppBase.Constants;
+using AppBase.Core.Services.Theme;
 using AppBase.Pages;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
@@ -47,6 +48,7 @@ namespace AppBase
 			services.AddSingleton<ISettingsService, SettingsService>();
 			services.AddSingleton<IDialogService, DialogService>();
 			services.AddSingleton<INavigationService, NavigationService>();
+			services.AddSingleton<IThemeService, ThemeService>();
 
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();
