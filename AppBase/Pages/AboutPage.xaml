@@ -41,9 +41,12 @@
             <Grid.RowDefinitions>
                 <RowDefinition/>
                 <RowDefinition/>
+                <RowDefinition/>
+                <RowDefinition/>
             </Grid.RowDefinitions>
             <!-- Feedback Prompt + TextBox -->
-            <Grid Grid.Row="0">
+            <Grid Grid.Row="0"
+                  Margin="0,0,0,25">
                 <TextBox Text="{x:Bind ViewModel.FeedbackText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Header="Please Enter Some Feedback!"
                          AcceptsReturn="True"
@@ -52,9 +55,17 @@
                          Height="250"/>
             </Grid>
             <!-- Submit Button -->
-            <Grid Grid.Row="1">
+            <Grid Grid.Row="1"
+                  Margin="0,0,0,25">
                 <Button Command="{x:Bind ViewModel.SubmitFeedbackCommand}"
                         Content="Submit"/>
+            </Grid>
+            <!-- Test -->
+            <Grid Grid.Row="2">
+                <DatePicker/>
+            </Grid>
+            <Grid Grid.Row="3">
+                <TimePicker/>
             </Grid>
         </Grid>
         

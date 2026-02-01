@@ -15,6 +15,7 @@ namespace AppBase.Core.Services.Theme
 	/// </summary>
 	public class ThemeService : IThemeService
 	{
+		// Fields
 		private readonly ILogger<ThemeService> _logger;
 		private Window? _window;
 		private FrameworkElement? _rootElement;
@@ -26,6 +27,7 @@ namespace AppBase.Core.Services.Theme
 		private bool _useCustomAccentColor;
 		private Color _customAccentColor = Colors.Blue;
 
+		// Constructor
 		/// <summary>
 		/// Initializes a new instance of the ThemeService.
 		/// </summary>
@@ -35,6 +37,7 @@ namespace AppBase.Core.Services.Theme
 			_logger = logger;
 		}
 
+		// Public Properties
 		public bool IsInitialized { get; private set; }
 		public ThemeMode CurrentTheme
 		{
@@ -101,9 +104,13 @@ namespace AppBase.Core.Services.Theme
 				return _uiSettings?.GetColorValue(UIColorType.Accent) ?? Colors.Blue;
 			}
 		}
+
+		// Events
 		public event EventHandler<ElementTheme>? ThemeChanged;
 		public event EventHandler<bool>? HighContrastChanged;
 		public event EventHandler<Color>? AccentColorChanged;
+
+		// Public Methods
 		public void Initialize(Window window)
 		{
 			if (IsInitialized)
@@ -142,19 +149,16 @@ namespace AppBase.Core.Services.Theme
 			// Extend content into title bar
 			_window.ExtendsContentIntoTitleBar = true;
 
-			// TEMP: Test accent color switching
-			_ = TestAccentColorAsync();
-
 			IsInitialized = true;
 			_logger.LogInformation("ThemeService initialized.");
 		}
+
+		// Private Methods (System Listners)
 		private void SetupSystemListeners()
 		{
-			// Listen for system theme/accent changes
 			_uiSettings = new UISettings();
 			_uiSettings.ColorValuesChanged += OnSystemColorsChanged;
 
-			// Listen for High Contrast changes
 			WindowId windowId = Win32Interop.GetWindowIdFromWindow(_hwnd);
 			_themeSettings = Microsoft.UI.System.ThemeSettings.CreateForWindowId(windowId);
 			_themeSettings.Changed += OnThemeSettingsChanged;
@@ -163,21 +167,18 @@ namespace AppBase.Core.Services.Theme
 		}
 		private void OnSystemColorsChanged(UISettings sender, object args)
 		{
-			// This fires on a background thread, need to dispatch to UI thread
 			_window?.DispatcherQueue.TryEnqueue(() =>
 			{
 				_logger.LogDebug("System colors changed.");
 
-				// If following system theme, reapply
 				if (_currentTheme == ThemeMode.System)
 				{
 					ApplyTheme();
 				}
 
-				// If using system accent, notify listeners
 				if (!_useCustomAccentColor)
 				{
-					AccentColorChanged?.Invoke(this, ActiveAccentColor);
+					ApplyAccentColor();
 				}
 			});
 		}
@@ -189,6 +190,8 @@ namespace AppBase.Core.Services.Theme
 				HighContrastChanged?.Invoke(this, sender.HighContrast);
 			});
 		}
+
+		// Private Methods (Theme)
 		private void ApplyTheme()
 		{
 			if (_rootElement == null)
@@ -237,6 +240,8 @@ namespace AppBase.Core.Services.Theme
 				_logger.LogWarning("DwmSetWindowAttribute returned: {Result}", result);
 			}
 		}
+
+		// Private Methods (Backdrop)
 		private void ApplyBackdrop()
 		{
 			if (_window == null)
@@ -255,6 +260,8 @@ namespace AppBase.Core.Services.Theme
 
 			_logger.LogInformation("Backdrop applied: {Backdrop}", _currentBackdrop);
 		}
+
+		// Private Methods (Accent Color)
 		private void ApplyAccentColor()
 		{
 			if (_window == null)
@@ -264,35 +271,29 @@ namespace AppBase.Core.Services.Theme
 
 			Color accentColor = ActiveAccentColor;
 			AccentColorShades shades = ColorHelper.GenerateAccentShades(accentColor);
+			ResourceDictionary resources = Application.Current.Resources;
 
-			var resources = Application.Current.Resources;
-
-			// Update existing brushes instead of replacing them
+			// Standard accent fill brushes
 			UpdateBrushColor(resources, "AccentFillColorDefaultBrush", accentColor);
 			UpdateBrushColor(resources, "AccentFillColorSecondaryBrush", shades.Light1);
 			UpdateBrushColor(resources, "AccentFillColorTertiaryBrush", shades.Light2);
 			UpdateBrushColor(resources, "AccentFillColorDisabledBrush", shades.Dark2);
 
+			// Accent text brushes
 			UpdateBrushColor(resources, "AccentTextFillColorPrimaryBrush", shades.Light2);
 			UpdateBrushColor(resources, "AccentTextFillColorSecondaryBrush", shades.Light1);
 			UpdateBrushColor(resources, "AccentTextFillColorTertiaryBrush", accentColor);
 			UpdateBrushColor(resources, "AccentTextFillColorDisabledBrush", shades.Dark2);
 
-			// UpdateBrushColor(resources, "TextControlFocusedBorderBrush", accentColor); // does nothing i can see as of now.
-			// UpdateBrushColor(resources, "TextControlBorderBrushFocused", accentColor); // Causes whole border to change color
+			// DatePicker/TimePicker selection highlight
+			UpdateBrushColor(resources, "DatePickerFlyoutPresenterHighlightFill", accentColor);
 
-			// Debug: verify it worked
-			if (resources["AccentFillColorDefaultBrush"] is SolidColorBrush debugBrush)
-			{
-				_logger.LogDebug("AccentFillColorDefaultBrush color is: {Color}", debugBrush.Color);
-			}
+			// TextBox/PasswordBox/RichEditBox/AutoSuggestBox focused underline
+			UpdateTextControlElevationBrush(resources, accentColor);
 
-			_logger.LogInformation("Accent color applied: UseCustom={UseCustom}, Color={Color}",
-				_useCustomAccentColor, accentColor);
-
+			_logger.LogInformation("Accent color applied: UseCustom={UseCustom}, Color={Color}", _useCustomAccentColor, accentColor);
 			AccentColorChanged?.Invoke(this, accentColor);
 		}
-
 		private void UpdateBrushColor(ResourceDictionary resources, string key, Color color)
 		{
 			if (resources.TryGetValue(key, out object? value) && value is SolidColorBrush brush)
@@ -305,27 +306,34 @@ namespace AppBase.Core.Services.Theme
 				resources[key] = new SolidColorBrush(color);
 			}
 		}
-
-		private async System.Threading.Tasks.Task TestAccentColorAsync()
+		private void UpdateTextControlElevationBrush(ResourceDictionary resources, Color accentColor)
 		{
-			await System.Threading.Tasks.Task.Delay(2000);
-			_logger.LogInformation("TEST: Setting custom accent to Red...");
-			CustomAccentColor = Colors.Red;
-			UseCustomAccentColor = true;
+			// Update existing gradient brush so cached references see the change
+			if (resources.TryGetValue("TextControlElevationBorderFocusedBrush", out object? existing)
+				&& existing is LinearGradientBrush existingBrush
+				&& existingBrush.GradientStops.Count >= 1)
+			{
+				existingBrush.GradientStops[0].Color = accentColor;
+				return;
+			}
 
-			await System.Threading.Tasks.Task.Delay(2000);
-			_logger.LogInformation("TEST: Setting custom accent to Green...");
-			CustomAccentColor = Colors.Green;
+			// Brush doesn't exist — create it
+			Color strokeColor = ActualTheme == ElementTheme.Dark
+				? Color.FromArgb(255, 69, 69, 69)
+				: Color.FromArgb(255, 200, 200, 200);
 
-			await System.Threading.Tasks.Task.Delay(2000);
-			_logger.LogInformation("TEST: Setting custom accent to Blue...");
-			CustomAccentColor = Colors.Blue;
+			LinearGradientBrush elevationBrush = new LinearGradientBrush
+			{
+				MappingMode = BrushMappingMode.Absolute,
+				StartPoint = new Windows.Foundation.Point(0, 0),
+				EndPoint = new Windows.Foundation.Point(0, 2),
+				RelativeTransform = new ScaleTransform { ScaleY = -1, CenterY = 0.5 }
+			};
 
-			await System.Threading.Tasks.Task.Delay(2000);
-			_logger.LogInformation("TEST: Switching back to system accent...");
-			UseCustomAccentColor = false;
+			elevationBrush.GradientStops.Add(new GradientStop { Offset = 1.0, Color = accentColor });
+			elevationBrush.GradientStops.Add(new GradientStop { Offset = 1.0, Color = strokeColor });
 
-			_logger.LogInformation("TEST: Accent color test complete.");
+			resources["TextControlElevationBorderFocusedBrush"] = elevationBrush;
 		}
 	}
 }
