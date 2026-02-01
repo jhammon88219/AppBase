@@ -249,6 +249,8 @@ namespace AppBase.Core.Services.Theme
 				return;
 			}
 
+			_logger.LogInformation("ApplyBackdrop called: {Backdrop}", _currentBackdrop);
+
 			_window.SystemBackdrop = _currentBackdrop switch
 			{
 				BackdropType.Mica => new MicaBackdrop(),

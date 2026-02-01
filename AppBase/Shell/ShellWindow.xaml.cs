@@ -2,8 +2,10 @@ using AppBase.Constants;
 using AppBase.Core.Services.Theme;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
+using AppBase.Services.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.UI;
 
 namespace AppBase
 {
@@ -13,15 +15,17 @@ namespace AppBase
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
 		private readonly IThemeService _themeService;
+		private readonly ISettingsService _settingsService;
 
 		// Constructor
-		public ShellWindow(IDialogService dialogService, INavigationService navigationService, IThemeService themeService)
+		public ShellWindow(IDialogService dialogService, INavigationService navigationService, IThemeService themeService, ISettingsService settingsService)
 		{
 			InitializeComponent();
 
 			_dialogService = dialogService;
 			_navigationService = navigationService;
 			_themeService = themeService;
+			_settingsService = settingsService;
 
 			ShellRootGrid.Loaded += OnLoaded;
 		}
@@ -30,8 +34,20 @@ namespace AppBase
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
 			_themeService.Initialize(this);
+			_themeService.ThemeChanged += OnThemeChanged;  // Add this line
+
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
+
+			// Apply saved theme settings AFTER Initialize
+			_themeService.CurrentTheme = _settingsService.Settings.ThemeMode;
+			_themeService.CurrentBackdrop = _settingsService.Settings.BackdropType;
+			_themeService.UseCustomAccentColor = _settingsService.Settings.UseCustomAccentColor;
+			_themeService.CustomAccentColor = Color.FromArgb(
+				_settingsService.Settings.AccentColorA,
+				_settingsService.Settings.AccentColorR,
+				_settingsService.Settings.AccentColorG,
+				_settingsService.Settings.AccentColorB);
 
 			await _navigationService.NavigateToAsync(PageKeys.About);
 		}
@@ -60,6 +76,12 @@ namespace AppBase
 		private async void OnBackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
 		{
 			await _navigationService.GoBackAsync();
+		}
+		private void OnThemeChanged(object? sender, ElementTheme theme)
+		{
+			System.Diagnostics.Debug.WriteLine($"OnThemeChanged fired: {theme}");
+			ShellNavigationView.RequestedTheme = theme;
+			System.Diagnostics.Debug.WriteLine($"NavigationView.RequestedTheme is now: {ShellNavigationView.RequestedTheme}");
 		}
 	}
 }

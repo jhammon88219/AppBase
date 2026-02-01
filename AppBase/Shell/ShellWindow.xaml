@@ -11,6 +11,7 @@
     <Grid x:Name="ShellRootGrid">
         <NavigationView x:Name="ShellNavigationView"
                         SelectionChanged="OnNavigationSelectionChanged"
+                        Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
                         BackRequested="OnBackRequested"
                         IsSettingsVisible="True">
             <NavigationView.MenuItems>

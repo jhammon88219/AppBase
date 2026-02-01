@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using AppBase.Core.Services.Theme;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
@@ -15,6 +16,7 @@ namespace AppBase.Services.Dialog
 	{
 		// Fields
 		private readonly ILogger<DialogService> _logger;
+		private readonly IThemeService _themeService;
 		private readonly SemaphoreSlim _semaphore = new(1, 1);
 		private XamlRoot? _root;
 
@@ -25,9 +27,10 @@ namespace AppBase.Services.Dialog
 		public bool IsInitialized => _root != null;
 
 		// Constructor
-		public DialogService(ILogger<DialogService> logger)
+		public DialogService(ILogger<DialogService> logger, IThemeService themeService)
 		{
 			_logger = logger;
+			_themeService = themeService;
 		}
 
 		// Public Methods
@@ -52,7 +55,8 @@ namespace AppBase.Services.Dialog
 					Title = title,
 					Content = message,
 					CloseButtonText = "OK",
-					XamlRoot = _root
+					XamlRoot = _root,
+					RequestedTheme = _themeService.ActualTheme
 				};
 				await dialog.ShowAsync();
 
@@ -80,7 +84,8 @@ namespace AppBase.Services.Dialog
 					Content = message,
 					PrimaryButtonText = "Yes",
 					CloseButtonText = "No",
-					XamlRoot = _root
+					XamlRoot = _root,
+					RequestedTheme = _themeService.ActualTheme
 				};
 
 				ContentDialogResult result = await dialog.ShowAsync();
@@ -110,12 +115,12 @@ namespace AppBase.Services.Dialog
 					PrimaryButtonText = primaryButtonText,
 					SecondaryButtonText = secondaryButtonText,
 					CloseButtonText = cancelButtonText,
-					XamlRoot = _root
+					XamlRoot = _root,
+					RequestedTheme = _themeService.ActualTheme
 				};
 
 				ContentDialogResult result = await dialog.ShowAsync();
 
-				// Convert WinUI's ContentDialogResult to our DialogResult
 				DialogResult dialogResult = result switch
 				{
 					ContentDialogResult.Primary => DialogResult.Primary,

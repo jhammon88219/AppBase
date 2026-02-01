@@ -7,10 +7,48 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       mc:Ignorable="d">
 
-    <Grid>
-        <TextBlock Text="Settings Page"
-                   FontSize="36"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
-    </Grid>
+    <ScrollViewer Padding="40,20">
+        <StackPanel Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
+
+            <!-- Page Title -->
+            <TextBlock Text="{x:Bind ViewModel.PageTitle}" 
+                       Style="{StaticResource TitleTextBlockStyle}" 
+                       Margin="0,0,0,20"/>
+
+            <!-- Theme Section -->
+            <TextBlock Text="Appearance" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,12"/>
+
+            <ComboBox Header="Theme"
+                      ItemsSource="{x:Bind ViewModel.ThemeOptions}"
+                      SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}"
+                      MinWidth="200"/>
+
+            <ComboBox Header="Backdrop"
+                      ItemsSource="{x:Bind ViewModel.BackdropOptions}"
+                      SelectedIndex="{x:Bind ViewModel.SelectedBackdropIndex, Mode=TwoWay}"
+                      MinWidth="200"
+                      Margin="0,12,0,0"/>
+
+            <!-- Accent Color Section -->
+            <TextBlock Text="Accent Color" 
+                       Style="{StaticResource SubtitleTextBlockStyle}" 
+                       Margin="0,32,0,12"/>
+
+            <ToggleSwitch Header="Use custom accent color"
+                          IsOn="{x:Bind ViewModel.UseCustomAccentColor, Mode=TwoWay}"
+                          OnContent="Custom"
+                          OffContent="System"/>
+
+            <ColorPicker Color="{x:Bind ViewModel.CustomAccentColor, Mode=TwoWay}"
+                         IsEnabled="{x:Bind ViewModel.UseCustomAccentColor, Mode=OneWay}"
+                         IsAlphaEnabled="False"
+                         IsHexInputVisible="True"
+                         IsColorSpectrumVisible="True"
+                         IsColorPreviewVisible="True"
+                         IsColorSliderVisible="True"
+                         IsColorChannelTextInputVisible="False"
+                         Margin="0,12,0,0"/>
+
+        </StackPanel>
+    </ScrollViewer>
 </Page>
