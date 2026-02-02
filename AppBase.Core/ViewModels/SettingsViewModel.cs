@@ -51,9 +51,11 @@ namespace AppBase.ViewModels
 
 		partial void OnSelectedBackdropIndexChanged(int value)
 		{
+			System.Diagnostics.Debug.WriteLine($"Backdrop index changed to: {value}");
 			BackdropType backdrop = (BackdropType)value;
 			_settingsService.Settings.BackdropType = backdrop;
 			_themeService.CurrentBackdrop = backdrop;
+			System.Diagnostics.Debug.WriteLine($"ThemeService.CurrentBackdrop is now: {_themeService.CurrentBackdrop}");
 		}
 
 		// Custom Accent Color

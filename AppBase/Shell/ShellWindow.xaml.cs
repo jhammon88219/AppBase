@@ -34,7 +34,7 @@ namespace AppBase
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
 			_themeService.Initialize(this);
-			_themeService.ThemeChanged += OnThemeChanged;  // Add this line
+			_themeService.ThemeChanged += OnThemeChanged;
 
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
@@ -48,6 +48,13 @@ namespace AppBase
 				_settingsService.Settings.AccentColorR,
 				_settingsService.Settings.AccentColorG,
 				_settingsService.Settings.AccentColorB);
+
+			// Explicitly sync both elements
+			ShellRootGrid.RequestedTheme = _themeService.ActualTheme;
+			ShellNavigationView.RequestedTheme = _themeService.ActualTheme;
+
+			// Explicitly sync NavigationView theme after settings are applied
+			ShellNavigationView.RequestedTheme = _themeService.ActualTheme;
 
 			await _navigationService.NavigateToAsync(PageKeys.About);
 		}
@@ -79,9 +86,9 @@ namespace AppBase
 		}
 		private void OnThemeChanged(object? sender, ElementTheme theme)
 		{
-			System.Diagnostics.Debug.WriteLine($"OnThemeChanged fired: {theme}");
+			// Force NavigationView to re-evaluate its theme resources
+			ShellNavigationView.RequestedTheme = ElementTheme.Default;
 			ShellNavigationView.RequestedTheme = theme;
-			System.Diagnostics.Debug.WriteLine($"NavigationView.RequestedTheme is now: {ShellNavigationView.RequestedTheme}");
 		}
 	}
 }
