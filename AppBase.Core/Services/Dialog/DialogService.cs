@@ -55,8 +55,7 @@ namespace AppBase.Services.Dialog
 					Title = title,
 					Content = message,
 					CloseButtonText = "OK",
-					XamlRoot = _root,
-					RequestedTheme = _themeService.ActualTheme
+					XamlRoot = _root
 				};
 				await dialog.ShowAsync();
 
@@ -84,8 +83,7 @@ namespace AppBase.Services.Dialog
 					Content = message,
 					PrimaryButtonText = "Yes",
 					CloseButtonText = "No",
-					XamlRoot = _root,
-					RequestedTheme = _themeService.ActualTheme
+					XamlRoot = _root
 				};
 
 				ContentDialogResult result = await dialog.ShowAsync();
@@ -115,8 +113,7 @@ namespace AppBase.Services.Dialog
 					PrimaryButtonText = primaryButtonText,
 					SecondaryButtonText = secondaryButtonText,
 					CloseButtonText = cancelButtonText,
-					XamlRoot = _root,
-					RequestedTheme = _themeService.ActualTheme
+					XamlRoot = _root
 				};
 
 				ContentDialogResult result = await dialog.ShowAsync();
