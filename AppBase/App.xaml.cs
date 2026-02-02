@@ -48,7 +48,7 @@ namespace AppBase
 			services.AddSingleton<ISettingsService, SettingsService>();
 			services.AddSingleton<IDialogService, DialogService>();
 			services.AddSingleton<INavigationService, NavigationService>();
-			services.AddSingleton<IThemeService, ThemeService>();
+			services.AddSingleton<INativeThemeService, NativeThemeService>();
 
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();

@@ -13,17 +13,17 @@ namespace AppBase
 		// Private Fields
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
-		private readonly IThemeService _themeService;
+		private readonly INativeThemeService _nativeThemeService;
 		private readonly ISettingsService _settingsService;
 
 		// Constructor
-		public ShellWindow(IDialogService dialogService, INavigationService navigationService, IThemeService themeService, ISettingsService settingsService)
+		public ShellWindow(IDialogService dialogService, INavigationService navigationService, INativeThemeService nativeThemeService, ISettingsService settingsService)
 		{
 			InitializeComponent();
 
 			_dialogService = dialogService;
 			_navigationService = navigationService;
-			_themeService = themeService;
+			_nativeThemeService = nativeThemeService;
 			_settingsService = settingsService;
 
 			ShellRootGrid.Loaded += OnLoaded;
@@ -32,10 +32,15 @@ namespace AppBase
 		// Event Handlers
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
+			// Initialize services that require UI elements
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
 
-			await _navigationService.NavigateToAsync(PageKeys.About);
+			// Initialize theme service with window and root element
+			// This applies the saved theme and backdrop settings
+			_nativeThemeService.Initialize(this, ShellRootGrid);
+
+			await _navigationService.NavigateToAsync(PageKeys.Home); //!
 		}
 		private async void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
 		{

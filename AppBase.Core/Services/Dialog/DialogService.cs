@@ -16,7 +16,7 @@ namespace AppBase.Services.Dialog
 	{
 		// Fields
 		private readonly ILogger<DialogService> _logger;
-		private readonly IThemeService _themeService;
+		// private readonly INativeThemeService _themeService;
 		private readonly SemaphoreSlim _semaphore = new(1, 1);
 		private XamlRoot? _root;
 
@@ -27,10 +27,10 @@ namespace AppBase.Services.Dialog
 		public bool IsInitialized => _root != null;
 
 		// Constructor
-		public DialogService(ILogger<DialogService> logger, IThemeService themeService)
+		public DialogService(ILogger<DialogService> logger)
 		{
 			_logger = logger;
-			_themeService = themeService;
+			// _themeService = themeService;
 		}
 
 		// Public Methods
