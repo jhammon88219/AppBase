@@ -8,6 +8,70 @@
       mc:Ignorable="d">
 
     <Grid>
-        
+        <ScrollViewer Padding="40,20,40,20">
+        <StackPanel MaxWidth="800"
+                    Spacing="4">
+
+            <!-- Page Header -->
+            <TextBlock Text="Settings"
+                       Style="{StaticResource TitleTextBlockStyle}"
+                       Margin="0,0,0,24"/>
+
+            <!-- Appearance Section -->
+            <TextBlock Text="Appearance"
+                       Style="{StaticResource SubtitleTextBlockStyle}"
+                       Margin="0,0,0,12"/>
+
+            <!-- Theme Selection -->
+            <TextBlock Text="App theme"
+                       Style="{StaticResource BodyStrongTextBlockStyle}"
+                       Margin="0,0,0,8"/>
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12"
+                        Margin="0,0,0,16">
+                <RadioButton Content="System"
+                             GroupName="ThemeGroup"
+                             IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"/>
+                <RadioButton Content="Light"
+                             GroupName="ThemeGroup"
+                             IsChecked="{x:Bind ViewModel.IsLightTheme, Mode=TwoWay}"/>
+                <RadioButton Content="Dark"
+                             GroupName="ThemeGroup"
+                             IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <!-- Backdrop Selection -->
+            <TextBlock Text="Window backdrop"
+                       Style="{StaticResource BodyStrongTextBlockStyle}"
+                       Margin="0,12,0,8"/>
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12"
+                        Margin="0,0,0,16">
+                <RadioButton Content="Mica"
+                             GroupName="BackdropGroup"
+                             IsChecked="{x:Bind ViewModel.IsMicaBackdrop, Mode=TwoWay}"
+                             IsEnabled="{x:Bind ViewModel.IsMicaSupported}"/>
+                <RadioButton Content="Mica Alt"
+                             GroupName="BackdropGroup"
+                             IsChecked="{x:Bind ViewModel.IsMicaAltBackdrop, Mode=TwoWay}"
+                             IsEnabled="{x:Bind ViewModel.IsMicaSupported}"/>
+                <RadioButton Content="Acrylic"
+                             GroupName="BackdropGroup"
+                             IsChecked="{x:Bind ViewModel.IsAcrylicBackdrop, Mode=TwoWay}"
+                             IsEnabled="{x:Bind ViewModel.IsAcrylicSupported}"/>
+                <RadioButton Content="None"
+                             GroupName="BackdropGroup"
+                             IsChecked="{x:Bind ViewModel.IsNoneBackdrop, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <!-- Platform Support Info -->
+            <TextBlock Text="{x:Bind ViewModel.BackdropSupportMessage}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Margin="0,8,0,0"/>
+
+        </StackPanel>
+    </ScrollViewer>
     </Grid>
 </Page>

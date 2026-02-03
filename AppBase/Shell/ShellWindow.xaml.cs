@@ -20,6 +20,7 @@ namespace AppBase
 		public ShellWindow(IDialogService dialogService, INavigationService navigationService, INativeThemeService nativeThemeService, ISettingsService settingsService)
 		{
 			InitializeComponent();
+			this.ExtendsContentIntoTitleBar = true;
 
 			_dialogService = dialogService;
 			_navigationService = navigationService;

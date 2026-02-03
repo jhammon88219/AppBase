@@ -8,7 +8,8 @@
         mc:Ignorable="d"
         Title="ShellWindow">
 
-    <Grid x:Name="ShellRootGrid">
+    <Grid x:Name="ShellRootGrid"
+          Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
         <NavigationView x:Name="ShellNavigationView"
                         SelectionChanged="OnNavigationSelectionChanged"
                         BackRequested="OnBackRequested"
