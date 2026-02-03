@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.System;
@@ -32,6 +33,7 @@ namespace AppBase.Core.Services.Theme
 		// Cached state
 		private ElementTheme _actualTheme = ElementTheme.Default;
 
+		// Constructor
 		/// <summary>
 		/// Initializes a new instance of NativeThemeService.
 		/// </summary>
@@ -150,7 +152,7 @@ namespace AppBase.Core.Services.Theme
 				IsMicaSupported, IsAcrylicSupported);
 		}
 
-		// Private Methods
+		// Private Methods - Theme
 		/// <summary>
 		/// Applies the current theme mode to the root element.
 		/// Resolves System mode to actual Light/Dark based on Windows settings.
@@ -175,6 +177,11 @@ namespace AppBase.Core.Services.Theme
 			// Apply to root element (this is the Microsoft-recommended approach)
 			_rootElement.RequestedTheme = themeToApply;
 
+			// Ensure background is set correctly for theme compatibility workaround
+			// Must be called after setting RequestedTheme so the brush resolves correctly
+			// UpdateRootElementBackground();
+			UpdateRootElementBackground(themeToApply);
+
 			// Update cached state and fire event if changed
 			if (_actualTheme != themeToApply)
 			{
@@ -183,7 +190,8 @@ namespace AppBase.Core.Services.Theme
 				ActualThemeChanged?.Invoke(this, _actualTheme);
 			}
 		}
-		/// <summary>
+
+        /// <summary>
 		/// Detects the current Windows system theme by examining the foreground color.
 		/// Uses Microsoft's documented brightness formula.
 		/// </summary>
@@ -228,7 +236,16 @@ namespace AppBase.Core.Services.Theme
 			// Apply to window - null means solid color fallback
 			_window.SystemBackdrop = backdrop;
 
-			// Log if we had to fall back
+			// Workaround for microsoft-ui-xaml#8249:
+			// Theme switching breaks when RequestedTheme differs from system theme
+			// UNLESS the root element has an explicit Background.
+			// But an explicit Background blocks backdrop transparency.
+			// Solution: Only set Background when no backdrop effect is active.
+			// UpdateRootElementBackground();
+			ElementTheme currentTheme = _actualTheme == ElementTheme.Default ? DetectSystemTheme() : _actualTheme;
+			UpdateRootElementBackground(currentTheme);
+
+			// Log result
 			if (backdrop == null && BackdropMode != BackdropMode.None)
 			{
 				_logger.LogWarning("Backdrop {BackdropMode} not supported on this system. Falling back to solid color.",
@@ -260,6 +277,46 @@ namespace AppBase.Core.Services.Theme
 				_logger.LogInformation("System theme change detected. Reapplying theme.");
 				ApplyTheme();
 			});
+		}
+		private void UpdateRootElementBackground(ElementTheme theme)
+		{
+			_logger.LogInformation("UpdateRootElementBackground called with theme: {Theme}", theme);
+
+			if (_rootElement is not Panel rootPanel)
+			{
+				_logger.LogWarning("Root element is not a Panel, cannot set background.");
+				return;
+			}
+
+			bool hasActiveBackdrop = BackdropMode switch
+			{
+				BackdropMode.Mica => IsMicaSupported,
+				BackdropMode.MicaAlt => IsMicaSupported,
+				BackdropMode.Acrylic => IsAcrylicSupported,
+				BackdropMode.None => false,
+				_ => false
+			};
+
+			_logger.LogInformation("  hasActiveBackdrop: {HasActiveBackdrop}", hasActiveBackdrop);
+
+			if (hasActiveBackdrop)
+			{
+				rootPanel.Background = null;
+				_logger.LogInformation("  ACTION: Set background to NULL for backdrop transparency.");
+			}
+			else
+			{
+				// Workaround: ThemeResource lookup from code doesn't return theme-appropriate brush.
+				// We manually set the correct background color based on the applied theme.
+				// These colors match SolidBackgroundFillColorBase from WinUI's theme dictionaries.
+				Color backgroundColor = theme == ElementTheme.Light
+					? Color.FromArgb(255, 243, 243, 243)  // #F3F3F3 - Light theme
+					: Color.FromArgb(255, 32, 32, 32);    // #202020 - Dark theme
+
+				rootPanel.Background = new SolidColorBrush(backgroundColor);
+				_logger.LogInformation("  ACTION: Set background for theme compatibility. Color: R={R} G={G} B={B}",
+					backgroundColor.R, backgroundColor.G, backgroundColor.B);
+			}
 		}
 	}
 }
