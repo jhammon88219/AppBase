@@ -33,15 +33,11 @@ namespace AppBase
 		// Event Handlers
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
-			// Initialize services that require UI elements
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
-
-			// Initialize theme service with window and root element
-			// This applies the saved theme and backdrop settings
 			_nativeThemeService.Initialize(this, ShellRootGrid);
 
-			await _navigationService.NavigateToAsync(PageKeys.Home); //!
+			await _navigationService.NavigateToAsync(PageKeys.Home); //! Add setting for StartupPage...
 		}
 		private async void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
 		{

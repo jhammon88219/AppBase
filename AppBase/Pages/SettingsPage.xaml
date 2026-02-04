@@ -7,6 +7,11 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       mc:Ignorable="d">
 
+    <!-- Change theme and backdrop selection to ComboBoxes.
+         Intro logic to disable the 3 real backdrops when Windows has transparency effects turned off in settings.
+         Implement App Accent color pickeer...service ready for this?
+    -->
+    
     <Grid>
         <ScrollViewer Padding="40,20,40,20">
         <StackPanel MaxWidth="800"

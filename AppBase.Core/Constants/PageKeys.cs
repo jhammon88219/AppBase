@@ -17,5 +17,9 @@
 		/// Key for the About page.
 		/// </summary>
 		public const string About = "About";
+		/// <summary>
+		/// Key for the Control Demo page.
+		/// </summary>
+		public const string ControlDemo = "ControlDemo";
 	}
 }

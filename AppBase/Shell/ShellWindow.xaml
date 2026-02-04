@@ -15,9 +15,15 @@
                         IsSettingsVisible="True">
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="Home" Tag="Home"/>
-                <NavigationViewItem Content="About" Tag="About"/>
+                <NavigationViewItem Content="Control Demo" Tag="ControlDemo"/>
             </NavigationView.MenuItems>
-            <Frame x:Name="ShellNavigationViewFrame"/>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="About" Tag="About"/>
+            </NavigationView.FooterMenuItems>
+            <Frame x:Name="ShellNavigationViewFrame"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top"
+                   Margin="10,50,0,0"/>
         </NavigationView>
     </Grid>
 </Window>

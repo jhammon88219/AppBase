@@ -15,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Pages\AboutPage.xaml" />
+    <None Remove="Pages\ControlDemoPage.xaml" />
     <None Remove="Pages\HomePage.xaml" />
     <None Remove="Pages\SettingsPage.xaml" />
     <None Remove="ShellWindow.xaml" />
@@ -56,6 +57,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AppBase.Core\AppBase.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Pages\ControlDemoPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Page Update="ShellWindow.xaml">

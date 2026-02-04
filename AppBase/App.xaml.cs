@@ -62,6 +62,7 @@ namespace AppBase
 			services.AddTransient<HomePage>();
 			services.AddTransient<SettingsPage>();
 			services.AddTransient<AboutPage>();
+			services.AddTransient<ControlDemoPage>(); // Reg vm as well.
 
 			return services.BuildServiceProvider();
 		}
@@ -69,11 +70,12 @@ namespace AppBase
 		// App State
 		protected override void OnLaunched(LaunchActivatedEventArgs args)
 		{
-			// Register pages before creating the shell - Put in Helper method?
+			// Register pages before creating the shell - Put in Helper method????
 			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
 			navigationService.RegisterPage(PageKeys.About, typeof(AboutPage));
+			navigationService.RegisterPage(PageKeys.ControlDemo, typeof(ControlDemoPage));
 
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();

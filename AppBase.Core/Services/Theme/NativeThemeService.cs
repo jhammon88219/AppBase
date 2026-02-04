@@ -34,28 +34,18 @@ namespace AppBase.Core.Services.Theme
 		private ElementTheme _actualTheme = ElementTheme.Default;
 
 		// Constructor
-		/// <summary>
-		/// Initializes a new instance of NativeThemeService.
-		/// </summary>
-		/// <param name="logger">Logger for diagnostic output.</param>
-		/// <param name="settingsService">Settings service for persistence.</param>
 		public NativeThemeService(ILogger<NativeThemeService> logger, ISettingsService settingsService)
 		{
 			_logger = logger;
 			_settingsService = settingsService;
 
-			// Create UISettings for system theme detection
-			// This must be created on a UI thread, but the service is created during DI setup
-			// which happens on the UI thread in WinUI apps
 			_uiSettings = new UISettings();
 
-			_logger.LogInformation("NativeThemeService constructed.");
+			_logger.LogInformation("NativeThemeService Initialized");
 		}
 
 		// Public Properties
-		/// <inheritdoc/>
 		public bool IsInitialized => _window != null && _rootElement != null;
-		/// <inheritdoc/>
 		public ThemeMode ThemeMode
 		{
 			get => _settingsService.Settings.ThemeMode;
@@ -72,7 +62,6 @@ namespace AppBase.Core.Services.Theme
 				ApplyTheme();
 			}
 		}
-		/// <inheritdoc/>
 		public BackdropMode BackdropMode
 		{
 			get => _settingsService.Settings.BackdropMode;
@@ -89,7 +78,6 @@ namespace AppBase.Core.Services.Theme
 				ApplyBackdrop();
 			}
 		}
-		/// <inheritdoc/>
 		public bool UseSystemAccentColor
 		{
 			get => _settingsService.Settings.UseSystemAccentColor;
@@ -107,22 +95,16 @@ namespace AppBase.Core.Services.Theme
 				// When false, we would need to override accent brush resources
 			}
 		}
-		/// <inheritdoc/>
 		public ElementTheme ActualTheme => _actualTheme;
-		/// <inheritdoc/>
 		public bool IsMicaSupported => MicaController.IsSupported();
-		/// <inheritdoc/>
 		public bool IsAcrylicSupported => DesktopAcrylicController.IsSupported();
 
 		// Events
-		/// <inheritdoc/>
 		public event EventHandler<ElementTheme>? ActualThemeChanged;
 
 		// Public Methods
-		/// <inheritdoc/>
 		public void Initialize(Window window, FrameworkElement rootElement)
 		{
-			// Guard clauses
 			if (window == null)
 			{
 				_logger.LogError("Initialize called with null window.");
@@ -135,21 +117,15 @@ namespace AppBase.Core.Services.Theme
 				throw new ArgumentNullException(nameof(rootElement));
 			}
 
-			// Store references
 			_window = window;
 			_rootElement = rootElement;
-			_dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+			_dispatcherQueue = DispatcherQueue.GetForCurrentThread(); // What is this???
+			_uiSettings.ColorValuesChanged += OnSystemColorValuesChanged; // Sets up listeners?
 
-			// Subscribe to system theme changes
-			// This event fires on a background thread, so we'll need to dispatch
-			_uiSettings.ColorValuesChanged += OnSystemColorValuesChanged;
-
-			// Apply saved settings
 			ApplyTheme();
 			ApplyBackdrop();
 
-			_logger.LogInformation("NativeThemeService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}",
-				IsMicaSupported, IsAcrylicSupported);
+			_logger.LogInformation("NativeThemeService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}", IsMicaSupported, IsAcrylicSupported);
 		}
 
 		// Private Methods - Theme
@@ -177,9 +153,6 @@ namespace AppBase.Core.Services.Theme
 			// Apply to root element (this is the Microsoft-recommended approach)
 			_rootElement.RequestedTheme = themeToApply;
 
-			// Ensure background is set correctly for theme compatibility workaround
-			// Must be called after setting RequestedTheme so the brush resolves correctly
-			// UpdateRootElementBackground();
 			UpdateRootElementBackground(themeToApply);
 
 			// Update cached state and fire event if changed
@@ -190,7 +163,6 @@ namespace AppBase.Core.Services.Theme
 				ActualThemeChanged?.Invoke(this, _actualTheme);
 			}
 		}
-
         /// <summary>
 		/// Detects the current Windows system theme by examining the foreground color.
 		/// Uses Microsoft's documented brightness formula.
@@ -241,15 +213,13 @@ namespace AppBase.Core.Services.Theme
 			// UNLESS the root element has an explicit Background.
 			// But an explicit Background blocks backdrop transparency.
 			// Solution: Only set Background when no backdrop effect is active.
-			// UpdateRootElementBackground();
 			ElementTheme currentTheme = _actualTheme == ElementTheme.Default ? DetectSystemTheme() : _actualTheme;
 			UpdateRootElementBackground(currentTheme);
 
 			// Log result
 			if (backdrop == null && BackdropMode != BackdropMode.None)
 			{
-				_logger.LogWarning("Backdrop {BackdropMode} not supported on this system. Falling back to solid color.",
-					BackdropMode);
+				_logger.LogWarning("Backdrop {BackdropMode} not supported on this system. Falling back to solid color.", BackdropMode);
 			}
 			else
 			{
