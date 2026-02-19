@@ -62,7 +62,6 @@ namespace AppBase
 			services.AddTransient<HomePage>();
 			services.AddTransient<SettingsPage>();
 			services.AddTransient<AboutPage>();
-			services.AddTransient<ControlDemoPage>(); // Reg vm as well.
 
 			return services.BuildServiceProvider();
 		}
@@ -75,7 +74,6 @@ namespace AppBase
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
 			navigationService.RegisterPage(PageKeys.About, typeof(AboutPage));
-			navigationService.RegisterPage(PageKeys.ControlDemo, typeof(ControlDemoPage));
 
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();
@@ -103,3 +101,7 @@ namespace AppBase
 		}
 	}
 }
+
+
+/* ToDo:
+ * 1. Right now, theme changing works in app, but the app does not react to the Windows system theme or transparency effects changing.*/

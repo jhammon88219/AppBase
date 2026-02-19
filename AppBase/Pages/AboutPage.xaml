@@ -9,65 +9,107 @@
 
     <Grid HorizontalAlignment="Center"
           VerticalAlignment="Center">
-
+        <!-- Extra rows are temporary -->
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Page Title -->
+        <!-- App Logo (FontIcon is stand-in), App Name -->
         <Grid Grid.Row="0"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center"
-              Margin="0,0,0,10">
-            <TextBlock Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
-                       Style="{StaticResource TitleTextBlockStyle}"/>
+              ColumnSpacing="10"
+              Margin="0,0,0,30">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <!-- What would this be in the final release? <Image?? -->
+            <FontIcon Glyph="&#xEEA1;"
+                      FontSize="50"
+                      Grid.Column="0"
+                      VerticalAlignment="Bottom"
+                      HorizontalAlignment="Left"/>
+            <!-- App Name -->
+            <TextBlock Text="{x:Bind ViewModel.AppName}"
+                       Grid.Column="1"
+                       VerticalAlignment="Bottom"
+                       FontSize="35"/>
+            <!-- App Version -->
+            <TextBlock Text="{x:Bind ViewModel.Version}"
+                       Grid.Column="2"
+                       VerticalAlignment="Bottom"/>
+            <!-- App Build Number (Hard-coded stand-in) -->
+            <TextBlock Text="20260211.1"
+                       Grid.Column="3"
+                       VerticalAlignment="Bottom"/>
         </Grid>
-        
-        <!-- AppBase Description -->
+        <!-- App Description -->
         <Grid Grid.Row="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center"
-              Margin="0,0,0,10">
-            <TextBlock Text="{x:Bind ViewModel.AppBaseDescription, Mode=OneWay}"
-                       TextWrapping="Wrap"/>
+              Margin="0,0,0,30">
+            <TextBlock Text="{x:Bind ViewModel.AppDescription}"/>
         </Grid>
-        
-        <!-- Feedback -->
+        <!-- Links -->
         <Grid Grid.Row="2"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-            <Grid.RowDefinitions>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
-            <!-- Feedback Prompt + TextBox -->
-            <Grid Grid.Row="0"
-                  Margin="0,0,0,25">
-                <TextBox Text="{x:Bind ViewModel.FeedbackText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         Header="Please Enter Some Feedback!"
-                         AcceptsReturn="True"
-                         TextWrapping="Wrap"
-                         Width="500"
-                         Height="250"/>
-            </Grid>
-            <!-- Submit Button -->
-            <Grid Grid.Row="1"
-                  Margin="0,0,0,25">
-                <Button Command="{x:Bind ViewModel.SubmitFeedbackCommand}"
-                        Content="Submit"/>
-            </Grid>
-            <!-- Test -->
-            <Grid Grid.Row="2">
-                <DatePicker/>
-            </Grid>
-            <Grid Grid.Row="3">
-                <TimePicker/>
-            </Grid>
+              Height="Auto"
+              Margin="0,0,0,30">
+            <Border CornerRadius="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource AccentAAFillColorDefaultBrush}"
+                    BorderThickness="0.75"
+                    Padding="15">
+                <Grid RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <!-- Repo Link -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="10"
+                                Grid.Row="0">
+                        <TextBlock Text="Repo:"
+                                   FontWeight="Bold"
+                                   Width="75"/>
+                        <TextBlock Text="Repo Link Here...."/>
+                    </StackPanel>
+                    <!-- Docs Link -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="10"
+                                Grid.Row="1">
+                        <TextBlock Text="Docs:"
+                                   FontWeight="Bold"
+                                   Width="75"/>
+                        <TextBlock Text="Docs Link Here...."/>
+                    </StackPanel>
+                    <!-- Website Link -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="10"
+                                Grid.Row="2">
+                        <TextBlock Text="Website:"
+                                   FontWeight="Bold"
+                                   Width="75"/>
+                        <TextBlock Text="Website Link Here...."/>
+                    </StackPanel>
+                </Grid>
+            </Border>
         </Grid>
-        
+        <!-- Action Buttons -->
+        <Grid Grid.Row="3"
+              ColumnSpacing="10"
+              Margin="0,0,0,30">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button Content="Submit Feedback"
+                    Grid.Column="0"/>
+            <Button Content="Check For Updates"
+                    Grid.Column="1"/>
+        </Grid>
     </Grid>
 </Page>

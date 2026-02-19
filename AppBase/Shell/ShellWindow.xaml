@@ -14,15 +14,25 @@
                         BackRequested="OnBackRequested"
                         IsSettingsVisible="True">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Home" Tag="Home"/>
-                <NavigationViewItem Content="Control Demo" Tag="ControlDemo"/>
+                <!-- Home -->
+                <NavigationViewItem Content="Home" Tag="Home">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE80F;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="About" Tag="About"/>
+                <!-- About -->
+                <NavigationViewItem Content="About" Tag="About">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.FooterMenuItems>
+            <!-- Frame -->
             <Frame x:Name="ShellNavigationViewFrame"
-                   HorizontalAlignment="Left"
-                   VerticalAlignment="Top"
+                   HorizontalAlignment="Stretch"
+                   VerticalAlignment="Stretch"
                    Margin="10,50,0,0"/>
         </NavigationView>
     </Grid>
