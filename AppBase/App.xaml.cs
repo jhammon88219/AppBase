@@ -1,4 +1,5 @@
 ﻿using AppBase.Constants;
+using AppBase.Core.Constants;
 using AppBase.Core.Services.Theme;
 using AppBase.Pages;
 using AppBase.Services.Dialog;
@@ -53,7 +54,6 @@ namespace AppBase
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();
 			services.AddSingleton<SettingsViewModel>();
-			services.AddSingleton<AboutViewModel>();
 
 			// Window
 			services.AddSingleton<ShellWindow>();
@@ -61,7 +61,6 @@ namespace AppBase
 			// Pages
 			services.AddTransient<HomePage>();
 			services.AddTransient<SettingsPage>();
-			services.AddTransient<AboutPage>();
 
 			return services.BuildServiceProvider();
 		}
@@ -73,7 +72,6 @@ namespace AppBase
 			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
-			navigationService.RegisterPage(PageKeys.About, typeof(AboutPage));
 
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();
@@ -87,7 +85,7 @@ namespace AppBase
 		/// </summary>
 		private static void ConfigureLogging()
 		{
-			string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),AppConstants.AppName,"Logs");
+			string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),AppIdentity.AppName,"Logs");
 			Directory.CreateDirectory(logDirectory);
 
 			string logPath = Path.Combine(logDirectory, "log-.txt");
@@ -105,3 +103,10 @@ namespace AppBase
 
 /* ToDo:
  * 1. Right now, theme changing works in app, but the app does not react to the Windows system theme or transparency effects changing.*/
+
+// Pages:
+// Remove RegisterPage from OnLaunced - App.xaml.cs
+// Remove VM and AddSingleton in IServiceProvider - App.xaml.cs
+// Remove Page reg. AddTransient from IServiceProvider - App.xaml.cs
+// Remove NavigationViewItem from Shell - ShellWindow.xaml
+// Make sure the initital page is correct in OnLoaded - ShellWindow.xaml.cs

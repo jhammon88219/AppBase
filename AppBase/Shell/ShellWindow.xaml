@@ -13,7 +13,12 @@
                         SelectionChanged="OnNavigationSelectionChanged"
                         BackRequested="OnBackRequested"
                         IsSettingsVisible="True">
+
             <NavigationView.MenuItems>
+                <Grid>
+                    <TextBlock Text="AppBase"/>
+                </Grid>
+                <!-- Top Nav Items -->
                 <!-- Home -->
                 <NavigationViewItem Content="Home" Tag="Home">
                     <NavigationViewItem.Icon>
@@ -21,9 +26,10 @@
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
+            <!-- Bottom Nav Items -->
             <NavigationView.FooterMenuItems>
-                <!-- About -->
-                <NavigationViewItem Content="About" Tag="About">
+                <!-- TBD -->
+                <NavigationViewItem Content="TBD" Tag="TBD">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE946;"/>
                     </NavigationViewItem.Icon>

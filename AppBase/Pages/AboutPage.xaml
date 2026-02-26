@@ -75,7 +75,8 @@
                         <TextBlock Text="Repo:"
                                    FontWeight="Bold"
                                    Width="75"/>
-                        <TextBlock Text="Repo Link Here...."/>
+                        <HyperlinkButton Content="{x:Bind ViewModel.GitHubUrl}"
+                                         NavigateUri="{x:Bind ViewModel.GitHubUri}"/>
                     </StackPanel>
                     <!-- Docs Link -->
                     <StackPanel Orientation="Horizontal"
@@ -84,7 +85,8 @@
                         <TextBlock Text="Docs:"
                                    FontWeight="Bold"
                                    Width="75"/>
-                        <TextBlock Text="Docs Link Here...."/>
+                        <HyperlinkButton Content="{x:Bind ViewModel.DocumentationUrl}"
+                                         NavigateUri="{x:Bind ViewModel.DocumentationUri}"/>
                     </StackPanel>
                     <!-- Website Link -->
                     <StackPanel Orientation="Horizontal"
@@ -93,7 +95,8 @@
                         <TextBlock Text="Website:"
                                    FontWeight="Bold"
                                    Width="75"/>
-                        <TextBlock Text="Website Link Here...."/>
+                        <HyperlinkButton Content="{x:Bind ViewModel.WebsiteUrl}"
+                                         NavigateUri="{x:Bind ViewModel.WebsiteUri}"/>
                     </StackPanel>
                 </Grid>
             </Border>

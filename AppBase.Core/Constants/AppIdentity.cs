@@ -15,14 +15,15 @@
 		public const string Copyright = "© 2026 Your Company Name. All rights reserved.";
 		public const string DeveloperName = "Your Name";
 
-		// ===== Links =====
-		public const string GitHubUrl = "https://github.com/yourusername/appbase";
-		public const string DocumentationUrl = "https://github.com/yourusername/appbase/wiki";
-		public const string SupportEmail = "support@yourcompany.com";
-		public const string WebsiteUrl = "https://yourcompany.com";
-
 		// ===== Legal =====
 		public const string LicenseType = "MIT License";
 		public const string PrivacyPolicyUrl = "https://yourcompany.com/privacy";
+
+		// ===== Links =====
+		public const string GitHubUrl = "https://github.com/jhammon88219/AppBase";
+		public const string DocumentationUrl = "https://github.com/yourusername/appbase/wiki";
+		public const string FeedbackUrl = GitHubUrl + "/issues/new";
+		public const string SupportEmail = "support@yourcompany.com";
+		public const string WebsiteUrl = "https://yourcompany.com";
 	}
 }

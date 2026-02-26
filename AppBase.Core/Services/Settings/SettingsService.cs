@@ -1,4 +1,5 @@
 ﻿using AppBase.Constants;
+using AppBase.Core.Constants;
 using Microsoft.Extensions.Logging;
 using System;
 using System.ComponentModel;
@@ -28,7 +29,7 @@ namespace AppBase.Services.Settings
 			_appSettings = new AppSettings();
 			_appSettings.PropertyChanged += OnSettingsPropertyChanged;
 
-			string settingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),AppConstants.AppName,"Settings");
+			string settingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),AppIdentity.AppName,"Settings");
 
 			Directory.CreateDirectory(settingsDirectory);
 			_settingsFilePath = Path.Combine(settingsDirectory, "AppSettings.json");

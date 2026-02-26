@@ -3,6 +3,7 @@ using AppBase.Services.Dialog;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
+using System;
 
 namespace AppBase.ViewModels
 {
@@ -16,6 +17,15 @@ namespace AppBase.ViewModels
 		public string AppDescription => AppIdentity.AppDescription;
 		public string Version => AppIdentity.Version;
 		public string Copyright => AppIdentity.Copyright;
+
+		public string GitHubUrl => AppIdentity.GitHubUrl;
+		public Uri GitHubUri => new Uri(AppIdentity.GitHubUrl);
+
+		public string DocumentationUrl => AppIdentity.DocumentationUrl;
+		public Uri DocumentationUri => new Uri(AppIdentity.DocumentationUrl);
+
+		public string WebsiteUrl => AppIdentity.WebsiteUrl;
+		public Uri WebsiteUri => new Uri(AppIdentity.WebsiteUrl);
 
 		// Constructor
 		public AboutViewModel(ILogger<AboutViewModel> logger,

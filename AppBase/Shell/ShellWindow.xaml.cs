@@ -1,4 +1,5 @@
 using AppBase.Constants;
+using AppBase.Core.Constants;
 using AppBase.Core.Services.Theme;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
@@ -17,7 +18,10 @@ namespace AppBase
 		private readonly ISettingsService _settingsService;
 
 		// Constructor
-		public ShellWindow(IDialogService dialogService, INavigationService navigationService, INativeThemeService nativeThemeService, ISettingsService settingsService)
+		public ShellWindow(IDialogService dialogService,
+			               INavigationService navigationService,
+						   INativeThemeService nativeThemeService,
+						   ISettingsService settingsService)
 		{
 			InitializeComponent();
 			this.ExtendsContentIntoTitleBar = true;

@@ -13,10 +13,5 @@ namespace AppBase.Pages
 			InitializeComponent();
 			DataContext = ViewModel;
 		}
-
-		private void TextBox_FocusDisengaged(Control sender, FocusDisengagedEventArgs args)
-		{
-
-        }
     }
 }

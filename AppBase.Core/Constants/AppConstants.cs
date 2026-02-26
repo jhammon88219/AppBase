@@ -8,6 +8,6 @@ namespace AppBase.Constants
 {
 	public static class AppConstants
 	{
-		public const string AppName = "AppBase";
+
 	}
 }
