@@ -4,6 +4,8 @@ using AppBase.Core.Services.Theme;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
+using AppBase.Shell;
+using AppBase.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -11,6 +13,8 @@ namespace AppBase
 {
 	public sealed partial class ShellWindow : Window
 	{
+		public ShellViewModel ViewModel { get; }
+
 		// Private Fields
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
@@ -21,7 +25,8 @@ namespace AppBase
 		public ShellWindow(IDialogService dialogService,
 			               INavigationService navigationService,
 						   INativeThemeService nativeThemeService,
-						   ISettingsService settingsService)
+						   ISettingsService settingsService,
+						   ShellViewModel viewModel)
 		{
 			InitializeComponent();
 			this.ExtendsContentIntoTitleBar = true;
@@ -30,6 +35,7 @@ namespace AppBase
 			_navigationService = navigationService;
 			_nativeThemeService = nativeThemeService;
 			_settingsService = settingsService;
+			ViewModel = viewModel;
 
 			ShellRootGrid.Loaded += OnLoaded;
 		}

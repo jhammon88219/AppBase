@@ -217,7 +217,8 @@ namespace AppBase.ViewModels
 		}
 
 		// Constructor
-		public SettingsViewModel(ISettingsService settingsService, INativeThemeService nativeThemeService)
+		public SettingsViewModel(ISettingsService settingsService,
+			                     INativeThemeService nativeThemeService)
 		{
 			_settingsService = settingsService;
 			_nativeThemeService = nativeThemeService;

@@ -5,6 +5,7 @@ using AppBase.Pages;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
+using AppBase.Shell;
 using AppBase.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -54,6 +55,7 @@ namespace AppBase
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();
 			services.AddSingleton<SettingsViewModel>();
+			services.AddSingleton<ShellViewModel>();
 
 			// Window
 			services.AddSingleton<ShellWindow>();
