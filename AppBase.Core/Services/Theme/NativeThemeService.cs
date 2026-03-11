@@ -1,20 +1,21 @@
 ﻿using AppBase.Services.Settings;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI;
 using Microsoft.UI.Composition.SystemBackdrops;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using System;
-using Windows.System;
 using Windows.UI;
-using Windows.UI.ViewManagement;
 
 namespace AppBase.Core.Services.Theme
 {
 	/// <summary>
 	/// Provides window-level theme, backdrop, and accent color management.
-	/// Uses ElementTheme on root FrameworkElement for runtime switching,
-	/// UISettings for system theme detection, and Window.SystemBackdrop for effects.
+	/// Uses FrameworkElement.ActualThemeChanged for reliable system theme detection,
+	/// ElementTheme on root FrameworkElement for runtime switching,
+	/// and AppWindowTitleBar.PreferredTheme for caption button theming.
 	/// </summary>
 	public class NativeThemeService : INativeThemeService
 	{
@@ -25,10 +26,6 @@ namespace AppBase.Core.Services.Theme
 		// UI references (set during Initialize)
 		private Window? _window;
 		private FrameworkElement? _rootElement;
-		private DispatcherQueue? _dispatcherQueue;
-
-		// System theme detection
-		private readonly UISettings _uiSettings;
 
 		// Cached state
 		private ElementTheme _actualTheme = ElementTheme.Default;
@@ -39,9 +36,7 @@ namespace AppBase.Core.Services.Theme
 			_logger = logger;
 			_settingsService = settingsService;
 
-			_uiSettings = new UISettings();
-
-			_logger.LogInformation("NativeThemeService Initialized");
+			_logger.LogInformation("NativeThemeService constructed.");
 		}
 
 		// Public Properties
@@ -91,8 +86,7 @@ namespace AppBase.Core.Services.Theme
 				_settingsService.Settings.UseSystemAccentColor = value;
 				_logger.LogInformation("UseSystemAccentColor changed to {UseSystemAccentColor}", value);
 
-				// Custom accent color implementation deferred - this is a placeholder for future work
-				// When false, we would need to override accent brush resources
+				// Custom accent color implementation deferred - placeholder for future work
 			}
 		}
 		public ElementTheme ActualTheme => _actualTheme;
@@ -119,19 +113,34 @@ namespace AppBase.Core.Services.Theme
 
 			_window = window;
 			_rootElement = rootElement;
-			_dispatcherQueue = DispatcherQueue.GetForCurrentThread(); // What is this???
-			_uiSettings.ColorValuesChanged += OnSystemColorValuesChanged; // Sets up listeners?
 
+			// Hook ActualThemeChanged — fires on UI thread for BOTH system theme
+			// changes and programmatic RequestedTheme changes. Replaces the broken
+			// UISettings.ColorValuesChanged which doesn't work in WinUI 3 desktop apps.
+			_rootElement.ActualThemeChanged += OnActualThemeChanged;
+
+			// Set initial transparent caption button backgrounds for backdrop effects
+			if (AppWindowTitleBar.IsCustomizationSupported())
+			{
+				_window.AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
+				_window.AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+			}
+
+			// Apply saved preferences
 			ApplyTheme();
 			ApplyBackdrop();
 
-			_logger.LogInformation("NativeThemeService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}", IsMicaSupported, IsAcrylicSupported);
+			_logger.LogInformation(
+				"NativeThemeService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}",
+				IsMicaSupported, IsAcrylicSupported);
 		}
 
-		// Private Methods - Theme
+		// Private Methods
+		// Theme
 		/// <summary>
 		/// Applies the current theme mode to the root element.
-		/// Resolves System mode to actual Light/Dark based on Windows settings.
+		/// Setting ElementTheme.Default tells WinUI to follow the system theme natively,
+		/// which triggers ActualThemeChanged when the OS theme changes.
 		/// </summary>
 		private void ApplyTheme()
 		{
@@ -141,48 +150,77 @@ namespace AppBase.Core.Services.Theme
 				return;
 			}
 
-			// Determine the actual theme to apply
+			// Map our ThemeMode to ElementTheme.
+			// ElementTheme.Default = follow system theme (WinUI handles detection internally).
+			// This replaces our broken UISettings-based DetectSystemTheme() approach.
 			ElementTheme themeToApply = ThemeMode switch
 			{
 				ThemeMode.Light => ElementTheme.Light,
 				ThemeMode.Dark => ElementTheme.Dark,
-				ThemeMode.System => DetectSystemTheme(),
+				ThemeMode.System => ElementTheme.Default,
 				_ => ElementTheme.Default
 			};
 
-			// Apply to root element (this is the Microsoft-recommended approach)
+			// Setting RequestedTheme triggers ActualThemeChanged synchronously,
+			// which handles all downstream updates (caption buttons, background, events).
 			_rootElement.RequestedTheme = themeToApply;
 
-			UpdateRootElementBackground(themeToApply);
+			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
+		}
+		/// <summary>
+		/// Handles all theme-dependent updates when the actual resolved theme changes.
+		/// Fires for both system theme changes (when in System mode) and programmatic switches.
+		/// Already on the UI thread — no DispatcherQueue marshaling needed.
+		/// </summary>
+		private void OnActualThemeChanged(FrameworkElement sender, object args)
+		{
+			ElementTheme newTheme = sender.ActualTheme;
 
-			// Update cached state and fire event if changed
-			if (_actualTheme != themeToApply)
+			_logger.LogInformation("ActualThemeChanged fired. New theme: {Theme}", newTheme);
+
+			// Update cached state
+			if (_actualTheme != newTheme)
 			{
-				_actualTheme = themeToApply;
-				_logger.LogInformation("Actual theme changed to {ActualTheme}", _actualTheme);
-				ActualThemeChanged?.Invoke(this, _actualTheme);
+				_actualTheme = newTheme;
+
+				// Update caption button colors to match new theme
+				UpdateCaptionButtonTheme(newTheme);
+
+				// Update root background (needed for no-backdrop workaround)
+				UpdateRootElementBackground(newTheme);
+
+				// Notify subscribers
+				ActualThemeChanged?.Invoke(this, newTheme);
 			}
 		}
-        /// <summary>
-		/// Detects the current Windows system theme by examining the foreground color.
-		/// Uses Microsoft's documented brightness formula.
+		/// <summary>
+		/// Updates caption button foreground/background to match the current theme.
+		/// Uses AppWindowTitleBar.PreferredTheme (SDK 1.7+) for a clean, single-property solution
+		/// instead of manually setting 12 individual color properties.
 		/// </summary>
-		/// <returns>ElementTheme.Light or ElementTheme.Dark based on system settings.</returns>
-		private ElementTheme DetectSystemTheme()
+		private void UpdateCaptionButtonTheme(ElementTheme theme)
 		{
-			// Get the system foreground color
-			// In dark mode, foreground is light (white-ish)
-			// In light mode, foreground is dark (black-ish)
-			Color foreground = _uiSettings.GetColorValue(UIColorType.Foreground);
+			if (_window == null || !AppWindowTitleBar.IsCustomizationSupported())
+			{
+				return;
+			}
 
-			// Microsoft's documented brightness formula
-			// If foreground is light, system is in dark mode
-			bool isForegroundLight = ((5 * foreground.G) + (2 * foreground.R) + foreground.B) > (8 * 128);
+			AppWindowTitleBar titleBar = _window.AppWindow.TitleBar;
 
-			return isForegroundLight ? ElementTheme.Dark : ElementTheme.Light;
+			titleBar.PreferredTheme = theme switch
+			{
+				ElementTheme.Dark => TitleBarTheme.Dark,
+				ElementTheme.Light => TitleBarTheme.Light,
+				_ => TitleBarTheme.UseDefaultAppMode
+			};
+
+			// Keep backgrounds transparent for backdrop effects to show through
+			titleBar.ButtonBackgroundColor = Colors.Transparent;
+			titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+
+			_logger.LogInformation("Caption button theme updated to match {Theme}", theme);
 		}
-
-		// Private Methods - Backdrop
+		// Backdrop
 		/// <summary>
 		/// Applies the current backdrop mode to the window.
 		/// Handles platform capability detection and graceful fallback.
@@ -205,7 +243,7 @@ namespace AppBase.Core.Services.Theme
 				_ => null
 			};
 
-			// Apply to window - null means solid color fallback
+			// Apply to window — null means solid color fallback
 			_window.SystemBackdrop = backdrop;
 
 			// Workaround for microsoft-ui-xaml#8249:
@@ -213,45 +251,28 @@ namespace AppBase.Core.Services.Theme
 			// UNLESS the root element has an explicit Background.
 			// But an explicit Background blocks backdrop transparency.
 			// Solution: Only set Background when no backdrop effect is active.
-			ElementTheme currentTheme = _actualTheme == ElementTheme.Default ? DetectSystemTheme() : _actualTheme;
+			ElementTheme currentTheme = _rootElement?.ActualTheme ?? ElementTheme.Default;
 			UpdateRootElementBackground(currentTheme);
 
 			// Log result
 			if (backdrop == null && BackdropMode != BackdropMode.None)
 			{
-				_logger.LogWarning("Backdrop {BackdropMode} not supported on this system. Falling back to solid color.", BackdropMode);
+				_logger.LogWarning(
+					"Backdrop {BackdropMode} not supported on this system. Falling back to solid color.",
+					BackdropMode);
 			}
 			else
 			{
 				_logger.LogInformation("Backdrop applied: {BackdropMode}", BackdropMode);
 			}
 		}
-
-		// Private Methods - Event Handlers
 		/// <summary>
-		/// Handles system color changes (including theme changes).
-		/// Called on a background thread - must dispatch to UI thread.
+		/// Manages root element background for the #8249 workaround.
+		/// When a backdrop effect is active, background must be null for transparency.
+		/// When no backdrop is active, an explicit background is required for theme switching to work.
 		/// </summary>
-		private void OnSystemColorValuesChanged(UISettings sender, object args)
-		{
-			// Only react if we're in System theme mode
-			if (ThemeMode != ThemeMode.System)
-			{
-				return;
-			}
-
-			// Dispatch to UI thread for theme application
-			// TryEnqueue returns false if the queue is shutting down, which is fine
-			_dispatcherQueue?.TryEnqueue(() =>
-			{
-				_logger.LogInformation("System theme change detected. Reapplying theme.");
-				ApplyTheme();
-			});
-		}
 		private void UpdateRootElementBackground(ElementTheme theme)
 		{
-			_logger.LogInformation("UpdateRootElementBackground called with theme: {Theme}", theme);
-
 			if (_rootElement is not Panel rootPanel)
 			{
 				_logger.LogWarning("Root element is not a Panel, cannot set background.");
@@ -267,26 +288,24 @@ namespace AppBase.Core.Services.Theme
 				_ => false
 			};
 
-			_logger.LogInformation("  hasActiveBackdrop: {HasActiveBackdrop}", hasActiveBackdrop);
-
 			if (hasActiveBackdrop)
 			{
 				rootPanel.Background = null;
-				_logger.LogInformation("  ACTION: Set background to NULL for backdrop transparency.");
 			}
 			else
 			{
 				// Workaround: ThemeResource lookup from code doesn't return theme-appropriate brush.
-				// We manually set the correct background color based on the applied theme.
 				// These colors match SolidBackgroundFillColorBase from WinUI's theme dictionaries.
 				Color backgroundColor = theme == ElementTheme.Light
 					? Color.FromArgb(255, 243, 243, 243)  // #F3F3F3 - Light theme
 					: Color.FromArgb(255, 32, 32, 32);    // #202020 - Dark theme
 
 				rootPanel.Background = new SolidColorBrush(backgroundColor);
-				_logger.LogInformation("  ACTION: Set background for theme compatibility. Color: R={R} G={G} B={B}",
-					backgroundColor.R, backgroundColor.G, backgroundColor.B);
 			}
+
+			_logger.LogDebug(
+				"Root background updated. HasActiveBackdrop: {HasActiveBackdrop}, Theme: {Theme}",
+				hasActiveBackdrop, theme);
 		}
 	}
 }

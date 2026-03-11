@@ -13,6 +13,7 @@
                         SelectionChanged="OnNavigationSelectionChanged"
                         BackRequested="OnBackRequested"
                         IsSettingsVisible="True">
+            <!-- App Identity Section -->
             <NavigationView.PaneCustomContent>
                 <Grid Visibility="{x:Bind ShellNavigationView.IsPaneOpen, Mode=OneWay}"
                       HorizontalAlignment="Center"
