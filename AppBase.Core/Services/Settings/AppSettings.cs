@@ -38,6 +38,10 @@ namespace AppBase.Services.Settings
 
 		//
 		private string _customAccentColorHex = "#0078D7";
-		public string CustomAccentColorHex { get; set; }
+		public string CustomAccentColorHex
+		{
+			get => _customAccentColorHex;
+			set => SetProperty(ref _customAccentColorHex, value);
+		}
 	}
 }

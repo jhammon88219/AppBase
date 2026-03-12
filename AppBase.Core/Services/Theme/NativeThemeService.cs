@@ -17,7 +17,8 @@ namespace AppBase.Core.Services.Theme
 	/// Provides window-level theme, backdrop, and accent color management.
 	/// Uses FrameworkElement.ActualThemeChanged for reliable system theme detection,
 	/// ElementTheme on root FrameworkElement for runtime switching,
-	/// and AppWindowTitleBar.PreferredTheme for caption button theming.
+	/// AppWindowTitleBar.PreferredTheme for caption button theming,
+	/// and Application.Current.Resources overrides for custom accent colors.
 	/// </summary>
 	//public class NativeThemeService : INativeThemeService
 	//{
@@ -31,6 +32,17 @@ namespace AppBase.Core.Services.Theme
 
 	//	// Cached state
 	//	private ElementTheme _actualTheme = ElementTheme.Default;
+
+	//	// Accent color state — cached system defaults for restore
+	//	private bool _systemDefaultsSaved;
+	//	private Color _originalAccent;
+	//	private Color _originalDark1;
+	//	private Color _originalDark2;
+	//	private Color _originalDark3;
+	//	private Color _originalLight1;
+	//	private Color _originalLight2;
+	//	private Color _originalLight3;
+	//	private Timer? _accentDebounceTimer;
 
 	//	// Constructor
 	//	public NativeThemeService(ILogger<NativeThemeService> logger, ISettingsService settingsService)
@@ -88,7 +100,35 @@ namespace AppBase.Core.Services.Theme
 	//			_settingsService.Settings.UseSystemAccentColor = value;
 	//			_logger.LogInformation("UseSystemAccentColor changed to {UseSystemAccentColor}", value);
 
-	//			// Custom accent color implementation deferred - placeholder for future work
+	//			if (value)
+	//			{
+	//				RestoreSystemAccentColor();
+	//			}
+	//			else
+	//			{
+	//				ApplyAccentColorImmediate(CustomAccentColor);
+	//			}
+	//		}
+	//	}
+	//	public Color CustomAccentColor
+	//	{
+	//		get => AccentColorRamp.ParseHex(_settingsService.Settings.CustomAccentColorHex);
+	//		set
+	//		{
+	//			string hex = AccentColorRamp.ToHex(value);
+
+	//			if (_settingsService.Settings.CustomAccentColorHex == hex)
+	//			{
+	//				return;
+	//			}
+
+	//			_settingsService.Settings.CustomAccentColorHex = hex;
+
+	//			// Only apply if we're actually using a custom accent color
+	//			if (!UseSystemAccentColor)
+	//			{
+	//				ApplyAccentColorDebounced(value);
+	//			}
 	//		}
 	//	}
 	//	public ElementTheme ActualTheme => _actualTheme;
@@ -117,8 +157,7 @@ namespace AppBase.Core.Services.Theme
 	//		_rootElement = rootElement;
 
 	//		// Hook ActualThemeChanged — fires on UI thread for BOTH system theme
-	//		// changes and programmatic RequestedTheme changes. Replaces the broken
-	//		// UISettings.ColorValuesChanged which doesn't work in WinUI 3 desktop apps.
+	//		// changes and programmatic RequestedTheme changes.
 	//		_rootElement.ActualThemeChanged += OnActualThemeChanged;
 
 	//		// Set initial transparent caption button backgrounds for backdrop effects
@@ -128,17 +167,25 @@ namespace AppBase.Core.Services.Theme
 	//			_window.AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
 	//		}
 
+	//		// Save system accent defaults before any overrides
+	//		SaveSystemAccentDefaults();
+
 	//		// Apply saved preferences
 	//		ApplyTheme();
 	//		ApplyBackdrop();
+
+	//		// Apply custom accent color if user had it configured
+	//		if (!UseSystemAccentColor)
+	//		{
+	//			ApplyAccentColorImmediate(CustomAccentColor);
+	//		}
 
 	//		_logger.LogInformation(
 	//			"NativeThemeService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}",
 	//			IsMicaSupported, IsAcrylicSupported);
 	//	}
 
-	//	// Private Methods
-	//	// Theme
+	//	// Private Methods - Theme
 	//	/// <summary>
 	//	/// Applies the current theme mode to the root element.
 	//	/// Setting ElementTheme.Default tells WinUI to follow the system theme natively,
@@ -152,9 +199,6 @@ namespace AppBase.Core.Services.Theme
 	//			return;
 	//		}
 
-	//		// Map our ThemeMode to ElementTheme.
-	//		// ElementTheme.Default = follow system theme (WinUI handles detection internally).
-	//		// This replaces our broken UISettings-based DetectSystemTheme() approach.
 	//		ElementTheme themeToApply = ThemeMode switch
 	//		{
 	//			ThemeMode.Light => ElementTheme.Light,
@@ -163,12 +207,11 @@ namespace AppBase.Core.Services.Theme
 	//			_ => ElementTheme.Default
 	//		};
 
-	//		// Setting RequestedTheme triggers ActualThemeChanged synchronously,
-	//		// which handles all downstream updates (caption buttons, background, events).
 	//		_rootElement.RequestedTheme = themeToApply;
 
 	//		_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 	//	}
+
 	//	/// <summary>
 	//	/// Handles all theme-dependent updates when the actual resolved theme changes.
 	//	/// Fires for both system theme changes (when in System mode) and programmatic switches.
@@ -180,25 +223,20 @@ namespace AppBase.Core.Services.Theme
 
 	//		_logger.LogInformation("ActualThemeChanged fired. New theme: {Theme}", newTheme);
 
-	//		// Update cached state
 	//		if (_actualTheme != newTheme)
 	//		{
 	//			_actualTheme = newTheme;
 
-	//			// Update caption button colors to match new theme
 	//			UpdateCaptionButtonTheme(newTheme);
-
-	//			// Update root background (needed for no-backdrop workaround)
 	//			UpdateRootElementBackground(newTheme);
 
-	//			// Notify subscribers
 	//			ActualThemeChanged?.Invoke(this, newTheme);
 	//		}
 	//	}
+
 	//	/// <summary>
 	//	/// Updates caption button foreground/background to match the current theme.
-	//	/// Uses AppWindowTitleBar.PreferredTheme (SDK 1.7+) for a clean, single-property solution
-	//	/// instead of manually setting 12 individual color properties.
+	//	/// Uses AppWindowTitleBar.PreferredTheme (SDK 1.7+).
 	//	/// </summary>
 	//	private void UpdateCaptionButtonTheme(ElementTheme theme)
 	//	{
@@ -216,13 +254,163 @@ namespace AppBase.Core.Services.Theme
 	//			_ => TitleBarTheme.UseDefaultAppMode
 	//		};
 
-	//		// Keep backgrounds transparent for backdrop effects to show through
 	//		titleBar.ButtonBackgroundColor = Colors.Transparent;
 	//		titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
 
 	//		_logger.LogInformation("Caption button theme updated to match {Theme}", theme);
 	//	}
-	//	// Backdrop
+
+	//	// Private Methods - Accent Color
+	//	/// <summary>
+	//	/// Saves the system-provided accent color defaults before any overrides.
+	//	/// Uses UISettings to read the actual OS-level accent colors, which is more
+	//	/// robust than reading Application.Resources since it always returns real system values.
+	//	/// </summary>
+	//	private void SaveSystemAccentDefaults()
+	//	{
+	//		if (_systemDefaultsSaved)
+	//		{
+	//			return;
+	//		}
+
+	//		try
+	//		{
+	//			UISettings uiSettings = new UISettings();
+
+	//			_originalAccent = uiSettings.GetColorValue(UIColorType.Accent);
+	//			_originalDark1 = uiSettings.GetColorValue(UIColorType.AccentDark1);
+	//			_originalDark2 = uiSettings.GetColorValue(UIColorType.AccentDark2);
+	//			_originalDark3 = uiSettings.GetColorValue(UIColorType.AccentDark3);
+	//			_originalLight1 = uiSettings.GetColorValue(UIColorType.AccentLight1);
+	//			_originalLight2 = uiSettings.GetColorValue(UIColorType.AccentLight2);
+	//			_originalLight3 = uiSettings.GetColorValue(UIColorType.AccentLight3);
+
+	//			_systemDefaultsSaved = true;
+
+	//			_logger.LogInformation(
+	//				"System accent defaults saved. Base: {Accent}",
+	//				AccentColorRamp.ToHex(_originalAccent));
+	//		}
+	//		catch (Exception ex)
+	//		{
+	//			_logger.LogWarning(ex, "Could not read system accent colors. Revert to system may not work.");
+	//		}
+	//	}
+
+	//	/// <summary>
+	//	/// Applies a custom accent color immediately (no debounce).
+	//	/// Used for initial load and when toggling UseSystemAccentColor off.
+	//	/// </summary>
+	//	private void ApplyAccentColorImmediate(Color accent)
+	//	{
+	//		if (_rootElement == null)
+	//		{
+	//			_logger.LogWarning("ApplyAccentColorImmediate called before Initialize.");
+	//			return;
+	//		}
+
+	//		AccentRamp ramp = AccentColorRamp.Generate(accent);
+	//		WriteAccentResources(ramp);
+	//		ForceThemeRefresh();
+
+	//		_logger.LogInformation("Custom accent color applied: {Color}", AccentColorRamp.ToHex(accent));
+	//	}
+
+	//	/// <summary>
+	//	/// Applies a custom accent color with 200ms debounce.
+	//	/// Used during ColorPicker drag to avoid excessive theme refreshes.
+	//	/// The timer fires on a thread pool thread, so we dispatch back to UI.
+	//	/// </summary>
+	//	private void ApplyAccentColorDebounced(Color accent)
+	//	{
+	//		_accentDebounceTimer?.Dispose();
+	//		_accentDebounceTimer = new Timer(_ =>
+	//		{
+	//			_rootElement?.DispatcherQueue?.TryEnqueue(() =>
+	//			{
+	//				ApplyAccentColorImmediate(accent);
+	//			});
+	//		}, null, 200, Timeout.Infinite);
+	//	}
+
+	//	/// <summary>
+	//	/// Restores the original system accent colors.
+	//	/// Writes cached system defaults back into Application.Resources
+	//	/// and forces a theme refresh so controls pick up the change.
+	//	/// </summary>
+	//	private void RestoreSystemAccentColor()
+	//	{
+	//		if (_rootElement == null)
+	//		{
+	//			_logger.LogWarning("RestoreSystemAccentColor called before Initialize.");
+	//			return;
+	//		}
+
+	//		if (!_systemDefaultsSaved)
+	//		{
+	//			_logger.LogWarning("Cannot restore system accent — defaults were never saved.");
+	//			return;
+	//		}
+
+	//		AccentRamp systemRamp = new AccentRamp
+	//		{
+	//			Base = _originalAccent,
+	//			Dark1 = _originalDark1,
+	//			Dark2 = _originalDark2,
+	//			Dark3 = _originalDark3,
+	//			Light1 = _originalLight1,
+	//			Light2 = _originalLight2,
+	//			Light3 = _originalLight3
+	//		};
+
+	//		WriteAccentResources(systemRamp);
+	//		ForceThemeRefresh();
+
+	//		_logger.LogInformation("System accent color restored.");
+	//	}
+
+	//	/// <summary>
+	//	/// Writes all seven accent color values into Application.Current.Resources.
+	//	/// These must be Color values (not SolidColorBrush) — WinUI resolves them
+	//	/// through the chain: SystemAccentColor → AccentFillColor brushes → control templates.
+	//	/// </summary>
+	//	private static void WriteAccentResources(AccentRamp ramp)
+	//	{
+	//		ResourceDictionary resources = Application.Current.Resources;
+
+	//		resources["SystemAccentColor"] = ramp.Base;
+	//		resources["SystemAccentColorDark1"] = ramp.Dark1;
+	//		resources["SystemAccentColorDark2"] = ramp.Dark2;
+	//		resources["SystemAccentColorDark3"] = ramp.Dark3;
+	//		resources["SystemAccentColorLight1"] = ramp.Light1;
+	//		resources["SystemAccentColorLight2"] = ramp.Light2;
+	//		resources["SystemAccentColorLight3"] = ramp.Light3;
+	//	}
+
+	//	/// <summary>
+	//	/// Forces WinUI to re-resolve all {ThemeResource} bindings by toggling RequestedTheme.
+	//	/// Required because writing to Application.Current.Resources does not trigger
+	//	/// automatic resource re-evaluation (microsoft-ui-xaml#6394).
+	//	/// The toggle is synchronous on the UI thread — no visible flash occurs.
+	//	/// </summary>
+	//	private void ForceThemeRefresh()
+	//	{
+	//		if (_rootElement == null)
+	//		{
+	//			return;
+	//		}
+
+	//		ElementTheme current = _rootElement.RequestedTheme;
+
+	//		// Toggle to a different theme and back to force {ThemeResource} re-evaluation
+	//		_rootElement.RequestedTheme = current == ElementTheme.Dark
+	//			? ElementTheme.Light
+	//			: ElementTheme.Dark;
+
+	//		_rootElement.RequestedTheme = current;
+	//	}
+
+	//	// Private Methods - Backdrop
 	//	/// <summary>
 	//	/// Applies the current backdrop mode to the window.
 	//	/// Handles platform capability detection and graceful fallback.
@@ -235,7 +423,6 @@ namespace AppBase.Core.Services.Theme
 	//			return;
 	//		}
 
-	//		// Determine what backdrop to apply based on preference and platform support
 	//		SystemBackdrop? backdrop = BackdropMode switch
 	//		{
 	//			BackdropMode.Mica => IsMicaSupported ? new MicaBackdrop() : null,
@@ -245,18 +432,11 @@ namespace AppBase.Core.Services.Theme
 	//			_ => null
 	//		};
 
-	//		// Apply to window — null means solid color fallback
 	//		_window.SystemBackdrop = backdrop;
 
-	//		// Workaround for microsoft-ui-xaml#8249:
-	//		// Theme switching breaks when RequestedTheme differs from system theme
-	//		// UNLESS the root element has an explicit Background.
-	//		// But an explicit Background blocks backdrop transparency.
-	//		// Solution: Only set Background when no backdrop effect is active.
 	//		ElementTheme currentTheme = _rootElement?.ActualTheme ?? ElementTheme.Default;
 	//		UpdateRootElementBackground(currentTheme);
 
-	//		// Log result
 	//		if (backdrop == null && BackdropMode != BackdropMode.None)
 	//		{
 	//			_logger.LogWarning(
@@ -268,10 +448,11 @@ namespace AppBase.Core.Services.Theme
 	//			_logger.LogInformation("Backdrop applied: {BackdropMode}", BackdropMode);
 	//		}
 	//	}
+
 	//	/// <summary>
-	//	/// Manages root element background for the #8249 workaround.
+	//	/// Manages root element background for the microsoft-ui-xaml#8249 workaround.
 	//	/// When a backdrop effect is active, background must be null for transparency.
-	//	/// When no backdrop is active, an explicit background is required for theme switching to work.
+	//	/// When no backdrop is active, an explicit background is required for theme switching.
 	//	/// </summary>
 	//	private void UpdateRootElementBackground(ElementTheme theme)
 	//	{
@@ -296,8 +477,6 @@ namespace AppBase.Core.Services.Theme
 	//		}
 	//		else
 	//		{
-	//			// Workaround: ThemeResource lookup from code doesn't return theme-appropriate brush.
-	//			// These colors match SolidBackgroundFillColorBase from WinUI's theme dictionaries.
 	//			Color backgroundColor = theme == ElementTheme.Light
 	//				? Color.FromArgb(255, 243, 243, 243)  // #F3F3F3 - Light theme
 	//				: Color.FromArgb(255, 32, 32, 32);    // #202020 - Dark theme
@@ -310,6 +489,8 @@ namespace AppBase.Core.Services.Theme
 	//			hasActiveBackdrop, theme);
 	//	}
 	//}
+
+
 
 
 
@@ -349,6 +530,10 @@ namespace AppBase.Core.Services.Theme
 		private Color _originalLight2;
 		private Color _originalLight3;
 		private Timer? _accentDebounceTimer;
+
+		// Track whether a custom accent is currently active (for theme change reapply)
+		private bool _isCustomAccentActive;
+		private AccentRamp _activeRamp;
 
 		// Constructor
 		public NativeThemeService(ILogger<NativeThemeService> logger, ISettingsService settingsService)
@@ -536,6 +721,13 @@ namespace AppBase.Core.Services.Theme
 				UpdateCaptionButtonTheme(newTheme);
 				UpdateRootElementBackground(newTheme);
 
+				// When a custom accent is active, reapply the brush-level overrides
+				// because Light and Dark themes use different accent shades for controls.
+				if (_isCustomAccentActive)
+				{
+					WriteAccentBrushResources(_activeRamp, newTheme);
+				}
+
 				ActualThemeChanged?.Invoke(this, newTheme);
 			}
 		}
@@ -616,7 +808,20 @@ namespace AppBase.Core.Services.Theme
 			}
 
 			AccentRamp ramp = AccentColorRamp.Generate(accent);
-			WriteAccentResources(ramp);
+			ElementTheme currentTheme = _rootElement.ActualTheme;
+
+			// Write Color-level resources (base keys)
+			WriteAccentColorResources(ramp);
+
+			// Write Brush-level resources (what controls actually bind to).
+			// Required because WinUI 3's Color→Brush chain is broken (microsoft-ui-xaml#6394).
+			WriteAccentBrushResources(ramp, currentTheme);
+
+			// Track active ramp so we can reapply brushes on theme change
+			_isCustomAccentActive = true;
+			_activeRamp = ramp;
+
+			// Force controls to re-resolve their {ThemeResource} bindings
 			ForceThemeRefresh();
 
 			_logger.LogInformation("Custom accent color applied: {Color}", AccentColorRamp.ToHex(accent));
@@ -669,18 +874,23 @@ namespace AppBase.Core.Services.Theme
 				Light3 = _originalLight3
 			};
 
-			WriteAccentResources(systemRamp);
+			ElementTheme currentTheme = _rootElement.ActualTheme;
+
+			WriteAccentColorResources(systemRamp);
+			WriteAccentBrushResources(systemRamp, currentTheme);
+
+			_isCustomAccentActive = false;
+
 			ForceThemeRefresh();
 
 			_logger.LogInformation("System accent color restored.");
 		}
 
 		/// <summary>
-		/// Writes all seven accent color values into Application.Current.Resources.
-		/// These must be Color values (not SolidColorBrush) — WinUI resolves them
-		/// through the chain: SystemAccentColor → AccentFillColor brushes → control templates.
+		/// Writes all seven accent Color values into Application.Current.Resources.
+		/// These are the base keys that WinUI's brush definitions reference.
 		/// </summary>
-		private static void WriteAccentResources(AccentRamp ramp)
+		private static void WriteAccentColorResources(AccentRamp ramp)
 		{
 			ResourceDictionary resources = Application.Current.Resources;
 
@@ -691,6 +901,67 @@ namespace AppBase.Core.Services.Theme
 			resources["SystemAccentColorLight1"] = ramp.Light1;
 			resources["SystemAccentColorLight2"] = ramp.Light2;
 			resources["SystemAccentColorLight3"] = ramp.Light3;
+		}
+
+		/// <summary>
+		/// Writes accent SolidColorBrush resources that controls directly bind to.
+		/// Required because WinUI 3's Color→Brush resolution chain is broken
+		/// (microsoft-ui-xaml#6394) — Color-level overrides alone don't propagate.
+		///
+		/// Light and Dark themes use different shades for contrast:
+		///   Dark theme:  controls use Light shades (Light2 = default, Light3 = hover, Light1 = pressed)
+		///   Light theme: controls use Dark shades  (Dark1 = default, Dark2 = hover, Dark3 = pressed)
+		///
+		/// Must be called again whenever the actual theme changes.
+		/// </summary>
+		private static void WriteAccentBrushResources(AccentRamp ramp, ElementTheme theme)
+		{
+			ResourceDictionary resources = Application.Current.Resources;
+
+			Color defaultFill;
+			Color secondaryFill;
+			Color tertiaryFill;
+
+			if (theme == ElementTheme.Dark)
+			{
+				defaultFill = ramp.Light2;
+				secondaryFill = ramp.Light3;
+				tertiaryFill = ramp.Light1;
+			}
+			else
+			{
+				// Light theme (or fallback)
+				defaultFill = ramp.Dark1;
+				secondaryFill = ramp.Dark2;
+				tertiaryFill = ramp.Dark3;
+			}
+
+			// Primary accent fill — used by checked ToggleSwitch, selected RadioButton,
+			// NavigationView selection indicator, Slider thumb, CheckBox checked state, etc.
+			resources["AccentFillColorDefaultBrush"] = new SolidColorBrush(defaultFill);
+
+			// Hover state — slightly lighter/darker than default
+			resources["AccentFillColorSecondaryBrush"] = new SolidColorBrush(ColorWithAlpha(secondaryFill, 0.9));
+
+			// Pressed state
+			resources["AccentFillColorTertiaryBrush"] = new SolidColorBrush(ColorWithAlpha(tertiaryFill, 0.8));
+
+			// Text on accent backgrounds (hyperlinks, etc.)
+			resources["AccentTextFillColorPrimaryBrush"] = new SolidColorBrush(defaultFill);
+			resources["AccentTextFillColorSecondaryBrush"] = new SolidColorBrush(secondaryFill);
+			resources["AccentTextFillColorTertiaryBrush"] = new SolidColorBrush(tertiaryFill);
+
+			// Legacy brush key — still used by some controls
+			resources["SystemControlHighlightAccentBrush"] = new SolidColorBrush(ramp.Base);
+		}
+
+		/// <summary>
+		/// Creates a color with modified alpha (opacity).
+		/// Used for hover/pressed states that need semi-transparent accent.
+		/// </summary>
+		private static Color ColorWithAlpha(Color color, double opacity)
+		{
+			return Color.FromArgb((byte)(255 * opacity), color.R, color.G, color.B);
 		}
 
 		/// <summary>
@@ -708,10 +979,17 @@ namespace AppBase.Core.Services.Theme
 
 			ElementTheme current = _rootElement.RequestedTheme;
 
-			// Toggle to a different theme and back to force {ThemeResource} re-evaluation
-			_rootElement.RequestedTheme = current == ElementTheme.Dark
-				? ElementTheme.Light
-				: ElementTheme.Dark;
+			// Toggle to a different theme and back to force {ThemeResource} re-evaluation.
+			// Always toggle between Light and Dark explicitly — toggling to/from Default
+			// may not reliably trigger re-evaluation if the resolved theme doesn't change.
+			if (current == ElementTheme.Dark)
+			{
+				_rootElement.RequestedTheme = ElementTheme.Light;
+			}
+			else
+			{
+				_rootElement.RequestedTheme = ElementTheme.Dark;
+			}
 
 			_rootElement.RequestedTheme = current;
 		}
@@ -798,5 +1076,5 @@ namespace AppBase.Core.Services.Theme
 }
 
 // To Do:
-// Implement accent color switching
+// Accent is remembered, just not applied to controls.
 // 
