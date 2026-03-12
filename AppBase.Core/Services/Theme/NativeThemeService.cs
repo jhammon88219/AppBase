@@ -309,3 +309,7 @@ namespace AppBase.Core.Services.Theme
 		}
 	}
 }
+
+// To Do:
+// Implement accent color switching
+// 
