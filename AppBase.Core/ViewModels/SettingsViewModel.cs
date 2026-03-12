@@ -1,6 +1,7 @@
 ﻿using AppBase.Core.Services.Theme;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Windows.UI;
 
 namespace AppBase.ViewModels
 {
@@ -167,6 +168,10 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
+
+		// New properties
+		public bool IsCustomAccentColorVisible => !UseSystemAccentColor;
+		public Color CustomAccentColor { get; set; }
 
 		// Platform Capability Properties (read-only)
 		/// <summary>

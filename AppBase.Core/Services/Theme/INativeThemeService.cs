@@ -1,5 +1,6 @@
 ﻿using Microsoft.UI.Xaml;
 using System;
+using Windows.UI;
 
 namespace AppBase.Core.Services.Theme
 {
@@ -67,5 +68,7 @@ namespace AppBase.Core.Services.Theme
 		/// and the Windows theme changes.
 		/// </summary>
 		event EventHandler<ElementTheme>? ActualThemeChanged;
+
+		Color CustomAccentColor { get; set; }
 	}
 }
