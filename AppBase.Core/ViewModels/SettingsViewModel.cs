@@ -171,7 +171,18 @@ namespace AppBase.ViewModels
 
 		// New properties
 		public bool IsCustomAccentColorVisible => !UseSystemAccentColor;
-		public Color CustomAccentColor { get; set; }
+		public Color CustomAccentColor
+		{
+			get => _nativeThemeService.CustomAccentColor;
+			set
+			{
+				if (!_nativeThemeService.CustomAccentColor.Equals(value))
+				{
+					_nativeThemeService.CustomAccentColor = value;
+					OnPropertyChanged();
+				}
+			}
+		}
 
 		// Platform Capability Properties (read-only)
 		/// <summary>
@@ -217,6 +228,7 @@ namespace AppBase.ViewModels
 				{
 					_nativeThemeService.UseSystemAccentColor = value;
 					OnPropertyChanged();
+					OnPropertyChanged(nameof(IsCustomAccentColorVisible));
 				}
 			}
 		}
