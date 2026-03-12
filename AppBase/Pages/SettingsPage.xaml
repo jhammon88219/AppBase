@@ -118,7 +118,7 @@
                 <!-- Backdrop Selection -->
                 <TextBlock Text="Window backdrop"
                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                           Margin="0,12,0,8"/>
+                           Margin="0,10,0,8"/>
 
                 <StackPanel Orientation="Horizontal"
                             Spacing="12"
