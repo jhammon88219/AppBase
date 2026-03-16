@@ -28,20 +28,5 @@ namespace AppBase.Services.Settings
 			get => _backdropMode;
 			set => SetProperty(ref _backdropMode, value);
 		}
-
-		private bool _useSystemAccentColor = true;
-		public bool UseSystemAccentColor
-		{
-			get => _useSystemAccentColor;
-			set => SetProperty(ref _useSystemAccentColor, value);
-		}
-
-		//
-		private string _customAccentColorHex = "#0078D7";
-		public string CustomAccentColorHex
-		{
-			get => _customAccentColorHex;
-			set => SetProperty(ref _customAccentColorHex, value);
-		}
 	}
 }
