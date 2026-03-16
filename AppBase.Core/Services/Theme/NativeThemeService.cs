@@ -511,19 +511,17 @@ namespace AppBase.Core.Services.Theme
 			}
 
 			ElementTheme current = _rootElement.RequestedTheme;
+			ElementTheme actual = _rootElement.ActualTheme;
 
-			// Toggle to a different theme and back to force {ThemeResource} re-evaluation.
-			// Always toggle between Light and Dark explicitly — toggling to/from Default
-			// may not reliably trigger re-evaluation if the resolved theme doesn't change.
-			if (current == ElementTheme.Dark)
-			{
-				_rootElement.RequestedTheme = ElementTheme.Light;
-			}
-			else
-			{
-				_rootElement.RequestedTheme = ElementTheme.Dark;
-			}
+			// Toggle to the OPPOSITE of the actual resolved theme to guarantee
+			// ActualTheme changes, which forces {ThemeResource} re-evaluation.
+			// Using RequestedTheme was broken because Default→Dark when system is
+			// already Dark produces no ActualTheme change, so nothing re-evaluates.
+			ElementTheme opposite = actual == ElementTheme.Dark
+				? ElementTheme.Light
+				: ElementTheme.Dark;
 
+			_rootElement.RequestedTheme = opposite;
 			_rootElement.RequestedTheme = current;
 		}
 
@@ -607,7 +605,3 @@ namespace AppBase.Core.Services.Theme
 		}
 	}
 }
-
-// To Do:
-// Accent is remembered, just not applied to controls.
-// 
