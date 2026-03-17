@@ -3,10 +3,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Windows.UI;
 
 // FOR TESTING. MOVE TO NativeThemeService once working.
@@ -231,15 +227,20 @@ namespace AppBase.Core.Services.Theme
 		}
 		/// <summary>
 		/// Builds the Dark theme ResourceDictionary with accent brush overrides.
-		/// Dark theme uses lighter shades for fills (to stand out against dark backgrounds),
-		/// and lighter shades for accent text.
+		/// Dark theme uses the base color for the default fill — the user picked this color
+		/// and expects to see it on controls. Lighter shades are reserved for hover/pressed states.
+		///
+		/// Note: WinUI's built-in generic.xaml uses Light2 for dark theme fills because Windows'
+		/// own color picker constrains accent colors to a low-lightness range, making Light2 still
+		/// vivid. AppBase's unrestricted ColorPicker does not enforce that constraint, so using
+		/// Light2 for mid-lightness colors (e.g., pure red at L=0.5) produces a washed-out result.
 		/// </summary>
 		private static ResourceDictionary BuildDarkThemeDictionary(AccentColorRamp ramp)
 		{
 			ResourceDictionary dict = new ResourceDictionary();
 
 			// SystemAccentColor ramp — Color keys
-			dict["SystemAccentColor"] = ramp.Light2;
+			dict["SystemAccentColor"] = ramp.Base;
 			dict["SystemAccentColorLight1"] = ramp.Light1;
 			dict["SystemAccentColorLight2"] = ramp.Light2;
 			dict["SystemAccentColorLight3"] = ramp.Light3;
@@ -247,11 +248,12 @@ namespace AppBase.Core.Services.Theme
 			dict["SystemAccentColorDark2"] = ramp.Dark2;
 			dict["SystemAccentColorDark3"] = ramp.Dark3;
 
-			// AccentFill brushes — Dark theme uses Light2 so the fill pops on a dark background
-			dict["AccentFillColorDefaultBrush"] = new SolidColorBrush(ramp.Light2);
-			dict["AccentFillColorSecondaryBrush"] = new SolidColorBrush(ramp.Light3);
-			dict["AccentFillColorTertiaryBrush"] = new SolidColorBrush(WithAlpha(ramp.Light2, 204));  // 80% opacity
-			dict["AccentFillColorSelectedTextBackgroundBrush"] = new SolidColorBrush(ramp.Light2);
+			// AccentFill brushes — use the base color for the idle state so the user sees
+			// the color they actually picked. Light1 for hover, base @ 80% for pressed.
+			dict["AccentFillColorDefaultBrush"] = new SolidColorBrush(ramp.Base);
+			dict["AccentFillColorSecondaryBrush"] = new SolidColorBrush(ramp.Light1);
+			dict["AccentFillColorTertiaryBrush"] = new SolidColorBrush(WithAlpha(ramp.Base, 204));  // 80% opacity
+			dict["AccentFillColorSelectedTextBackgroundBrush"] = new SolidColorBrush(ramp.Base);
 
 			// TextOnAccent brushes — foreground for text on accent-colored backgrounds
 			Color textOnLight2 = GetTextOnAccentColor(ramp.Light2);
@@ -268,7 +270,7 @@ namespace AppBase.Core.Services.Theme
 			return dict;
 		}
 
-		// Private Methods — Color Helpers
+
 		/// <summary>
 		/// Determines whether white or near-black text should be used on a given accent background
 		/// based on WCAG relative luminance. Ensures accessible contrast for any custom accent.
