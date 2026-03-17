@@ -5,7 +5,6 @@ using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
 using AppBase.Shell;
-using AppBase.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -19,7 +18,6 @@ namespace AppBase
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
 		private readonly INativeThemeService _nativeThemeService;
-		//
 		private readonly IAccentColorService _accentColorService;
 		private readonly ISettingsService _settingsService;
 

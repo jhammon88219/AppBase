@@ -117,7 +117,6 @@ namespace AppBase.Core.Services.Theme
 				"NativeThemeService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}",
 				IsMicaSupported, IsAcrylicSupported);
 		}
-		//
 		public void ForceThemeRefresh()
 		{
 			if (_rootElement == null)
