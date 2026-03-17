@@ -18,7 +18,6 @@ namespace AppBase
     public partial class App : Application
     {
         private Window? _shellWindow;
-
 		/// <summary>
 		/// The application's dependency injection service provider.
 		/// </summary>
@@ -51,6 +50,8 @@ namespace AppBase
 			services.AddSingleton<IDialogService, DialogService>();
 			services.AddSingleton<INavigationService, NavigationService>();
 			services.AddSingleton<INativeThemeService, NativeThemeService>();
+			//
+			services.AddSingleton<IAccentColorService, AccentColorService>();
 
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();
@@ -74,6 +75,14 @@ namespace AppBase
 			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
+
+
+			// Pre-inject accent color ResourceDictionary before the window opens.
+			// At this point there is no UI to refresh, so controls will simply
+			// render with the correct brushes from the start — no flash.
+			IAccentColorService accentColorService = Services.GetRequiredService<IAccentColorService>();
+			accentColorService.ApplyAccentColor();
+
 
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();
@@ -101,14 +110,3 @@ namespace AppBase
 		}
 	}
 }
-
-
-/* ToDo:
- * 1. Right now, theme changing works in app, but the app does not react to the Windows system theme or transparency effects changing.*/
-
-// Pages:
-// Remove RegisterPage from OnLaunced - App.xaml.cs
-// Remove VM and AddSingleton in IServiceProvider - App.xaml.cs
-// Remove Page reg. AddTransient from IServiceProvider - App.xaml.cs
-// Remove NavigationViewItem from Shell - ShellWindow.xaml
-// Make sure the initital page is correct in OnLoaded - ShellWindow.xaml.cs

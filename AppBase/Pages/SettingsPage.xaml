@@ -70,6 +70,26 @@
                 <TextBlock Text="{x:Bind ViewModel.BackdropSupportMessage}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            Margin="0,8,0,0"/>
+                
+                <!-- Accent Color Selection -->
+                <TextBlock Text="Accent color"
+                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                           Margin="0,10,0,8"/>
+
+                <ToggleSwitch Header="Use Windows accent color"
+                              IsOn="{x:Bind ViewModel.UseSystemAccentColor, Mode=TwoWay}"
+                              Margin="0,0,0,12"/>
+
+                <!-- Custom Color Picker — visible only when system accent is disabled -->
+                <ColorPicker Color="{x:Bind ViewModel.CustomAccentColor, Mode=TwoWay}"
+                             IsAlphaEnabled="False"
+                             IsAlphaSliderVisible="False"
+                             IsHexInputVisible="True"
+                             IsMoreButtonVisible="False"
+                             MaxWidth="400"
+                             HorizontalAlignment="Left"
+                             Margin="0,0,0,8"
+                             Visibility="{x:Bind ViewModel.CustomAccentColorVisibility, Mode=OneWay}"/>
 
             </StackPanel>
         </ScrollViewer>

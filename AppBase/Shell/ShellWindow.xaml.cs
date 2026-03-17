@@ -19,12 +19,15 @@ namespace AppBase
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
 		private readonly INativeThemeService _nativeThemeService;
+		//
+		private readonly IAccentColorService _accentColorService;
 		private readonly ISettingsService _settingsService;
 
 		// Constructor
 		public ShellWindow(IDialogService dialogService,
 			               INavigationService navigationService,
 						   INativeThemeService nativeThemeService,
+						   IAccentColorService accentColorService,
 						   ISettingsService settingsService,
 						   ShellViewModel viewModel)
 		{
@@ -34,6 +37,7 @@ namespace AppBase
 			_dialogService = dialogService;
 			_navigationService = navigationService;
 			_nativeThemeService = nativeThemeService;
+			_accentColorService = accentColorService;
 			_settingsService = settingsService;
 			ViewModel = viewModel;
 
@@ -46,6 +50,13 @@ namespace AppBase
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
 			_nativeThemeService.Initialize(this, ShellRootGrid);
+
+
+			// Initialize AccentColorService with the root element so it can call
+			// ForceThemeRefresh for runtime accent color changes. It also triggers
+			// a refresh here to confirm the startup pre-injection took effect.
+			_accentColorService.Initialize(ShellRootGrid);
+
 
 			await _navigationService.NavigateToAsync(PageKeys.Home); //! Add setting for StartupPage...
 		}

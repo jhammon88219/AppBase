@@ -117,6 +117,35 @@ namespace AppBase.Core.Services.Theme
 				"NativeThemeService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}",
 				IsMicaSupported, IsAcrylicSupported);
 		}
+		//
+		public void ForceThemeRefresh()
+		{
+			if (_rootElement == null)
+			{
+				_logger.LogWarning("ForceThemeRefresh called before Initialize.");
+				return;
+			}
+
+			ElementTheme currentActual = _rootElement.ActualTheme;
+
+			// Step 1: Toggle to the opposite theme to invalidate all {ThemeResource} binding caches
+			_rootElement.RequestedTheme = currentActual == ElementTheme.Dark
+				? ElementTheme.Light
+				: ElementTheme.Dark;
+
+			// Step 2: Restore to the correct requested theme based on the ThemeMode setting
+			// Toggling against ActualTheme (not RequestedTheme) ensures this works
+			// even when RequestedTheme is ElementTheme.Default (System mode).
+			_rootElement.RequestedTheme = ThemeMode switch
+			{
+				ThemeMode.Light => ElementTheme.Light,
+				ThemeMode.Dark => ElementTheme.Dark,
+				ThemeMode.System => ElementTheme.Default,
+				_ => ElementTheme.Default
+			};
+
+			_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
+		}
 
 		// Private Methods — Theme
 		/// <summary>

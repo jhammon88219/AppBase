@@ -270,6 +270,8 @@
 using AppBase.Core.Services.Theme;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.UI.Xaml;
+using Windows.UI;
 
 namespace AppBase.ViewModels
 {
@@ -278,6 +280,7 @@ namespace AppBase.ViewModels
 		// Fields
 		private readonly ISettingsService _settingsService;
 		private readonly INativeThemeService _nativeThemeService;
+		private readonly IAccentColorService _accentColorService;
 
 		// Theme Properties
 		/// <summary>
@@ -420,6 +423,48 @@ namespace AppBase.ViewModels
 			}
 		}
 
+		//
+		// Accent Color Properties
+		/// <summary>
+		/// Gets or sets whether to use the Windows system accent color.
+		/// When false, CustomAccentColor is applied to all WinUI 3 controls.
+		/// </summary>
+		public bool UseSystemAccentColor
+		{
+			get => _accentColorService.UseSystemAccentColor;
+			set
+			{
+				if (_accentColorService.UseSystemAccentColor != value)
+				{
+					_accentColorService.UseSystemAccentColor = value;
+					NotifyAccentPropertiesChanged();
+				}
+			}
+		}
+		/// <summary>
+		/// Gets or sets the custom accent color used when UseSystemAccentColor is false.
+		/// Bound to the ColorPicker in SettingsPage.
+		/// </summary>
+		public Color CustomAccentColor
+		{
+			get => _accentColorService.CustomAccentColor;
+			set
+			{
+				if (!_accentColorService.CustomAccentColor.Equals(value))
+				{
+					_accentColorService.CustomAccentColor = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+		/// <summary>
+		/// Controls visibility of the custom color picker section.
+		/// Collapses when using the system accent color.
+		/// </summary>
+		public Visibility CustomAccentColorVisibility =>
+			UseSystemAccentColor ? Visibility.Collapsed : Visibility.Visible;
+
+
 		// Platform Capability Properties (read-only)
 		/// <summary>
 		/// Gets whether Mica backdrop is supported on this system.
@@ -453,10 +498,12 @@ namespace AppBase.ViewModels
 
 		// Constructor
 		public SettingsViewModel(ISettingsService settingsService,
-								 INativeThemeService nativeThemeService)
+								 INativeThemeService nativeThemeService,
+								 IAccentColorService accentColorService)
 		{
 			_settingsService = settingsService;
 			_nativeThemeService = nativeThemeService;
+			_accentColorService = accentColorService;
 		}
 
 		// Private Helpers
@@ -480,6 +527,17 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsMicaAltBackdrop));
 			OnPropertyChanged(nameof(IsAcrylicBackdrop));
 			OnPropertyChanged(nameof(IsNoneBackdrop));
+		}
+
+		//
+		/// <summary>
+		/// Notifies that all accent color-related properties have changed.
+		/// </summary>
+		private void NotifyAccentPropertiesChanged()
+		{
+			OnPropertyChanged(nameof(UseSystemAccentColor));
+			OnPropertyChanged(nameof(CustomAccentColor));
+			OnPropertyChanged(nameof(CustomAccentColorVisibility));
 		}
 	}
 }

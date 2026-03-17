@@ -28,5 +28,28 @@ namespace AppBase.Services.Settings
 			get => _backdropMode;
 			set => SetProperty(ref _backdropMode, value);
 		}
+
+		//
+		private bool _useSystemAccentColor = true;
+		/// <summary>
+		/// When true, WinUI 3 controls use the Windows system accent color.
+		/// When false, CustomAccentColorHex is applied to all accent-colored controls.
+		/// </summary>
+		public bool UseSystemAccentColor
+		{
+			get => _useSystemAccentColor;
+			set => SetProperty(ref _useSystemAccentColor, value);
+		}
+
+		private string _customAccentColorHex = "#0078D4";
+		/// <summary>
+		/// Persisted accent color as a "#RRGGBB" hex string.
+		/// Only applied when UseSystemAccentColor is false.
+		/// </summary>
+		public string CustomAccentColorHex
+		{
+			get => _customAccentColorHex;
+			set => SetProperty(ref _customAccentColorHex, value);
+		}
 	}
 }
