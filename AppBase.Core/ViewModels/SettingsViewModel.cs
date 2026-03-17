@@ -296,7 +296,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// Gets or sets the current backdrop mode.
 		/// Changes are applied immediately via the NativeThemeService.
@@ -313,7 +312,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// Gets or sets whether System theme mode is selected.
 		/// </summary>
@@ -329,7 +327,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// Gets or sets whether Light theme mode is selected.
 		/// </summary>
@@ -345,7 +342,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// Gets or sets whether Dark theme mode is selected.
 		/// </summary>
@@ -378,7 +374,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// Gets or sets whether Mica Alt backdrop is selected.
 		/// </summary>
@@ -394,7 +389,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// Gets or sets whether Acrylic backdrop is selected.
 		/// </summary>
@@ -410,7 +404,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// Gets or sets whether no backdrop (solid color) is selected.
 		/// </summary>
@@ -432,12 +425,10 @@ namespace AppBase.ViewModels
 		/// Gets whether Mica backdrop is supported on this system.
 		/// </summary>
 		public bool IsMicaSupported => _nativeThemeService.IsMicaSupported;
-
 		/// <summary>
 		/// Gets whether Acrylic backdrop is supported on this system.
 		/// </summary>
 		public bool IsAcrylicSupported => _nativeThemeService.IsAcrylicSupported;
-
 		/// <summary>
 		/// Gets a message describing backdrop support on this system.
 		/// </summary>
@@ -479,7 +470,6 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsLightTheme));
 			OnPropertyChanged(nameof(IsDarkTheme));
 		}
-
 		/// <summary>
 		/// Notifies that all backdrop-related properties have changed.
 		/// Required because changing one RadioButton affects the others.
