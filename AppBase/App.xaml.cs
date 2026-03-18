@@ -52,6 +52,8 @@ namespace AppBase
 			services.AddSingleton<INativeThemeService, NativeThemeService>();
 			services.AddSingleton<INativeBackdropService, NativeBackdropService>();
 			services.AddSingleton<INativeAccentColorService, NativeAccentColorService>();
+			// STEP 7...ADDED THIS
+			services.AddSingleton<ITheoryThemeService, TheoryThemeService>();
 
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();

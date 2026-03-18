@@ -5,6 +5,8 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using System;
 
+// Step 8..added ctor 2 lines, 1 field, ApplyTheme replaced, replaced ThemeMode switch in ForceThemeRefresh.
+
 namespace AppBase.Core.Services.Theme
 {
 	/// <summary>
@@ -21,6 +23,7 @@ namespace AppBase.Core.Services.Theme
 		private Window? _window;
 		private FrameworkElement? _rootElement;
 		private ElementTheme _actualTheme = ElementTheme.Default;
+		private readonly ITheoryThemeService _theoryThemeService; // Added
 
 		// Public Properties
 		public bool IsInitialized => _window != null && _rootElement != null;
@@ -43,10 +46,13 @@ namespace AppBase.Core.Services.Theme
 		public ElementTheme ActualTheme => _actualTheme;
 
 		// Constructor
-		public NativeThemeService(ILogger<NativeThemeService> logger, ISettingsService settingsService)
+		public NativeThemeService(ILogger<NativeThemeService> logger,
+			                      ISettingsService settingsService,
+								  ITheoryThemeService theoryThemeService)
 		{
 			_logger = logger;
 			_settingsService = settingsService;
+			_theoryThemeService = theoryThemeService; // added
 
 			_logger.LogInformation("NativeThemeService constructed.");
 		}
@@ -105,13 +111,23 @@ namespace AppBase.Core.Services.Theme
 			// Step 2: Restore the correct requested theme based on the ThemeMode setting.
 			// Toggling against ActualTheme (not RequestedTheme) ensures this works
 			// even when RequestedTheme is ElementTheme.Default (System mode).
+
+			//_rootElement.RequestedTheme = ThemeMode switch
+			//{
+			//	ThemeMode.Light => ElementTheme.Light,
+			//	ThemeMode.Dark => ElementTheme.Dark,
+			//	ThemeMode.System => ElementTheme.Default,
+			//	_ => ElementTheme.Default
+			//};
 			_rootElement.RequestedTheme = ThemeMode switch
 			{
 				ThemeMode.Light => ElementTheme.Light,
 				ThemeMode.Dark => ElementTheme.Dark,
+				ThemeMode.TheoryTheme => _actualTheme,
 				ThemeMode.System => ElementTheme.Default,
 				_ => ElementTheme.Default
 			};
+			// Replaced
 
 			_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
 		}
@@ -121,12 +137,55 @@ namespace AppBase.Core.Services.Theme
 		/// Applies the current theme mode to the root element.
 		/// Setting ElementTheme.Default tells WinUI to follow the system theme natively.
 		/// </summary>
+		
+
+
+
+		//private void ApplyTheme()
+		//{
+		//	if (_rootElement == null)
+		//	{
+		//		_logger.LogWarning("ApplyTheme called before Initialize.");
+		//		return;
+		//	}
+
+		//	ElementTheme themeToApply = ThemeMode switch
+		//	{
+		//		ThemeMode.Light => ElementTheme.Light,
+		//		ThemeMode.Dark => ElementTheme.Dark,
+		//		ThemeMode.System => ElementTheme.Default,
+		//		_ => ElementTheme.Default
+		//	};
+
+		//	_rootElement.RequestedTheme = themeToApply;
+
+		//	_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
+		//}
 		private void ApplyTheme()
 		{
 			if (_rootElement == null)
 			{
 				_logger.LogWarning("ApplyTheme called before Initialize.");
 				return;
+			}
+
+			if (ThemeMode == ThemeMode.TheoryTheme)
+			{
+				_theoryThemeService.Apply();
+
+				ElementTheme derivedTheme = _theoryThemeService.CurrentPalette?.IsDark == true
+					? ElementTheme.Dark
+					: ElementTheme.Light;
+
+				_rootElement.RequestedTheme = derivedTheme;
+
+				_logger.LogInformation("TheoryTheme applied. Derived polarity: {Theme}", derivedTheme);
+				return;
+			}
+
+			if (_theoryThemeService.CurrentPalette != null)
+			{
+				_theoryThemeService.Remove();
 			}
 
 			ElementTheme themeToApply = ThemeMode switch
@@ -141,6 +200,12 @@ namespace AppBase.Core.Services.Theme
 
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
+		// Replaced
+
+
+
+
+
 		/// <summary>
 		/// Updates caption buttons and fires ActualThemeChanged when the resolved theme changes.
 		/// NativeBackdropService listens to ActualThemeChanged to update root background.

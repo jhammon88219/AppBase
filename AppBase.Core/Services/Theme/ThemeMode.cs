@@ -13,15 +13,38 @@
 		/// this mode actively detects and tracks the system theme.
 		/// </summary>
 		System = 0,
-
 		/// <summary>
 		/// Force light theme regardless of system setting.
 		/// </summary>
 		Light = 1,
-
 		/// <summary>
 		/// Force dark theme regardless of system setting.
 		/// </summary>
-		Dark = 2
+		Dark = 2,
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		// Step 1. Added this...
+		/// <summary>
+		/// Uses color theory to derive a full palette from a user-chosen background color.
+		/// Accent color, text colors, and surface hierarchy are calculated automatically.
+		/// Backdrop effects are disabled in this mode.
+		/// </summary>
+		TheoryTheme = 3
 	}
 }

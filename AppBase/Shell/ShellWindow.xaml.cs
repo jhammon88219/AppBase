@@ -7,6 +7,8 @@ using AppBase.Shell;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+// Step 7 Added private field..ctor 2 line, and 1 line in Onloaded...
+
 namespace AppBase
 {
 	public sealed partial class ShellWindow : Window
@@ -19,6 +21,8 @@ namespace AppBase
 		private readonly INativeThemeService _nativeThemeService;
 		private readonly INativeBackdropService _nativeBackdropService;
 		private readonly INativeAccentColorService _nativeAccentColorService;
+		// Step 7 Added this...with ctor
+		private readonly ITheoryThemeService _theoryThemeService;
 		private readonly ISettingsService _settingsService;
 
 		// Constructor
@@ -27,6 +31,7 @@ namespace AppBase
 						   INativeThemeService nativeThemeService,
 						   INativeBackdropService nativeBackdropService,
 						   INativeAccentColorService nativeAccentColorService,
+						   ITheoryThemeService theoryThemeService,
 						   ISettingsService settingsService,
 						   ShellViewModel viewModel)
 		{
@@ -38,6 +43,7 @@ namespace AppBase
 			_nativeThemeService = nativeThemeService;
 			_nativeBackdropService = nativeBackdropService;
 			_nativeAccentColorService = nativeAccentColorService;
+			_theoryThemeService = theoryThemeService; // Added this..with ctor depen...
 			_settingsService = settingsService;
 			ViewModel = viewModel;
 
@@ -52,10 +58,9 @@ namespace AppBase
 			// Theme must initialize first — backdrop subscribes to ActualThemeChanged.
 			_nativeThemeService.Initialize(this, ShellRootGrid);
 			_nativeBackdropService.Initialize(this, ShellRootGrid);
-
-			// Accent color initializes last — triggers ForceThemeRefresh to confirm
-			// the startup pre-injection took effect.
 			_nativeAccentColorService.Initialize(ShellRootGrid);
+
+			_theoryThemeService.Initialize(ShellRootGrid);  // Added this line !!!
 
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
 

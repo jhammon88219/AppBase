@@ -42,5 +42,23 @@ namespace AppBase.Services.Settings
 			get => _customAccentColorHex;
 			set => SetProperty(ref _customAccentColorHex, value);
 		}
+
+
+
+
+		// Step 3. Added these...
+		private string _theoryThemeBackgroundColorHex = "#1A1A2E";
+		public string TheoryThemeBackgroundColorHex
+		{
+			get => _theoryThemeBackgroundColorHex;
+			set => SetProperty(ref _theoryThemeBackgroundColorHex, value);
+		}
+
+		private HarmonyMode _theoryThemeHarmonyMode = HarmonyMode.Complementary;
+		public HarmonyMode TheoryThemeHarmonyMode
+		{
+			get => _theoryThemeHarmonyMode;
+			set => SetProperty(ref _theoryThemeHarmonyMode, value);
+		}
 	}
 }
