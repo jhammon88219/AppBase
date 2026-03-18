@@ -202,7 +202,16 @@ namespace AppBase.ViewModels
 				if (_settingsService.Settings.TheoryThemeBackgroundColorHex != hex)
 				{
 					_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
-					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+
+					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+					{
+						_theoryThemeService.Apply();
+					}
+					else
+					{
+						_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					}
+
 					OnPropertyChanged();
 				}
 			}
@@ -218,7 +227,16 @@ namespace AppBase.ViewModels
 				if (value && _settingsService.Settings.TheoryThemeHarmonyMode != HarmonyMode.Complementary)
 				{
 					_settingsService.Settings.TheoryThemeHarmonyMode = HarmonyMode.Complementary;
-					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+
+					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+					{
+						_theoryThemeService.Apply();
+					}
+					else
+					{
+						_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					}
+
 					NotifyTheoryThemePropertiesChanged();
 				}
 			}
@@ -234,7 +252,16 @@ namespace AppBase.ViewModels
 				if (value && _settingsService.Settings.TheoryThemeHarmonyMode != HarmonyMode.SplitComplementary)
 				{
 					_settingsService.Settings.TheoryThemeHarmonyMode = HarmonyMode.SplitComplementary;
-					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+
+					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+					{
+						_theoryThemeService.Apply();
+					}
+					else
+					{
+						_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					}
+
 					NotifyTheoryThemePropertiesChanged();
 				}
 			}
@@ -250,7 +277,16 @@ namespace AppBase.ViewModels
 				if (value && _settingsService.Settings.TheoryThemeHarmonyMode != HarmonyMode.Monochromatic)
 				{
 					_settingsService.Settings.TheoryThemeHarmonyMode = HarmonyMode.Monochromatic;
-					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+
+					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+					{
+						_theoryThemeService.Apply();
+					}
+					else
+					{
+						_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					}
+
 					NotifyTheoryThemePropertiesChanged();
 				}
 			}
