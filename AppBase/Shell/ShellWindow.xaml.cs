@@ -1,5 +1,4 @@
 using AppBase.Constants;
-using AppBase.Core.Constants;
 using AppBase.Core.Services.Theme;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
@@ -18,14 +17,16 @@ namespace AppBase
 		private readonly IDialogService _dialogService;
 		private readonly INavigationService _navigationService;
 		private readonly INativeThemeService _nativeThemeService;
-		private readonly IAccentColorService _accentColorService;
+		private readonly INativeBackdropService _nativeBackdropService;
+		private readonly INativeAccentColorService _nativeAccentColorService;
 		private readonly ISettingsService _settingsService;
 
 		// Constructor
 		public ShellWindow(IDialogService dialogService,
 			               INavigationService navigationService,
 						   INativeThemeService nativeThemeService,
-						   IAccentColorService accentColorService,
+						   INativeBackdropService nativeBackdropService,
+						   INativeAccentColorService nativeAccentColorService,
 						   ISettingsService settingsService,
 						   ShellViewModel viewModel)
 		{
@@ -35,7 +36,8 @@ namespace AppBase
 			_dialogService = dialogService;
 			_navigationService = navigationService;
 			_nativeThemeService = nativeThemeService;
-			_accentColorService = accentColorService;
+			_nativeBackdropService = nativeBackdropService;
+			_nativeAccentColorService = nativeAccentColorService;
 			_settingsService = settingsService;
 			ViewModel = viewModel;
 
@@ -46,17 +48,18 @@ namespace AppBase
 		private async void OnLoaded(object sender, RoutedEventArgs e)
 		{
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
-			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
+
+			// Theme must initialize first — backdrop subscribes to ActualThemeChanged.
 			_nativeThemeService.Initialize(this, ShellRootGrid);
+			_nativeBackdropService.Initialize(this, ShellRootGrid);
 
+			// Accent color initializes last — triggers ForceThemeRefresh to confirm
+			// the startup pre-injection took effect.
+			_nativeAccentColorService.Initialize(ShellRootGrid);
 
-			// Initialize AccentColorService with the root element so it can call
-			// ForceThemeRefresh for runtime accent color changes. It also triggers
-			// a refresh here to confirm the startup pre-injection took effect.
-			_accentColorService.Initialize(ShellRootGrid);
+			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
 
-
-			await _navigationService.NavigateToAsync(PageKeys.Home); //! Add setting for StartupPage...
+			await _navigationService.NavigateToAsync(PageKeys.Home);
 		}
 		private async void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
 		{

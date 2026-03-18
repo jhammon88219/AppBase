@@ -15,9 +15,9 @@ using System.IO;
 
 namespace AppBase
 {
-    public partial class App : Application
-    {
-        private Window? _shellWindow;
+	public partial class App : Application
+	{
+		private Window? _shellWindow;
 		/// <summary>
 		/// The application's dependency injection service provider.
 		/// </summary>
@@ -25,7 +25,7 @@ namespace AppBase
 
 		// Constructor
 		public App()
-        {
+		{
 			InitializeComponent();
 
 			ConfigureLogging();
@@ -50,8 +50,8 @@ namespace AppBase
 			services.AddSingleton<IDialogService, DialogService>();
 			services.AddSingleton<INavigationService, NavigationService>();
 			services.AddSingleton<INativeThemeService, NativeThemeService>();
-			//
-			services.AddSingleton<IAccentColorService, AccentColorService>();
+			services.AddSingleton<INativeBackdropService, NativeBackdropService>();
+			services.AddSingleton<INativeAccentColorService, NativeAccentColorService>();
 
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();
@@ -71,42 +71,39 @@ namespace AppBase
 		// App State
 		protected override void OnLaunched(LaunchActivatedEventArgs args)
 		{
-			// Register pages before creating the shell - Put in Helper method????
 			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
 
-
 			// Pre-inject accent color ResourceDictionary before the window opens.
-			// At this point there is no UI to refresh, so controls will simply
-			// render with the correct brushes from the start — no flash.
-			IAccentColorService accentColorService = Services.GetRequiredService<IAccentColorService>();
+			// Controls will render with the correct brushes from the start — no flash.
+			INativeAccentColorService accentColorService = Services.GetRequiredService<INativeAccentColorService>();
 			accentColorService.ApplyAccentColor();
-
 
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();
 		}
 
 		// Logging Configuration
-		/// <summary>
-		/// Configures Serilog as the logging provider.
-		/// Logs go to VS Debug output and to rolling daily files in LocalAppData.
-		/// Writes to the log file are done async to prevent UI hang.
-		/// </summary>
 		private static void ConfigureLogging()
 		{
-			string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),AppIdentity.AppName,"Logs");
+			string logDirectory = Path.Combine(
+				Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+				AppIdentity.AppName,
+				"Logs");
+
 			Directory.CreateDirectory(logDirectory);
 
 			string logPath = Path.Combine(logDirectory, "log-.txt");
 			Log.Logger = new LoggerConfiguration()
 				.MinimumLevel.Debug()
 				.WriteTo.Debug()
-				.WriteTo.Async(a => a.File(path: logPath,
-										   rollingInterval: RollingInterval.Day,
-										   retainedFileCountLimit: 7,
-										   fileSizeLimitBytes: 10 * 1024 * 1024)).CreateLogger();
+				.WriteTo.Async(a => a.File(
+					path: logPath,
+					rollingInterval: RollingInterval.Day,
+					retainedFileCountLimit: 7,
+					fileSizeLimitBytes: 10 * 1024 * 1024))
+				.CreateLogger();
 		}
 	}
 }

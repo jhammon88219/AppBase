@@ -11,12 +11,13 @@ namespace AppBase.ViewModels
 		// Fields
 		private readonly ISettingsService _settingsService;
 		private readonly INativeThemeService _nativeThemeService;
-		private readonly IAccentColorService _accentColorService;
+		private readonly INativeBackdropService _nativeBackdropService;
+		private readonly INativeAccentColorService _nativeAccentColorService;
 
 		// Theme Properties
 		/// <summary>
 		/// Gets or sets the current theme mode.
-		/// Changes are applied immediately via the NativeThemeService.
+		/// Changes are applied immediately via NativeThemeService.
 		/// </summary>
 		public ThemeMode ThemeMode
 		{
@@ -26,22 +27,6 @@ namespace AppBase.ViewModels
 				if (_nativeThemeService.ThemeMode != value)
 				{
 					_nativeThemeService.ThemeMode = value;
-					OnPropertyChanged();
-				}
-			}
-		}
-		/// <summary>
-		/// Gets or sets the current backdrop mode.
-		/// Changes are applied immediately via the NativeThemeService.
-		/// </summary>
-		public BackdropMode BackdropMode
-		{
-			get => _nativeThemeService.BackdropMode;
-			set
-			{
-				if (_nativeThemeService.BackdropMode != value)
-				{
-					_nativeThemeService.BackdropMode = value;
 					OnPropertyChanged();
 				}
 			}
@@ -94,16 +79,32 @@ namespace AppBase.ViewModels
 
 		// Backdrop Properties
 		/// <summary>
+		/// Gets or sets the current backdrop mode.
+		/// Changes are applied immediately via NativeBackdropService.
+		/// </summary>
+		public BackdropMode BackdropMode
+		{
+			get => _nativeBackdropService.BackdropMode;
+			set
+			{
+				if (_nativeBackdropService.BackdropMode != value)
+				{
+					_nativeBackdropService.BackdropMode = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+		/// <summary>
 		/// Gets or sets whether Mica backdrop is selected.
 		/// </summary>
 		public bool IsMicaBackdrop
 		{
-			get => _nativeThemeService.BackdropMode == BackdropMode.Mica;
+			get => _nativeBackdropService.BackdropMode == BackdropMode.Mica;
 			set
 			{
-				if (value && _nativeThemeService.BackdropMode != BackdropMode.Mica)
+				if (value && _nativeBackdropService.BackdropMode != BackdropMode.Mica)
 				{
-					_nativeThemeService.BackdropMode = BackdropMode.Mica;
+					_nativeBackdropService.BackdropMode = BackdropMode.Mica;
 					NotifyBackdropPropertiesChanged();
 				}
 			}
@@ -113,12 +114,12 @@ namespace AppBase.ViewModels
 		/// </summary>
 		public bool IsMicaAltBackdrop
 		{
-			get => _nativeThemeService.BackdropMode == BackdropMode.MicaAlt;
+			get => _nativeBackdropService.BackdropMode == BackdropMode.MicaAlt;
 			set
 			{
-				if (value && _nativeThemeService.BackdropMode != BackdropMode.MicaAlt)
+				if (value && _nativeBackdropService.BackdropMode != BackdropMode.MicaAlt)
 				{
-					_nativeThemeService.BackdropMode = BackdropMode.MicaAlt;
+					_nativeBackdropService.BackdropMode = BackdropMode.MicaAlt;
 					NotifyBackdropPropertiesChanged();
 				}
 			}
@@ -128,12 +129,12 @@ namespace AppBase.ViewModels
 		/// </summary>
 		public bool IsAcrylicBackdrop
 		{
-			get => _nativeThemeService.BackdropMode == BackdropMode.Acrylic;
+			get => _nativeBackdropService.BackdropMode == BackdropMode.Acrylic;
 			set
 			{
-				if (value && _nativeThemeService.BackdropMode != BackdropMode.Acrylic)
+				if (value && _nativeBackdropService.BackdropMode != BackdropMode.Acrylic)
 				{
-					_nativeThemeService.BackdropMode = BackdropMode.Acrylic;
+					_nativeBackdropService.BackdropMode = BackdropMode.Acrylic;
 					NotifyBackdropPropertiesChanged();
 				}
 			}
@@ -143,12 +144,12 @@ namespace AppBase.ViewModels
 		/// </summary>
 		public bool IsNoneBackdrop
 		{
-			get => _nativeThemeService.BackdropMode == BackdropMode.None;
+			get => _nativeBackdropService.BackdropMode == BackdropMode.None;
 			set
 			{
-				if (value && _nativeThemeService.BackdropMode != BackdropMode.None)
+				if (value && _nativeBackdropService.BackdropMode != BackdropMode.None)
 				{
-					_nativeThemeService.BackdropMode = BackdropMode.None;
+					_nativeBackdropService.BackdropMode = BackdropMode.None;
 					NotifyBackdropPropertiesChanged();
 				}
 			}
@@ -157,53 +158,49 @@ namespace AppBase.ViewModels
 		// Accent Color Properties
 		/// <summary>
 		/// Gets or sets whether to use the Windows system accent color.
-		/// When false, CustomAccentColor is applied to all WinUI 3 controls.
 		/// </summary>
 		public bool UseSystemAccentColor
 		{
-			get => _accentColorService.UseSystemAccentColor;
+			get => _nativeAccentColorService.UseSystemAccentColor;
 			set
 			{
-				if (_accentColorService.UseSystemAccentColor != value)
+				if (_nativeAccentColorService.UseSystemAccentColor != value)
 				{
-					_accentColorService.UseSystemAccentColor = value;
+					_nativeAccentColorService.UseSystemAccentColor = value;
 					NotifyAccentPropertiesChanged();
 				}
 			}
 		}
 		/// <summary>
 		/// Gets or sets the custom accent color used when UseSystemAccentColor is false.
-		/// Bound to the ColorPicker in SettingsPage.
 		/// </summary>
 		public Color CustomAccentColor
 		{
-			get => _accentColorService.CustomAccentColor;
+			get => _nativeAccentColorService.CustomAccentColor;
 			set
 			{
-				if (!_accentColorService.CustomAccentColor.Equals(value))
+				if (!_nativeAccentColorService.CustomAccentColor.Equals(value))
 				{
-					_accentColorService.CustomAccentColor = value;
+					_nativeAccentColorService.CustomAccentColor = value;
 					OnPropertyChanged();
 				}
 			}
 		}
 		/// <summary>
 		/// Controls visibility of the custom color picker section.
-		/// Collapses when using the system accent color.
 		/// </summary>
 		public Visibility CustomAccentColorVisibility =>
 			UseSystemAccentColor ? Visibility.Collapsed : Visibility.Visible;
-
 
 		// Platform Capability Properties (read-only)
 		/// <summary>
 		/// Gets whether Mica backdrop is supported on this system.
 		/// </summary>
-		public bool IsMicaSupported => _nativeThemeService.IsMicaSupported;
+		public bool IsMicaSupported => _nativeBackdropService.IsMicaSupported;
 		/// <summary>
 		/// Gets whether Acrylic backdrop is supported on this system.
 		/// </summary>
-		public bool IsAcrylicSupported => _nativeThemeService.IsAcrylicSupported;
+		public bool IsAcrylicSupported => _nativeBackdropService.IsAcrylicSupported;
 		/// <summary>
 		/// Gets a message describing backdrop support on this system.
 		/// </summary>
@@ -227,30 +224,25 @@ namespace AppBase.ViewModels
 		}
 
 		// Constructor
-		public SettingsViewModel(ISettingsService settingsService,
-								 INativeThemeService nativeThemeService,
-								 IAccentColorService accentColorService)
+		public SettingsViewModel(
+			ISettingsService settingsService,
+			INativeThemeService nativeThemeService,
+			INativeBackdropService nativeBackdropService,
+			INativeAccentColorService nativeAccentColorService)
 		{
 			_settingsService = settingsService;
 			_nativeThemeService = nativeThemeService;
-			_accentColorService = accentColorService;
+			_nativeBackdropService = nativeBackdropService;
+			_nativeAccentColorService = nativeAccentColorService;
 		}
 
 		// Private Helpers
-		/// <summary>
-		/// Notifies that all theme-related properties have changed.
-		/// Required because changing one RadioButton affects the others.
-		/// </summary>
 		private void NotifyThemePropertiesChanged()
 		{
 			OnPropertyChanged(nameof(IsSystemTheme));
 			OnPropertyChanged(nameof(IsLightTheme));
 			OnPropertyChanged(nameof(IsDarkTheme));
 		}
-		/// <summary>
-		/// Notifies that all backdrop-related properties have changed.
-		/// Required because changing one RadioButton affects the others.
-		/// </summary>
 		private void NotifyBackdropPropertiesChanged()
 		{
 			OnPropertyChanged(nameof(IsMicaBackdrop));
@@ -258,9 +250,6 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsAcrylicBackdrop));
 			OnPropertyChanged(nameof(IsNoneBackdrop));
 		}
-		/// <summary>
-		/// Notifies that all accent color-related properties have changed.
-		/// </summary>
 		private void NotifyAccentPropertiesChanged()
 		{
 			OnPropertyChanged(nameof(UseSystemAccentColor));

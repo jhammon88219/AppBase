@@ -57,7 +57,7 @@
             <Frame x:Name="ShellNavigationViewFrame"
                    HorizontalAlignment="Stretch"
                    VerticalAlignment="Stretch"
-                   Margin="10,50,0,0"/>
+                   Margin="10,10,0,0"/>
         </NavigationView>
     </Grid>
 </Window>
