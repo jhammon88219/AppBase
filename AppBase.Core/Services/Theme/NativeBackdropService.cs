@@ -7,6 +7,8 @@ using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.UI;
 
+
+ // Step 9 replaced ApplyBackdrop
 namespace AppBase.Core.Services.Theme
 {
 	/// <summary>
@@ -97,11 +99,51 @@ namespace AppBase.Core.Services.Theme
 		/// Applies the current backdrop mode to the window.
 		/// Handles platform capability detection and graceful fallback.
 		/// </summary>
+		//private void ApplyBackdrop()
+		//{
+		//	if (_window == null)
+		//	{
+		//		_logger.LogWarning("ApplyBackdrop called before Initialize.");
+		//		return;
+		//	}
+
+		//	SystemBackdrop? backdrop = BackdropMode switch
+		//	{
+		//		BackdropMode.Mica => IsMicaSupported ? new MicaBackdrop() : null,
+		//		BackdropMode.MicaAlt => IsMicaSupported ? new MicaBackdrop { Kind = MicaKind.BaseAlt } : null,
+		//		BackdropMode.Acrylic => IsAcrylicSupported ? new DesktopAcrylicBackdrop() : null,
+		//		BackdropMode.None => null,
+		//		_ => null
+		//	};
+
+		//	_window.SystemBackdrop = backdrop;
+
+		//	ElementTheme currentTheme = _nativeThemeService.ActualTheme;
+		//	UpdateRootElementBackground(currentTheme);
+
+		//	if (backdrop == null && BackdropMode != BackdropMode.None)
+		//	{
+		//		_logger.LogWarning(
+		//			"Backdrop {BackdropMode} not supported on this system. Falling back to solid color.",
+		//			BackdropMode);
+		//	}
+		//	else
+		//	{
+		//		_logger.LogInformation("Backdrop applied: {BackdropMode}", BackdropMode);
+		//	}
+		//}
 		private void ApplyBackdrop()
 		{
 			if (_window == null)
 			{
 				_logger.LogWarning("ApplyBackdrop called before Initialize.");
+				return;
+			}
+
+			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+			{
+				_window.SystemBackdrop = null;
+				_logger.LogInformation("ApplyBackdrop skipped — TheoryTheme is active.");
 				return;
 			}
 
@@ -130,6 +172,9 @@ namespace AppBase.Core.Services.Theme
 				_logger.LogInformation("Backdrop applied: {BackdropMode}", BackdropMode);
 			}
 		}
+		// Replaced
+
+
 		/// <summary>
 		/// Manages root element background for the microsoft-ui-xaml#8249 workaround.
 		/// When a backdrop effect is active, background must be null for transparency.

@@ -2,7 +2,10 @@
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
+using System;
 using Windows.UI;
+
+// Added field, ctor 2 lines, added IsTheoryTheme bool, 2 lines added to NotifyThemePropertiesChanged, added 6 props to backdrop properties, Added 3 private helpers
 
 namespace AppBase.ViewModels
 {
@@ -13,6 +16,7 @@ namespace AppBase.ViewModels
 		private readonly INativeThemeService _nativeThemeService;
 		private readonly INativeBackdropService _nativeBackdropService;
 		private readonly INativeAccentColorService _nativeAccentColorService;
+		private readonly ITheoryThemeService _theoryThemeService;// Added
 
 		// Theme Properties
 		/// <summary>
@@ -76,6 +80,22 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
+		/// <summary>
+		/// Gets or sets whether TheoryTheme mode is selected.
+		/// </summary>
+		public bool IsTheoryTheme
+		{
+			get => _nativeThemeService.ThemeMode == ThemeMode.TheoryTheme;
+			set
+			{
+				if (value && _nativeThemeService.ThemeMode != ThemeMode.TheoryTheme)
+				{
+					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					NotifyThemePropertiesChanged();
+					NotifyTheoryThemePropertiesChanged();
+				}
+			}
+		} // Added
 
 		// Backdrop Properties
 		/// <summary>
@@ -154,6 +174,87 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
+		// Added 6
+		/// <summary>
+		/// Controls visibility of the backdrop picker.
+		/// Hidden when TheoryTheme is active — backdrop is forced off in that mode.
+		/// </summary>
+		public Visibility IsBackdropPickerVisible =>
+			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
+				? Visibility.Collapsed
+				: Visibility.Visible;
+		/// <summary>
+		/// Controls visibility of the TheoryTheme configuration panel.
+		/// </summary>
+		public Visibility IsTheoryThemePanelVisible =>
+			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
+				? Visibility.Visible
+				: Visibility.Collapsed;
+		/// <summary>
+		/// Gets or sets the TheoryTheme background color.
+		/// </summary>
+		public Color TheoryThemeBackgroundColor
+		{
+			get => ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
+			set
+			{
+				string hex = ColorToHex(value);
+				if (_settingsService.Settings.TheoryThemeBackgroundColorHex != hex)
+				{
+					_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
+					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					OnPropertyChanged();
+				}
+			}
+		}
+		/// <summary>
+		/// Gets or sets whether Complementary harmony is selected.
+		/// </summary>
+		public bool IsComplementaryHarmony
+		{
+			get => _settingsService.Settings.TheoryThemeHarmonyMode == HarmonyMode.Complementary;
+			set
+			{
+				if (value && _settingsService.Settings.TheoryThemeHarmonyMode != HarmonyMode.Complementary)
+				{
+					_settingsService.Settings.TheoryThemeHarmonyMode = HarmonyMode.Complementary;
+					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					NotifyTheoryThemePropertiesChanged();
+				}
+			}
+		}
+		/// <summary>
+		/// Gets or sets whether SplitComplementary harmony is selected.
+		/// </summary>
+		public bool IsSplitComplementaryHarmony
+		{
+			get => _settingsService.Settings.TheoryThemeHarmonyMode == HarmonyMode.SplitComplementary;
+			set
+			{
+				if (value && _settingsService.Settings.TheoryThemeHarmonyMode != HarmonyMode.SplitComplementary)
+				{
+					_settingsService.Settings.TheoryThemeHarmonyMode = HarmonyMode.SplitComplementary;
+					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					NotifyTheoryThemePropertiesChanged();
+				}
+			}
+		}
+		/// <summary>
+		/// Gets or sets whether Monochromatic harmony is selected.
+		/// </summary>
+		public bool IsMonochromaticHarmony
+		{
+			get => _settingsService.Settings.TheoryThemeHarmonyMode == HarmonyMode.Monochromatic;
+			set
+			{
+				if (value && _settingsService.Settings.TheoryThemeHarmonyMode != HarmonyMode.Monochromatic)
+				{
+					_settingsService.Settings.TheoryThemeHarmonyMode = HarmonyMode.Monochromatic;
+					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+					NotifyTheoryThemePropertiesChanged();
+				}
+			}
+		}
 
 		// Accent Color Properties
 		/// <summary>
@@ -228,12 +329,14 @@ namespace AppBase.ViewModels
 			ISettingsService settingsService,
 			INativeThemeService nativeThemeService,
 			INativeBackdropService nativeBackdropService,
-			INativeAccentColorService nativeAccentColorService)
+			INativeAccentColorService nativeAccentColorService,
+			ITheoryThemeService theoryThemeService)
 		{
 			_settingsService = settingsService;
 			_nativeThemeService = nativeThemeService;
 			_nativeBackdropService = nativeBackdropService;
 			_nativeAccentColorService = nativeAccentColorService;
+			_theoryThemeService = theoryThemeService; // Added
 		}
 
 		// Private Helpers
@@ -242,6 +345,9 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsSystemTheme));
 			OnPropertyChanged(nameof(IsLightTheme));
 			OnPropertyChanged(nameof(IsDarkTheme));
+			// Added
+			OnPropertyChanged(nameof(IsTheoryTheme));
+			OnPropertyChanged(nameof(IsBackdropPickerVisible));
 		}
 		private void NotifyBackdropPropertiesChanged()
 		{
@@ -255,6 +361,32 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(UseSystemAccentColor));
 			OnPropertyChanged(nameof(CustomAccentColor));
 			OnPropertyChanged(nameof(CustomAccentColorVisibility));
+		}
+		// added 3
+		private void NotifyTheoryThemePropertiesChanged()
+		{
+			OnPropertyChanged(nameof(IsComplementaryHarmony));
+			OnPropertyChanged(nameof(IsSplitComplementaryHarmony));
+			OnPropertyChanged(nameof(IsMonochromaticHarmony));
+			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
+			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+		}
+		private static Color ParseHex(string hex)
+		{
+			hex = hex.TrimStart('#');
+			if (hex.Length != 6)
+			{
+				return Color.FromArgb(255, 26, 26, 46);
+			}
+			return Color.FromArgb(
+				255,
+				Convert.ToByte(hex.Substring(0, 2), 16),
+				Convert.ToByte(hex.Substring(2, 2), 16),
+				Convert.ToByte(hex.Substring(4, 2), 16));
+		}
+		private static string ColorToHex(Color color)
+		{
+			return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 		}
 	}
 }

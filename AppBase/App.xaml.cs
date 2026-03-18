@@ -13,6 +13,8 @@ using Serilog;
 using System;
 using System.IO;
 
+// Step 7 added service reg in ConfigureServices...
+
 namespace AppBase
 {
 	public partial class App : Application

@@ -7,6 +7,8 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       mc:Ignorable="d">
 
+    <!-- Replaced App Theme StackPanel, Added Visibility binding to backdrop stackpanel, Added TheoryTheme stackPanel -->
+    
     <Grid Margin="10">
 
         <TabView Grid.Row="1">
@@ -14,10 +16,12 @@
             <!-- App Appearance Tab -->
             <TabViewItem Header="App Appearance">
                 <Grid Padding="20,50,20,20">
+                    
+                    
                     <StackPanel Orientation="Vertical"
                                 Spacing="15">
                         <!-- App Theme -->
-                        <StackPanel Orientation="Horizontal"
+                        <!--<StackPanel Orientation="Horizontal"
                                     Spacing="10">
                             <TextBlock Text="App theme"
                                        Width="120"
@@ -35,9 +39,35 @@
                                          GroupName="ThemeGroup"
                                          IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
                                          VerticalAlignment="Center"/>
-                        </StackPanel>
+                        </StackPanel>-->
+                        <StackPanel Orientation="Horizontal"
+            Spacing="10">
+    <TextBlock Text="App theme"
+               Width="120"
+               Style="{StaticResource BodyStrongTextBlockStyle}"
+               VerticalAlignment="Center"/>
+    <RadioButton Content="System"
+                 GroupName="ThemeGroup"
+                 IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
+                 VerticalAlignment="Center"/>
+    <RadioButton Content="Light"
+                 GroupName="ThemeGroup"
+                 IsChecked="{x:Bind ViewModel.IsLightTheme, Mode=TwoWay}"
+                 VerticalAlignment="Center"/>
+    <RadioButton Content="Dark"
+                 GroupName="ThemeGroup"
+                 IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
+                 VerticalAlignment="Center"/>
+    <RadioButton Content="Theory Theme"
+                 GroupName="ThemeGroup"
+                 IsChecked="{x:Bind ViewModel.IsTheoryTheme, Mode=TwoWay}"
+                 VerticalAlignment="Center"/>
+</StackPanel>
+                        
+                        
                         <!-- App Backdrop -->
                         <StackPanel Orientation="Horizontal"
+                                    Visibility="{x:Bind ViewModel.IsBackdropPickerVisible, Mode=OneWay}"
                                     Spacing="10">
                             <StackPanel Orientation="Horizontal"
                                         Spacing="12"
@@ -66,6 +96,41 @@
                                            Margin="0,8,0,0"/>
                             </StackPanel>
                         </StackPanel>
+                        
+                        <!-- Added -->
+                        <!-- TheoryTheme Panel -->
+<StackPanel Orientation="Vertical"
+            Spacing="10"
+            Visibility="{x:Bind ViewModel.IsTheoryThemePanelVisible, Mode=OneWay}">
+    <TextBlock Text="Background color"
+               Style="{StaticResource BodyStrongTextBlockStyle}"
+               Margin="0,10,0,8"/>
+    <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
+                 IsAlphaEnabled="False"
+                 IsAlphaSliderVisible="False"
+                 IsHexInputVisible="True"
+                 IsMoreButtonVisible="False"
+                 MaxWidth="400"
+                 HorizontalAlignment="Left"
+                 Margin="0,0,0,8"/>
+    <TextBlock Text="Accent harmony"
+               Style="{StaticResource BodyStrongTextBlockStyle}"
+               Margin="0,10,0,8"/>
+    <StackPanel Orientation="Horizontal"
+                Spacing="10">
+        <RadioButton Content="Complementary"
+                     GroupName="HarmonyGroup"
+                     IsChecked="{x:Bind ViewModel.IsComplementaryHarmony, Mode=TwoWay}"/>
+        <RadioButton Content="Split-complementary"
+                     GroupName="HarmonyGroup"
+                     IsChecked="{x:Bind ViewModel.IsSplitComplementaryHarmony, Mode=TwoWay}"/>
+        <RadioButton Content="Monochromatic"
+                     GroupName="HarmonyGroup"
+                     IsChecked="{x:Bind ViewModel.IsMonochromaticHarmony, Mode=TwoWay}"/>
+    </StackPanel>
+</StackPanel>
+                        
+                        
                         <!-- Accent Color -->
                         <StackPanel Orientation="Vertical"
                                     Spacing="10">
