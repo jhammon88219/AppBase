@@ -416,6 +416,13 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsTheoryTheme));
 			OnPropertyChanged(nameof(IsBackdropPickerVisible));
 			OnPropertyChanged(nameof(IsAccentColorPickerVisible));
+			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
+
+			_nativeAccentColorService.ApplyAccentColor();
+
+			// Reapply backdrop when switching themes — restores correct root
+			// background after TheoryTheme is removed. No-op if TheoryTheme is active.
+			_nativeBackdropService.Reapply();
 		}
 		private void NotifyBackdropPropertiesChanged()
 		{

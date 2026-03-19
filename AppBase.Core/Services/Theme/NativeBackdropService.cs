@@ -83,6 +83,10 @@ namespace AppBase.Core.Services.Theme
 				"NativeBackdropService initialized. Mica supported: {MicaSupported}, Acrylic supported: {AcrylicSupported}",
 				IsMicaSupported, IsAcrylicSupported);
 		}
+		public void Reapply()
+		{
+			ApplyBackdrop();
+		}
 
 		// Private Methods — Backdrop
 		private void ApplyBackdrop()

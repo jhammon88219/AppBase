@@ -35,5 +35,10 @@ namespace AppBase.Core.Services.Theme
 		/// Requires Windows 10 Build 17763 or later.
 		/// </summary>
 		bool IsAcrylicSupported { get; }
+		/// <summary>
+		/// Reapplies the current backdrop and root background.
+		/// Call after TheoryTheme is removed to restore correct backdrop state.
+		/// </summary>
+		void Reapply();
 	}
 }
