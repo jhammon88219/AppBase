@@ -1,6 +1,7 @@
 ﻿using AppBase.Constants;
 using AppBase.Core.Constants;
 using AppBase.Core.Services.Theme;
+using AppBase.Core.ViewModels;
 using AppBase.Pages;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
@@ -12,8 +13,6 @@ using Microsoft.UI.Xaml;
 using Serilog;
 using System;
 using System.IO;
-
-// Step 7 added service reg in ConfigureServices...
 
 namespace AppBase
 {
@@ -54,13 +53,13 @@ namespace AppBase
 			services.AddSingleton<INativeThemeService, NativeThemeService>();
 			services.AddSingleton<INativeBackdropService, NativeBackdropService>();
 			services.AddSingleton<INativeAccentColorService, NativeAccentColorService>();
-			// STEP 7...ADDED THIS
 			services.AddSingleton<ITheoryThemeService, TheoryThemeService>();
 
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();
 			services.AddSingleton<SettingsViewModel>();
 			services.AddSingleton<ShellViewModel>();
+			services.AddSingleton<ControlDemoViewModel>();
 
 			// Window
 			services.AddSingleton<ShellWindow>();
@@ -68,6 +67,7 @@ namespace AppBase
 			// Pages
 			services.AddTransient<HomePage>();
 			services.AddTransient<SettingsPage>();
+			services.AddTransient<ControlDemoPage>();
 
 			return services.BuildServiceProvider();
 		}
@@ -78,6 +78,7 @@ namespace AppBase
 			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
+			navigationService.RegisterPage(PageKeys.ControlDemo, typeof(ControlDemoPage));
 
 			// Pre-inject TheoryTheme resources before the window opens so controls
 			// see the correct palette on their very first render — mirrors the

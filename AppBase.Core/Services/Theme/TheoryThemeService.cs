@@ -17,7 +17,6 @@ namespace AppBase.Core.Services.Theme
 		// Fields
 		private readonly ILogger<TheoryThemeService> _logger;
 		private readonly ISettingsService _settingsService;
-		// private readonly INativeThemeService _nativeThemeService;
 		private FrameworkElement? _rootElement;
 		private ResourceDictionary? _overrideDictionary;
 
@@ -62,10 +61,12 @@ namespace AppBase.Core.Services.Theme
 			overrideDict.ThemeDictionaries["Light"] = BuildThemeDictionary(palette);
 			overrideDict.ThemeDictionaries["Dark"] = BuildThemeDictionary(palette);
 
+			//Application.Current.Resources.MergedDictionaries.Add(overrideDict);
+
+			//_logger.LogInformation("MergedDictionaries count after inject: {Count}", Application.Current.Resources.MergedDictionaries.Count);
+
+			//_overrideDictionary = overrideDict;
 			Application.Current.Resources.MergedDictionaries.Add(overrideDict);
-
-			_logger.LogInformation("MergedDictionaries count after inject: {Count}", Application.Current.Resources.MergedDictionaries.Count);
-
 			_overrideDictionary = overrideDict;
 
 			ApplyRootBackground(palette.Background);

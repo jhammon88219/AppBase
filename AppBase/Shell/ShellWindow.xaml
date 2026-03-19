@@ -43,7 +43,14 @@
                         <FontIcon Glyph="&#xE80F;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <!-- Control Demo -->
+                <NavigationViewItem Content="Control Demo" Tag="ControlDemo">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7FB;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
+            
             <!-- Bottom Nav Items -->
             <NavigationView.FooterMenuItems>
                 <!-- TBD Nav Item-->

@@ -198,29 +198,6 @@ namespace AppBase.ViewModels
 		/// <summary>
 		/// Gets or sets the TheoryTheme background color.
 		/// </summary>
-		//public Color TheoryThemeBackgroundColor
-		//{
-		//	get => ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
-		//	set
-		//	{
-		//		string hex = ColorToHex(value);
-		//		if (_settingsService.Settings.TheoryThemeBackgroundColorHex != hex)
-		//		{
-		//			_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
-
-		//			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
-		//			{
-		//				_theoryThemeService.Apply();
-		//			}
-		//			else
-		//			{
-		//				_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
-		//			}
-
-		//			OnPropertyChanged();
-		//		}
-		//	}
-		//}
 		public Color TheoryThemeBackgroundColor
 		{
 			get => ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);

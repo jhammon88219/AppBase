@@ -1,7 +1,4 @@
-﻿
-// Step 2. Added this file...
-
-namespace AppBase.Core.Services.Theme
+﻿namespace AppBase.Core.Services.Theme
 {
 	/// <summary>
 	/// Represents the accent color harmony strategy used by TheoryTheme.
