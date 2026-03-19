@@ -79,8 +79,17 @@ namespace AppBase
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
 
-			// Pre-inject accent color ResourceDictionary before the window opens.
-			// Controls will render with the correct brushes from the start — no flash.
+			// Pre-inject TheoryTheme resources before the window opens so controls
+			// see the correct palette on their very first render — mirrors the
+			// NativeAccentColorService pre-injection pattern.
+			ISettingsService settingsService = Services.GetRequiredService<ISettingsService>();
+			if (settingsService.Settings.ThemeMode == ThemeMode.TheoryTheme)
+			{
+				ITheoryThemeService theoryThemeService = Services.GetRequiredService<ITheoryThemeService>();
+				theoryThemeService.Apply();
+			}
+
+			// Pre-inject accent color override (auto-skips if TheoryTheme is active).
 			INativeAccentColorService accentColorService = Services.GetRequiredService<INativeAccentColorService>();
 			accentColorService.ApplyAccentColor();
 

@@ -63,10 +63,13 @@ namespace AppBase.Core.Services.Theme
 			overrideDict.ThemeDictionaries["Dark"] = BuildThemeDictionary(palette);
 
 			Application.Current.Resources.MergedDictionaries.Add(overrideDict);
+
+			_logger.LogInformation("MergedDictionaries count after inject: {Count}", Application.Current.Resources.MergedDictionaries.Count);
+
 			_overrideDictionary = overrideDict;
 
 			ApplyRootBackground(palette.Background);
-
+			 
 			_logger.LogInformation(
 				"TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",
 				_settingsService.Settings.TheoryThemeBackgroundColorHex,

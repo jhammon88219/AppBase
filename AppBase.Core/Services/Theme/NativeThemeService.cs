@@ -88,8 +88,6 @@ namespace AppBase.Core.Services.Theme
 
 			_logger.LogInformation("NativeThemeService initialized.");
 		}
-
-
 		public void ForceThemeRefresh()
 		{
 			if (_rootElement == null)
@@ -97,8 +95,6 @@ namespace AppBase.Core.Services.Theme
 				_logger.LogWarning("ForceThemeRefresh called before Initialize.");
 				return;
 			}
-
-			ElementTheme currentActual = _rootElement.ActualTheme;
 
 			ElementTheme themeToRestore = ThemeMode switch
 			{
@@ -111,16 +107,30 @@ namespace AppBase.Core.Services.Theme
 				_ => ElementTheme.Default
 			};
 
-			_rootElement.RequestedTheme = currentActual == ElementTheme.Dark
-				? ElementTheme.Light
-				: ElementTheme.Dark;
+			// For System mode use ActualTheme to determine toggle direction.
+			// For all other modes toggle to the opposite of themeToRestore — this
+			// guarantees a real theme transition regardless of what ActualTheme
+			// currently reports, which may be stale immediately after RequestedTheme
+			// was just set.
+			ElementTheme toggleTarget;
+			if (themeToRestore == ElementTheme.Default)
+			{
+				toggleTarget = _rootElement.ActualTheme == ElementTheme.Dark
+					? ElementTheme.Light
+					: ElementTheme.Dark;
+			}
+			else
+			{
+				toggleTarget = themeToRestore == ElementTheme.Dark
+					? ElementTheme.Light
+					: ElementTheme.Dark;
+			}
 
+			_rootElement.RequestedTheme = toggleTarget;
 			_rootElement.RequestedTheme = themeToRestore;
 
 			_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
 		}
-
-
 
 		// Private Methods
 		private void ApplyTheme()
@@ -163,8 +173,6 @@ namespace AppBase.Core.Services.Theme
 
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
-
-
 		/// <summary>
 		/// Updates caption buttons and fires ActualThemeChanged when the resolved theme changes.
 		/// NativeBackdropService listens to ActualThemeChanged to update root background.
