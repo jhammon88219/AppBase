@@ -88,6 +88,8 @@ namespace AppBase.Core.Services.Theme
 
 			_logger.LogInformation("NativeThemeService initialized.");
 		}
+
+
 		public void ForceThemeRefresh()
 		{
 			if (_rootElement == null)
@@ -98,21 +100,27 @@ namespace AppBase.Core.Services.Theme
 
 			ElementTheme currentActual = _rootElement.ActualTheme;
 
-			_rootElement.RequestedTheme = currentActual == ElementTheme.Dark
-				? ElementTheme.Light
-				: ElementTheme.Dark;
-
-			_rootElement.RequestedTheme = ThemeMode switch
+			ElementTheme themeToRestore = ThemeMode switch
 			{
 				ThemeMode.Light => ElementTheme.Light,
 				ThemeMode.Dark => ElementTheme.Dark,
-				ThemeMode.TheoryTheme => _actualTheme,
+				ThemeMode.TheoryTheme => _theoryThemeService.CurrentPalette?.IsDark == true
+					? ElementTheme.Dark
+					: ElementTheme.Light,
 				ThemeMode.System => ElementTheme.Default,
 				_ => ElementTheme.Default
 			};
 
+			_rootElement.RequestedTheme = currentActual == ElementTheme.Dark
+				? ElementTheme.Light
+				: ElementTheme.Dark;
+
+			_rootElement.RequestedTheme = themeToRestore;
+
 			_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
 		}
+
+
 
 		// Private Methods
 		private void ApplyTheme()
@@ -132,6 +140,7 @@ namespace AppBase.Core.Services.Theme
 					: ElementTheme.Light;
 
 				_rootElement.RequestedTheme = derivedTheme;
+				ForceThemeRefresh();
 
 				_logger.LogInformation("TheoryTheme applied. Derived polarity: {Theme}", derivedTheme);
 				return;
@@ -154,6 +163,8 @@ namespace AppBase.Core.Services.Theme
 
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
+
+
 		/// <summary>
 		/// Updates caption buttons and fires ActualThemeChanged when the resolved theme changes.
 		/// NativeBackdropService listens to ActualThemeChanged to update root background.

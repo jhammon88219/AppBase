@@ -103,7 +103,8 @@
                             </StackPanel>
                         </StackPanel>
                         <!-- Accent Color -->
-                        <StackPanel Orientation="Vertical"
+                        <StackPanel Visibility="{x:Bind ViewModel.IsAccentColorPickerVisible, Mode=OneWay}"
+                                    Orientation="Vertical"
                                     Spacing="10">
                             <TextBlock Text="Accent color"
                                        Style="{StaticResource BodyStrongTextBlockStyle}"

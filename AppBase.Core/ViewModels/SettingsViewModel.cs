@@ -181,6 +181,14 @@ namespace AppBase.ViewModels
 				? Visibility.Collapsed
 				: Visibility.Visible;
 		/// <summary>
+		/// Controls visibility of the accent color section.
+		/// Hidden when TheoryTheme is active — accent is derived automatically in that mode.
+		/// </summary>
+		public Visibility IsAccentColorPickerVisible =>
+			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
+				? Visibility.Collapsed
+				: Visibility.Visible;
+		/// <summary>
 		/// Controls visibility of the TheoryTheme configuration panel.
 		/// </summary>
 		public Visibility IsTheoryThemePanelVisible =>
@@ -190,6 +198,29 @@ namespace AppBase.ViewModels
 		/// <summary>
 		/// Gets or sets the TheoryTheme background color.
 		/// </summary>
+		//public Color TheoryThemeBackgroundColor
+		//{
+		//	get => ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
+		//	set
+		//	{
+		//		string hex = ColorToHex(value);
+		//		if (_settingsService.Settings.TheoryThemeBackgroundColorHex != hex)
+		//		{
+		//			_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
+
+		//			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+		//			{
+		//				_theoryThemeService.Apply();
+		//			}
+		//			else
+		//			{
+		//				_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+		//			}
+
+		//			OnPropertyChanged();
+		//		}
+		//	}
+		//}
 		public Color TheoryThemeBackgroundColor
 		{
 			get => ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
@@ -203,6 +234,7 @@ namespace AppBase.ViewModels
 					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
 					{
 						_theoryThemeService.Apply();
+						_nativeThemeService.ForceThemeRefresh();
 					}
 					else
 					{
@@ -228,6 +260,7 @@ namespace AppBase.ViewModels
 					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
 					{
 						_theoryThemeService.Apply();
+						_nativeThemeService.ForceThemeRefresh();
 					}
 					else
 					{
@@ -253,6 +286,7 @@ namespace AppBase.ViewModels
 					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
 					{
 						_theoryThemeService.Apply();
+						_nativeThemeService.ForceThemeRefresh();
 					}
 					else
 					{
@@ -278,6 +312,7 @@ namespace AppBase.ViewModels
 					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
 					{
 						_theoryThemeService.Apply();
+						_nativeThemeService.ForceThemeRefresh();
 					}
 					else
 					{
@@ -378,9 +413,9 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsSystemTheme));
 			OnPropertyChanged(nameof(IsLightTheme));
 			OnPropertyChanged(nameof(IsDarkTheme));
-			// Added
 			OnPropertyChanged(nameof(IsTheoryTheme));
 			OnPropertyChanged(nameof(IsBackdropPickerVisible));
+			OnPropertyChanged(nameof(IsAccentColorPickerVisible));
 		}
 		private void NotifyBackdropPropertiesChanged()
 		{
