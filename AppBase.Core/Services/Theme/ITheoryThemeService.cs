@@ -1,7 +1,5 @@
 ﻿using Microsoft.UI.Xaml;
 
-// 5. Added this file...
-
 namespace AppBase.Core.Services.Theme
 {
 	/// <summary>

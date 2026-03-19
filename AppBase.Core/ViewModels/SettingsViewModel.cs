@@ -5,8 +5,6 @@ using Microsoft.UI.Xaml;
 using System;
 using Windows.UI;
 
-// Added field, ctor 2 lines, added IsTheoryTheme bool, 2 lines added to NotifyThemePropertiesChanged, added 6 props to backdrop properties, Added 3 private helpers
-
 namespace AppBase.ViewModels
 {
 	public partial class SettingsViewModel : ObservableObject
@@ -16,7 +14,7 @@ namespace AppBase.ViewModels
 		private readonly INativeThemeService _nativeThemeService;
 		private readonly INativeBackdropService _nativeBackdropService;
 		private readonly INativeAccentColorService _nativeAccentColorService;
-		private readonly ITheoryThemeService _theoryThemeService;// Added
+		private readonly ITheoryThemeService _theoryThemeService;
 
 		// Theme Properties
 		/// <summary>
@@ -95,7 +93,7 @@ namespace AppBase.ViewModels
 					NotifyTheoryThemePropertiesChanged();
 				}
 			}
-		} // Added
+		}
 
 		// Backdrop Properties
 		/// <summary>
@@ -174,7 +172,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-		// Added 6
 		/// <summary>
 		/// Controls visibility of the backdrop picker.
 		/// Hidden when TheoryTheme is active — backdrop is forced off in that mode.
@@ -372,7 +369,7 @@ namespace AppBase.ViewModels
 			_nativeThemeService = nativeThemeService;
 			_nativeBackdropService = nativeBackdropService;
 			_nativeAccentColorService = nativeAccentColorService;
-			_theoryThemeService = theoryThemeService; // Added
+			_theoryThemeService = theoryThemeService;
 		}
 
 		// Private Helpers
@@ -398,7 +395,6 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(CustomAccentColor));
 			OnPropertyChanged(nameof(CustomAccentColorVisibility));
 		}
-		// added 3
 		private void NotifyTheoryThemePropertiesChanged()
 		{
 			OnPropertyChanged(nameof(IsComplementaryHarmony));

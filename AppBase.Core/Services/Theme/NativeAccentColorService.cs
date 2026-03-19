@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.UI;
 
-// 10. Replaced ApplyAccentColor
 namespace AppBase.Core.Services.Theme
 {
 	/// <summary>
@@ -104,35 +103,6 @@ namespace AppBase.Core.Services.Theme
 
 			_logger.LogInformation("NativeAccentColorService initialized.");
 		}
-
-
-		//public void ApplyAccentColor()
-		//{
-		//	if (UseSystemAccentColor)
-		//	{
-		//		RemoveAccentOverride();
-		//	}
-		//	else
-		//	{
-		//		InjectAccentOverride(CustomAccentColor);
-		//	}
-
-		//	// Only ForceThemeRefresh if the UI is loaded; otherwise controls will
-		//	// pick up the correct resources on their first render.
-		//	if (IsInitialized)
-		//	{
-		//		_nativeThemeService.ForceThemeRefresh();
-		//	}
-		//}
-
-
-
-
-
-
-
-
-		// Private Methods — Dictionary Management
 		public void ApplyAccentColor()
 		{
 			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
@@ -155,16 +125,6 @@ namespace AppBase.Core.Services.Theme
 				_nativeThemeService.ForceThemeRefresh();
 			}
 		}
-		// Replaced
-
-
-
-
-
-
-
-
-
 		private void InjectAccentOverride(Color color)
 		{
 			// Remove existing override before re-injecting

@@ -43,10 +43,6 @@ namespace AppBase.Services.Settings
 			set => SetProperty(ref _customAccentColorHex, value);
 		}
 
-
-
-
-		// Step 3. Added these...
 		private string _theoryThemeBackgroundColorHex = "#1A1A2E";
 		public string TheoryThemeBackgroundColorHex
 		{

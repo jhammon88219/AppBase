@@ -1,5 +1,4 @@
-﻿using AppBase.Constants;
-using AppBase.Core.Constants;
+﻿using AppBase.Core.Constants;
 using Microsoft.Extensions.Logging;
 using System;
 using System.ComponentModel;
@@ -113,54 +112,3 @@ namespace AppBase.Services.Settings
 		}
 	}
 }
-
-/* SERVICE COMPLETION CERTIFICATE
- 
-═══════════════════════════════════════════════════════════════
-                    SERVICE COMPLETION CERTIFICATE
-═══════════════════════════════════════════════════════════════
-Service:        SettingsService
-Date:           2026-01-28
-Status:         ✅ COMPLETE
-───────────────────────────────────────────────────────────────
-BUILD & FUNCTIONALITY
-  [✓] Service builds without errors
-  [✓] Shotgun testing passed
-  [✓] All public methods functional
-
-STANDARDS COMPLIANCE  
-  [✓] Naming conventions
-  [✓] Formatting (braces, indentation)
-  [✓] Explicit types
-  [✓] Error handling with logging
-  [✓] Async patterns correct
-  [✓] XML documentation complete
-
-UNIT TESTS (5 total)
-  [✓] Settings_ReturnsDefaultAppSettings_WhenNoFileExists
-  [✓] Settings_IsNotNull_AfterConstruction
-  [✓] ResetToDefaultsAsync_RestoresDefaultValues
-  [✓] Settings_PersistsToFile_WhenPropertyChanges
-  [✓] Settings_ReturnsDefaults_WhenFileIsCorrupted
-
-EDGE CASES REVIEWED
-  [✓] No file exists — defaults used
-  [✓] Corrupt file — defaults used, logged
-  [✓] File write failure — logged, app continues
-  [✓] Rapid property changes — debounce handles
-  [✓] Concurrent access — lock protects
-  [✓] File deleted at runtime — recreated on save
-
-FILES
-  • ISettingsService.cs
-  • SettingsService.cs
-  • AppSettings.cs
-
-NOTES
-  - Auto-save with 500ms debounce
-  - Thread-safe with lock
-  - Uses LocalAppData for cross-machine compatibility
-  - Falls back to defaults on any load failure
-═══════════════════════════════════════════════════════════════
- 
- */

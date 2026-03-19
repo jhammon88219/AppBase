@@ -6,8 +6,6 @@ using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.UI;
 
-// 6. Added this file...
-
 namespace AppBase.Core.Services.Theme
 {
 	/// <summary>
@@ -34,7 +32,6 @@ namespace AppBase.Core.Services.Theme
 		{
 			_logger = logger;
 			_settingsService = settingsService;
-			// _nativeThemeService = nativeThemeService;
 
 			_logger.LogInformation("TheoryThemeService constructed.");
 		}
@@ -69,11 +66,6 @@ namespace AppBase.Core.Services.Theme
 			_overrideDictionary = overrideDict;
 
 			ApplyRootBackground(palette.Background);
-
-			//if (IsInitialized)
-			//{
-			//	_nativeThemeService.ForceThemeRefresh();
-			//}
 
 			_logger.LogInformation(
 				"TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",

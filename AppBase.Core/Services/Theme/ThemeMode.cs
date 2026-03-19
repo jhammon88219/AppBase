@@ -21,25 +21,6 @@
 		/// Force dark theme regardless of system setting.
 		/// </summary>
 		Dark = 2,
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-		// Step 1. Added this...
 		/// <summary>
 		/// Uses color theory to derive a full palette from a user-chosen background color.
 		/// Accent color, text colors, and surface hierarchy are calculated automatically.

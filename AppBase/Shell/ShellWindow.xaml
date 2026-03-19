@@ -46,7 +46,7 @@
             </NavigationView.MenuItems>
             <!-- Bottom Nav Items -->
             <NavigationView.FooterMenuItems>
-                <!-- TBD -->
+                <!-- TBD Nav Item-->
                 <NavigationViewItem Content="TBD" Tag="TBD">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE946;"/>

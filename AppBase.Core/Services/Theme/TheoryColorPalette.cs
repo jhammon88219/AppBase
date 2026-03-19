@@ -1,7 +1,5 @@
 ﻿using Windows.UI;
 
-// 4. Added this file...
-
 namespace AppBase.Core.Services.Theme
 {
 	/// <summary>

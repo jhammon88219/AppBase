@@ -2,12 +2,9 @@ using AppBase.Constants;
 using AppBase.Core.Services.Theme;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
-using AppBase.Services.Settings;
 using AppBase.Shell;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-
-// Step 7 Added private field..ctor 2 line, and 1 line in Onloaded...
 
 namespace AppBase
 {
@@ -21,9 +18,7 @@ namespace AppBase
 		private readonly INativeThemeService _nativeThemeService;
 		private readonly INativeBackdropService _nativeBackdropService;
 		private readonly INativeAccentColorService _nativeAccentColorService;
-		// Step 7 Added this...with ctor
 		private readonly ITheoryThemeService _theoryThemeService;
-		private readonly ISettingsService _settingsService;
 
 		// Constructor
 		public ShellWindow(IDialogService dialogService,
@@ -32,7 +27,6 @@ namespace AppBase
 						   INativeBackdropService nativeBackdropService,
 						   INativeAccentColorService nativeAccentColorService,
 						   ITheoryThemeService theoryThemeService,
-						   ISettingsService settingsService,
 						   ShellViewModel viewModel)
 		{
 			InitializeComponent();
@@ -43,8 +37,7 @@ namespace AppBase
 			_nativeThemeService = nativeThemeService;
 			_nativeBackdropService = nativeBackdropService;
 			_nativeAccentColorService = nativeAccentColorService;
-			_theoryThemeService = theoryThemeService; // Added this..with ctor depen...
-			_settingsService = settingsService;
+			_theoryThemeService = theoryThemeService;
 			ViewModel = viewModel;
 
 			ShellRootGrid.Loaded += OnLoaded;
@@ -55,12 +48,10 @@ namespace AppBase
 		{
 			_dialogService.Initialize(ShellRootGrid.XamlRoot);
 
-			// Theme must initialize first — backdrop subscribes to ActualThemeChanged.
+			_theoryThemeService.Initialize(ShellRootGrid);
 			_nativeThemeService.Initialize(this, ShellRootGrid);
 			_nativeBackdropService.Initialize(this, ShellRootGrid);
 			_nativeAccentColorService.Initialize(ShellRootGrid);
-
-			_theoryThemeService.Initialize(ShellRootGrid);  // Added this line !!!
 
 			_navigationService.Initialize(ShellNavigationViewFrame, ShellNavigationView);
 
