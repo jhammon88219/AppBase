@@ -54,8 +54,6 @@ namespace AppBase.Core.Services.Theme
 			_settingsService = settingsService;
 			_nativeThemeService = nativeThemeService;
 
-			// Subscribe now — UpdateRootElementBackground guards against null rootElement,
-			// so firing before Initialize is safe.
 			_nativeThemeService.ActualThemeChanged += OnActualThemeChanged;
 
 			_logger.LogInformation("NativeBackdropService constructed.");
@@ -127,8 +125,14 @@ namespace AppBase.Core.Services.Theme
 				_logger.LogInformation("Backdrop applied: {BackdropMode}", BackdropMode);
 			}
 		}
-		private void UpdateRootElementBackground(ElementTheme theme)
+        private void UpdateRootElementBackground(ElementTheme theme)
 		{
+			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+			{
+				_logger.LogDebug("UpdateRootElementBackground skipped — TheoryTheme is active.");
+				return;
+			}
+
 			if (_rootElement is not Panel rootPanel)
 			{
 				_logger.LogWarning("Root element is not a Panel, cannot set background.");
@@ -161,8 +165,6 @@ namespace AppBase.Core.Services.Theme
 				"Root background updated. HasActiveBackdrop: {HasActiveBackdrop}, Theme: {Theme}",
 				hasActiveBackdrop, theme);
 		}
-
-		// Event Handlers
 		private void OnActualThemeChanged(object? sender, ElementTheme theme)
 		{
 			UpdateRootElementBackground(theme);
