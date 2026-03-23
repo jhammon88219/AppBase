@@ -9,6 +9,7 @@ using AppBase.Services.Settings;
 using AppBase.Shell;
 using AppBase.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Serilog;
 using System;
@@ -19,23 +20,36 @@ namespace AppBase
 	public partial class App : Application
 	{
 		private Window? _shellWindow;
-		/// <summary>
-		/// The application's dependency injection service provider.
-		/// </summary>
+		private ILogger<App> _logger = null!; //
 		public IServiceProvider Services { get; }
 
-		// Constructor
 		public App()
 		{
 			InitializeComponent();
 
 			ConfigureLogging();
 			Services = ConfigureServices();
-
+			_logger = Services.GetRequiredService<ILogger<App>>(); //
+			this.UnhandledException += OnUnhandledException; //
 			Log.Information("Application started");
 		}
 
-		// Service Provider
+		private static void ConfigureLogging()
+		{
+			string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.AppName, "Logs");
+
+			Directory.CreateDirectory(logDirectory);
+
+			string logPath = Path.Combine(logDirectory, "log-.txt");
+
+			Log.Logger = new LoggerConfiguration()
+				.MinimumLevel.Debug()
+				.WriteTo.Debug()
+				.WriteTo.Async(a => a.File(path: logPath,
+										   rollingInterval: RollingInterval.Day,
+										   retainedFileCountLimit: 7,
+										   fileSizeLimitBytes: 10 * 1024 * 1024)).CreateLogger();
+		}
 		private static IServiceProvider ConfigureServices()
 		{
 			ServiceCollection services = new ServiceCollection();
@@ -71,15 +85,15 @@ namespace AppBase
 
 			return services.BuildServiceProvider();
 		}
-
-		// App State
 		protected override void OnLaunched(LaunchActivatedEventArgs args)
 		{
 			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
+			// Register Pages Here
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
 			navigationService.RegisterPage(PageKeys.ControlDemo, typeof(ControlDemoPage));
 
+			#region Move to Helpers???
 			// Pre-inject TheoryTheme resources before the window opens so controls
 			// see the correct palette on their very first render — mirrors the
 			// NativeAccentColorService pre-injection pattern.
@@ -93,31 +107,17 @@ namespace AppBase
 			// Pre-inject accent color override (auto-skips if TheoryTheme is active).
 			INativeAccentColorService accentColorService = Services.GetRequiredService<INativeAccentColorService>();
 			accentColorService.ApplyAccentColor();
+			#endregion
 
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();
 		}
 
-		// Logging Configuration
-		private static void ConfigureLogging()
+		private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
 		{
-			string logDirectory = Path.Combine(
-				Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-				AppIdentity.AppName,
-				"Logs");
-
-			Directory.CreateDirectory(logDirectory);
-
-			string logPath = Path.Combine(logDirectory, "log-.txt");
-			Log.Logger = new LoggerConfiguration()
-				.MinimumLevel.Debug()
-				.WriteTo.Debug()
-				.WriteTo.Async(a => a.File(
-					path: logPath,
-					rollingInterval: RollingInterval.Day,
-					retainedFileCountLimit: 7,
-					fileSizeLimitBytes: 10 * 1024 * 1024))
-				.CreateLogger();
+			_logger.LogCritical(e.Exception, "Unhandled exception: {Message}", e.Message);
+			System.Diagnostics.Debug.WriteLine($"[CRASH] {e.Exception}");
+			e.Handled = true;
 		}
 	}
 }

@@ -69,8 +69,9 @@ namespace AppBase.Core.Services.Theme
 			Application.Current.Resources.MergedDictionaries.Add(overrideDict);
 			_overrideDictionary = overrideDict;
 
-			ApplyRootBackground(palette.Background);
-			 
+			//ApplyRootBackground(palette.Background);
+			ApplyRootBackground(palette.Surface);  // was palette.Background
+
 			_logger.LogInformation(
 				"TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",
 				_settingsService.Settings.TheoryThemeBackgroundColorHex,
@@ -189,13 +190,33 @@ namespace AppBase.Core.Services.Theme
 		}
 
 		// Private Methods — Resource Injection
+		/// <summary>
+		/// Builds a ResourceDictionary that overrides both the semantic alias layer
+		/// (ControlFillColorDefaultBrush, etc.) and the control-specific layer
+		/// (TextControlBackground, TabViewBackground, etc.) so that all WinUI 3 controls
+		/// render with Theory palette colors instead of the Windows system theme colors.
+		/// </summary>
 		private static ResourceDictionary BuildThemeDictionary(TheoryColorPalette palette)
 		{
 			ResourceDictionary dict = new ResourceDictionary();
 
-			// Background and surface fills
-			dict["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Background);
-			dict["SolidBackgroundFillColorBaseBrush"] = new SolidColorBrush(palette.Background);
+			// ── Pre-computed shared values ────────────────────────────────────────────────
+			// TextBox and ComboBox share the same background/border logic, so compute
+			// once and reference below rather than repeating the WithAlpha calls.
+			Color inputBackgroundDisabled = WithAlpha(palette.Surface, 77);
+			Color inputBorderDisabled = WithAlpha(palette.Stroke, 80);
+			Color inputBackground = palette.SurfaceAlt;
+			Color inputBackgroundHover = WithAlpha(palette.TextPrimary, 20);
+			Color inputBackgroundFocused = palette.SurfaceAlt;
+			Color inputBorder = WithAlpha(palette.TextPrimary, 55);
+			Color inputBorderHover = WithAlpha(palette.TextPrimary, 80);
+
+			// ── Semantic: Background and surface fills ────────────────────────────────────
+			//dict["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Surface);
+			//dict["SolidBackgroundFillColorBaseBrush"] = new SolidColorBrush(palette.Surface);
+			dict["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Surface);  // was palette.Background
+			dict["SolidBackgroundFillColorBaseBrush"] = new SolidColorBrush(palette.Surface);    // was palette.Background
+
 			dict["SolidBackgroundFillColorSecondaryBrush"] = new SolidColorBrush(palette.Surface);
 			dict["SolidBackgroundFillColorTertiaryBrush"] = new SolidColorBrush(palette.SurfaceAlt);
 			dict["SolidBackgroundFillColorQuarternaryBrush"] = new SolidColorBrush(palette.SurfaceAlt);
@@ -204,34 +225,34 @@ namespace AppBase.Core.Services.Theme
 			dict["CardBackgroundFillColorDefaultBrush"] = new SolidColorBrush(palette.Surface);
 			dict["CardBackgroundFillColorSecondaryBrush"] = new SolidColorBrush(palette.SurfaceAlt);
 
-			// Control fills
-			dict["ControlFillColorDefaultBrush"] = new SolidColorBrush(WithAlpha(palette.Surface, 185));
+			// ── Semantic: Control fills ───────────────────────────────────────────────────
+			dict["ControlFillColorDefaultBrush"] = new SolidColorBrush(inputBackground);
 			dict["ControlFillColorSecondaryBrush"] = new SolidColorBrush(WithAlpha(palette.Surface, 158));
 			dict["ControlFillColorTertiaryBrush"] = new SolidColorBrush(WithAlpha(palette.Surface, 77));
 			dict["ControlFillColorDisabledBrush"] = new SolidColorBrush(WithAlpha(palette.Surface, 77));
 			dict["ControlFillColorTransparentBrush"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 
-			// Subtle fills
+			// ── Semantic: Subtle fills ────────────────────────────────────────────────────
 			dict["SubtleFillColorTransparentBrush"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 			dict["SubtleFillColorSecondaryBrush"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 15));
 			dict["SubtleFillColorTertiaryBrush"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 10));
 			dict["SubtleFillColorDisabledBrush"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 
-			// Text fills
+			// ── Semantic: Text fills ──────────────────────────────────────────────────────
 			dict["TextFillColorPrimaryBrush"] = new SolidColorBrush(palette.TextPrimary);
 			dict["TextFillColorSecondaryBrush"] = new SolidColorBrush(palette.TextSecondary);
 			dict["TextFillColorTertiaryBrush"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 102));
 			dict["TextFillColorDisabledBrush"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 92));
 			dict["TextFillColorInverseBrush"] = new SolidColorBrush(palette.TextOnAccent);
 
-			// Strokes and dividers
+			// ── Semantic: Strokes and dividers ────────────────────────────────────────────
 			dict["ControlStrokeColorDefaultBrush"] = new SolidColorBrush(palette.Stroke);
 			dict["ControlStrokeColorSecondaryBrush"] = new SolidColorBrush(palette.Stroke);
 			dict["DividerStrokeColorDefaultBrush"] = new SolidColorBrush(palette.Stroke);
 			dict["CardStrokeColorDefaultBrush"] = new SolidColorBrush(palette.Stroke);
 			dict["CardStrokeColorDefaultSolidBrush"] = new SolidColorBrush(palette.Stroke);
 
-			// Accent fills
+			// ── Semantic: Accent fills ────────────────────────────────────────────────────
 			dict["SystemAccentColor"] = palette.Accent;
 			dict["SystemAccentColorLight1"] = palette.AccentLight;
 			dict["SystemAccentColorLight2"] = palette.AccentLight;
@@ -244,18 +265,167 @@ namespace AppBase.Core.Services.Theme
 			dict["AccentFillColorTertiaryBrush"] = new SolidColorBrush(WithAlpha(palette.Accent, 204));
 			dict["AccentFillColorSelectedTextBackgroundBrush"] = new SolidColorBrush(palette.Accent);
 
-			// Text on accent
+			// ── Semantic: Text on accent ──────────────────────────────────────────────────
 			dict["TextOnAccentFillColorPrimaryBrush"] = new SolidColorBrush(palette.TextOnAccent);
 			dict["TextOnAccentFillColorSecondaryBrush"] = new SolidColorBrush(WithAlpha(palette.TextOnAccent, 178));
 			dict["TextOnAccentFillColorSelectedTextBrush"] = new SolidColorBrush(palette.TextOnAccent);
 
-			// Accent text
+			// ── Semantic: Accent text ─────────────────────────────────────────────────────
 			dict["AccentTextFillColorPrimaryBrush"] = new SolidColorBrush(palette.Accent);
 			dict["AccentTextFillColorSecondaryBrush"] = new SolidColorBrush(palette.Accent);
 			dict["AccentTextFillColorTertiaryBrush"] = new SolidColorBrush(palette.AccentLight);
 
+			// ── Control-specific: TextBox / PasswordBox / AutoSuggestBox / NumberBox ──────
+			// These controls define their own TextControl* resource keys and do NOT
+			// simply delegate to the ControlFillColor* semantic layer above. Without
+			// these overrides the controls render with standard Windows dark/light fills.
+			dict["TextControlBackground"] = new SolidColorBrush(inputBackground);
+			dict["TextControlBackgroundPointerOver"] = new SolidColorBrush(inputBackgroundHover);
+			dict["TextControlBackgroundFocused"] = new SolidColorBrush(inputBackgroundFocused);
+			dict["TextControlBackgroundDisabled"] = new SolidColorBrush(inputBackgroundDisabled);
+
+			dict["TextControlBorderBrush"] = new SolidColorBrush(inputBorder);
+			dict["TextControlBorderBrushPointerOver"] = new SolidColorBrush(inputBorderHover);
+			dict["TextControlBorderBrushFocused"] = new SolidColorBrush(palette.Accent);
+			dict["TextControlBorderBrushDisabled"] = new SolidColorBrush(inputBorderDisabled);
+
+			dict["TextControlForeground"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TextControlForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TextControlForegroundFocused"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TextControlForegroundDisabled"] = new SolidColorBrush(palette.TextSecondary);
+
+			dict["TextControlHeaderForeground"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TextControlHeaderForegroundDisabled"] = new SolidColorBrush(palette.TextSecondary);
+
+			dict["TextControlPlaceholderForeground"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TextControlPlaceholderForegroundPointerOver"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TextControlPlaceholderForegroundFocused"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TextControlPlaceholderForegroundDisabled"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 80));
+
+			// TextControlSelectionHighlightColor takes a raw Color (not a Brush).
+			dict["TextControlSelectionHighlightColor"] = WithAlpha(palette.Accent, 120);
+
+			// Clear/reveal buttons inside TextBox / PasswordBox
+			dict["TextControlButtonBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["TextControlButtonBackgroundPointerOver"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 15));
+			dict["TextControlButtonBackgroundPressed"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 10));
+			dict["TextControlButtonBorderBrush"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["TextControlButtonBorderBrushPointerOver"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["TextControlButtonBorderBrushPressed"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["TextControlButtonForeground"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TextControlButtonForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TextControlButtonForegroundPressed"] = new SolidColorBrush(palette.TextSecondary);
+
+			// ── Control-specific: TabView ─────────────────────────────────────────────────
+			// The tab strip and individual tab headers use their own TabView* keys.
+			dict["TabViewBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["TabViewTopBorderBrush"] = new SolidColorBrush(palette.Stroke);
+
+			// Unselected tab headers
+			dict["TabViewItemHeaderBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["TabViewItemHeaderBackgroundPointerOver"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 15));
+			dict["TabViewItemHeaderBackgroundPressed"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 10));
+
+			// Selected tab header — use Background so it "punches through" the strip
+			dict["TabViewItemHeaderBackgroundSelected"] = new SolidColorBrush(palette.Background);
+
+			dict["TabViewItemHeaderForeground"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TabViewItemHeaderForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TabViewItemHeaderForegroundPressed"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TabViewItemHeaderForegroundSelected"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TabViewItemHeaderForegroundDisabled"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 80));
+
+			dict["TabViewItemHeaderBorderBrush"] = new SolidColorBrush(palette.Stroke);
+			dict["TabViewItemHeaderBorderBrushSelected"] = new SolidColorBrush(palette.Stroke);
+
+			// Close button inside tab headers
+			dict["TabViewItemHeaderCloseButtonForeground"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TabViewItemHeaderCloseButtonForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TabViewItemHeaderCloseButtonForegroundPressed"] = new SolidColorBrush(palette.TextSecondary);
+
+			// Tab strip add / scroll buttons
+			dict["TabViewButtonBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["TabViewButtonBackgroundPointerOver"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 15));
+			dict["TabViewButtonBackgroundPressed"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 10));
+			dict["TabViewButtonForeground"] = new SolidColorBrush(palette.TextSecondary);
+			dict["TabViewButtonForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["TabViewButtonForegroundPressed"] = new SolidColorBrush(palette.TextSecondary);
+
+			dict["TabViewItemSeparator"] = new SolidColorBrush(palette.Stroke);
+
+			// ── Control-specific: ComboBox ────────────────────────────────────────────────
+			dict["ComboBoxBackground"] = new SolidColorBrush(inputBackground);
+			dict["ComboBoxBackgroundPointerOver"] = new SolidColorBrush(inputBackgroundHover);
+			dict["ComboBoxBackgroundPressed"] = new SolidColorBrush(inputBackgroundFocused);
+			dict["ComboBoxBackgroundDisabled"] = new SolidColorBrush(inputBackgroundDisabled);
+
+			dict["ComboBoxBorderBrush"] = new SolidColorBrush(inputBorder);
+			dict["ComboBoxBorderBrushPointerOver"] = new SolidColorBrush(inputBorderHover);
+			dict["ComboBoxBorderBrushPressed"] = new SolidColorBrush(palette.Accent);
+			dict["ComboBoxBorderBrushDisabled"] = new SolidColorBrush(inputBorderDisabled);
+
+			dict["ComboBoxForeground"] = new SolidColorBrush(palette.TextPrimary);
+			dict["ComboBoxForegroundDisabled"] = new SolidColorBrush(palette.TextSecondary);
+			dict["ComboBoxForegroundFocused"] = new SolidColorBrush(palette.TextPrimary);
+
+			dict["ComboBoxPlaceholderForeground"] = new SolidColorBrush(palette.TextSecondary);
+			dict["ComboBoxPlaceholderForegroundFocused"] = new SolidColorBrush(palette.TextSecondary);
+
+			dict["ComboBoxDropDownGlyphForeground"] = new SolidColorBrush(palette.TextSecondary);
+			dict["ComboBoxEditableDropDownGlyphForeground"] = new SolidColorBrush(palette.TextSecondary);
+
+			// Dropdown popup surface
+			dict["ComboBoxDropDownBackground"] = new SolidColorBrush(palette.SurfaceAlt);
+			dict["ComboBoxDropDownBorderBrush"] = new SolidColorBrush(palette.Stroke);
+			dict["ComboBoxDropDownForeground"] = new SolidColorBrush(palette.TextPrimary);
+
+			// Items inside the dropdown
+			dict["ComboBoxItemForeground"] = new SolidColorBrush(palette.TextPrimary);
+			dict["ComboBoxItemForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["ComboBoxItemForegroundPressed"] = new SolidColorBrush(palette.TextPrimary);
+			dict["ComboBoxItemForegroundDisabled"] = new SolidColorBrush(palette.TextSecondary);
+			dict["ComboBoxItemForegroundSelected"] = new SolidColorBrush(palette.TextPrimary);
+
+			dict["ComboBoxItemBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["ComboBoxItemBackgroundPointerOver"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 12));
+			dict["ComboBoxItemBackgroundPressed"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 18));
+			dict["ComboBoxItemBackgroundSelected"] = new SolidColorBrush(WithAlpha(palette.Accent, 40));
+			dict["ComboBoxItemBackgroundSelectedPointerOver"] = new SolidColorBrush(WithAlpha(palette.Accent, 55));
+			dict["ComboBoxItemBackgroundSelectedPressed"] = new SolidColorBrush(WithAlpha(palette.Accent, 65));
+
+			// ── Control-specific: NavigationView ──────────────────────────────────────────
+			dict["NavigationViewDefaultPaneBackground"] = new SolidColorBrush(palette.Surface);
+			dict["NavigationViewTopPaneBackground"] = new SolidColorBrush(palette.Surface);
+			dict["NavigationViewExpandedPaneBackground"] = new SolidColorBrush(palette.Surface);
+
+			dict["NavigationViewItemForeground"] = new SolidColorBrush(palette.TextPrimary);
+			dict["NavigationViewItemForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["NavigationViewItemForegroundPressed"] = new SolidColorBrush(palette.TextPrimary);
+			dict["NavigationViewItemForegroundSelected"] = new SolidColorBrush(palette.TextPrimary);
+			dict["NavigationViewItemForegroundDisabled"] = new SolidColorBrush(palette.TextSecondary);
+			dict["NavigationViewItemForegroundChecked"] = new SolidColorBrush(palette.TextPrimary);
+			dict["NavigationViewItemForegroundCheckedPointerOver"] = new SolidColorBrush(palette.TextPrimary);
+			dict["NavigationViewItemForegroundCheckedPressed"] = new SolidColorBrush(palette.TextPrimary);
+
+			dict["NavigationViewItemBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+			dict["NavigationViewItemBackgroundPointerOver"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 12));
+			dict["NavigationViewItemBackgroundPressed"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 18));
+			dict["NavigationViewItemBackgroundSelected"] = new SolidColorBrush(WithAlpha(palette.Accent, 80));
+			dict["NavigationViewItemBackgroundSelectedPointerOver"] = new SolidColorBrush(WithAlpha(palette.Accent, 95));
+			dict["NavigationViewItemBackgroundSelectedPressed"] = new SolidColorBrush(WithAlpha(palette.Accent, 58));
+			dict["NavigationViewItemBackgroundDisabled"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+
+			dict["NavigationViewSelectionIndicatorForeground"] = new SolidColorBrush(palette.Accent);
+
+			//dict["NavigationViewItemRevealBackgroundSelected"] = new SolidColorBrush(WithAlpha(palette.Accent, 80));
+			//dict["NavigationViewItemRevealBackgroundSelectedPointerOver"] = new SolidColorBrush(WithAlpha(palette.Accent, 95));
+
 			return dict;
 		}
+
+
+
+
 		private void RemoveOverride()
 		{
 			if (_overrideDictionary == null)
