@@ -18,6 +18,7 @@
     <None Remove="Pages\HomePage.xaml" />
     <None Remove="Pages\SettingsPage.xaml" />
     <None Remove="ShellWindow.xaml" />
+    <None Remove="Styles\RadioButton.xaml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -74,6 +75,11 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="Pages\HomePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Styles\RadioButton.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

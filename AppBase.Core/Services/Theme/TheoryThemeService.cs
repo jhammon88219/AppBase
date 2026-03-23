@@ -19,7 +19,6 @@ namespace AppBase.Core.Services.Theme
 		private readonly ISettingsService _settingsService;
 		private FrameworkElement? _rootElement;
 		private ResourceDictionary? _overrideDictionary;
-		private bool _pageBackgroundOverrideSet;
 
 		// Public Properties
 		public bool IsInitialized => _rootElement != null;
@@ -73,6 +72,15 @@ namespace AppBase.Core.Services.Theme
 		//		harmonyMode,
 		//		palette.IsDark);
 		//}
+		//public void Remove()
+		//{
+		//	RemoveOverride();
+		//	ClearRootBackground();
+		//	CurrentPalette = null;
+
+		//	_logger.LogInformation("TheoryTheme removed.");
+		//}
+
 		public void Apply()
 		{
 			Color background = ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
@@ -90,17 +98,7 @@ namespace AppBase.Core.Services.Theme
 			Application.Current.Resources.MergedDictionaries.Add(overrideDict);
 			_overrideDictionary = overrideDict;
 
-			// Root background = exact selected color (not Surface).
-			// For full black input this was producing dark grey because Surface
-			// always lifts lightness by at least 0.05–0.12.
 			ApplyRootBackground(palette.Background);
-
-			// ApplicationPageBackgroundThemeBrush is not reliably resolved from
-			// ThemeDictionaries at the Page scope in WinUI3 — it falls through to
-			// the system dark value, producing a mismatch with the nav pane.
-			// Setting it directly on Application.Current.Resources guarantees it wins.
-			Application.Current.Resources["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Surface);
-			_pageBackgroundOverrideSet = true;
 
 			_logger.LogInformation(
 				"TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",
@@ -108,30 +106,16 @@ namespace AppBase.Core.Services.Theme
 				harmonyMode,
 				palette.IsDark);
 		}
-		//public void Remove()
-		//{
-		//	RemoveOverride();
-		//	ClearRootBackground();
-		//	CurrentPalette = null;
-
-		//	_logger.LogInformation("TheoryTheme removed.");
-		//}
-
-		// Private Methods — Palette Building
 		public void Remove()
 		{
 			RemoveOverride();
 			ClearRootBackground();
 			CurrentPalette = null;
 
-			if (_pageBackgroundOverrideSet)
-			{
-				Application.Current.Resources.Remove("ApplicationPageBackgroundThemeBrush");
-				_pageBackgroundOverrideSet = false;
-			}
-
 			_logger.LogInformation("TheoryTheme removed.");
 		}
+
+		// Private Methods — Palette Building
 
 		private static TheoryColorPalette BuildPalette(Color background, HarmonyMode harmonyMode)
 		{
@@ -257,10 +241,8 @@ namespace AppBase.Core.Services.Theme
 			Color inputBorderHover = WithAlpha(palette.TextPrimary, 80);
 
 			// ── Semantic: Background and surface fills ────────────────────────────────────
-			//dict["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Surface);
-			//dict["SolidBackgroundFillColorBaseBrush"] = new SolidColorBrush(palette.Surface);
-			dict["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Surface);  // was palette.Background
-			dict["SolidBackgroundFillColorBaseBrush"] = new SolidColorBrush(palette.Surface);    // was palette.Background
+			dict["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Background);
+			dict["SolidBackgroundFillColorBaseBrush"] = new SolidColorBrush(palette.Background);
 
 			dict["SolidBackgroundFillColorSecondaryBrush"] = new SolidColorBrush(palette.Surface);
 			dict["SolidBackgroundFillColorTertiaryBrush"] = new SolidColorBrush(palette.SurfaceAlt);
@@ -439,10 +421,9 @@ namespace AppBase.Core.Services.Theme
 			dict["ComboBoxItemBackgroundSelectedPressed"] = new SolidColorBrush(WithAlpha(palette.Accent, 65));
 
 			// ── Control-specific: NavigationView ──────────────────────────────────────────
-			dict["NavigationViewDefaultPaneBackground"] = new SolidColorBrush(palette.Surface);
-			dict["NavigationViewTopPaneBackground"] = new SolidColorBrush(palette.Surface);
-			dict["NavigationViewExpandedPaneBackground"] = new SolidColorBrush(palette.Surface);
-
+			dict["NavigationViewDefaultPaneBackground"] = new SolidColorBrush(palette.Background);
+			dict["NavigationViewTopPaneBackground"] = new SolidColorBrush(palette.Background);
+			dict["NavigationViewExpandedPaneBackground"] = new SolidColorBrush(palette.Background);
 			dict["NavigationViewItemForeground"] = new SolidColorBrush(palette.TextPrimary);
 			dict["NavigationViewItemForegroundPointerOver"] = new SolidColorBrush(palette.TextPrimary);
 			dict["NavigationViewItemForegroundPressed"] = new SolidColorBrush(palette.TextPrimary);
@@ -451,7 +432,6 @@ namespace AppBase.Core.Services.Theme
 			dict["NavigationViewItemForegroundChecked"] = new SolidColorBrush(palette.TextPrimary);
 			dict["NavigationViewItemForegroundCheckedPointerOver"] = new SolidColorBrush(palette.TextPrimary);
 			dict["NavigationViewItemForegroundCheckedPressed"] = new SolidColorBrush(palette.TextPrimary);
-
 			dict["NavigationViewItemBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 			dict["NavigationViewItemBackgroundPointerOver"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 12));
 			dict["NavigationViewItemBackgroundPressed"] = new SolidColorBrush(WithAlpha(palette.TextPrimary, 18));
@@ -459,11 +439,8 @@ namespace AppBase.Core.Services.Theme
 			dict["NavigationViewItemBackgroundSelectedPointerOver"] = new SolidColorBrush(WithAlpha(palette.Accent, 95));
 			dict["NavigationViewItemBackgroundSelectedPressed"] = new SolidColorBrush(WithAlpha(palette.Accent, 58));
 			dict["NavigationViewItemBackgroundDisabled"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
-
 			dict["NavigationViewSelectionIndicatorForeground"] = new SolidColorBrush(palette.Accent);
-
-			//dict["NavigationViewItemRevealBackgroundSelected"] = new SolidColorBrush(WithAlpha(palette.Accent, 80));
-			//dict["NavigationViewItemRevealBackgroundSelectedPointerOver"] = new SolidColorBrush(WithAlpha(palette.Accent, 95));
+			dict["NavigationViewContentBackground"] = new SolidColorBrush(palette.Background);
 
 			return dict;
 		}
