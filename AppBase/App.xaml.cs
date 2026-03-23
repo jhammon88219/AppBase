@@ -14,13 +14,14 @@ using Microsoft.UI.Xaml;
 using Serilog;
 using System;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace AppBase
 {
 	public partial class App : Application
 	{
 		private Window? _shellWindow;
-		private ILogger<App> _logger = null!; //
+		private ILogger<App> _logger = null!;
 		public IServiceProvider Services { get; }
 
 		public App()
@@ -29,8 +30,11 @@ namespace AppBase
 
 			ConfigureLogging();
 			Services = ConfigureServices();
-			_logger = Services.GetRequiredService<ILogger<App>>(); //
-			this.UnhandledException += OnUnhandledException; //
+			_logger = Services.GetRequiredService<ILogger<App>>();
+			this.UnhandledException += OnUnhandledException;
+			AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+			TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+
 			Log.Information("Application started");
 		}
 
@@ -118,6 +122,18 @@ namespace AppBase
 			_logger.LogCritical(e.Exception, "Unhandled exception: {Message}", e.Message);
 			System.Diagnostics.Debug.WriteLine($"[CRASH] {e.Exception}");
 			e.Handled = true;
+		}
+		private void OnDomainUnhandledException(object sender, System.UnhandledExceptionEventArgs e)
+		{
+			Exception? ex = e.ExceptionObject as Exception;
+			_logger.LogCritical(ex, "AppDomain unhandled exception. IsTerminating: {IsTerminating}", e.IsTerminating);
+			System.Diagnostics.Debug.WriteLine($"[DOMAIN CRASH] {e.ExceptionObject}");
+		}
+		private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+		{
+			_logger.LogCritical(e.Exception, "Unobserved task exception.");
+			System.Diagnostics.Debug.WriteLine($"[TASK CRASH] {e.Exception}");
+			e.SetObserved();
 		}
 	}
 }

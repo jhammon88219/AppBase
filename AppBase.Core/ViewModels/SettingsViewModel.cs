@@ -16,6 +16,9 @@ namespace AppBase.ViewModels
 		private readonly INativeAccentColorService _nativeAccentColorService;
 		private readonly ITheoryThemeService _theoryThemeService;
 
+		private DispatcherTimer? _theoryColorDebounceTimer;
+		private Color _pendingTheoryColor;
+
 		// Theme Properties
 		/// <summary>
 		/// Gets or sets the current theme mode.
@@ -204,22 +207,26 @@ namespace AppBase.ViewModels
 			set
 			{
 				string hex = ColorToHex(value);
-				if (_settingsService.Settings.TheoryThemeBackgroundColorHex != hex)
+				if (_settingsService.Settings.TheoryThemeBackgroundColorHex == hex)
 				{
-					_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
-
-					if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
-					{
-						_theoryThemeService.Apply();
-						_nativeThemeService.ForceThemeRefresh();
-					}
-					else
-					{
-						_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
-					}
-
-					OnPropertyChanged();
+					return;
 				}
+
+				_pendingTheoryColor = value;
+
+				if (_theoryColorDebounceTimer == null)
+				{
+					_theoryColorDebounceTimer = new DispatcherTimer
+					{
+						Interval = TimeSpan.FromMilliseconds(150)
+					};
+					_theoryColorDebounceTimer.Tick += OnTheoryColorDebounceTimerTick;
+				}
+
+				_theoryColorDebounceTimer.Stop();
+				_theoryColorDebounceTimer.Start();
+
+				OnPropertyChanged();
 			}
 		}
 		/// <summary>
@@ -438,6 +445,26 @@ namespace AppBase.ViewModels
 		private static string ColorToHex(Color color)
 		{
 			return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+		}
+
+		private void OnTheoryColorDebounceTimerTick(object? sender, object e)
+		{
+			_theoryColorDebounceTimer!.Stop();
+
+			string hex = ColorToHex(_pendingTheoryColor);
+			_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
+
+			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+			{
+				_theoryThemeService.Apply();
+				_nativeThemeService.ForceThemeRefresh();
+			}
+			else
+			{
+				_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+			}
+
+			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
 		}
 	}
 }
