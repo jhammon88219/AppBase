@@ -19,6 +19,7 @@ namespace AppBase.Core.Services.Theme
 		private readonly ISettingsService _settingsService;
 		private FrameworkElement? _rootElement;
 		private ResourceDictionary? _overrideDictionary;
+		private bool _pageBackgroundOverrideSet;
 
 		// Public Properties
 		public bool IsInitialized => _rootElement != null;
@@ -47,6 +48,31 @@ namespace AppBase.Core.Services.Theme
 			_rootElement = rootElement;
 			_logger.LogInformation("TheoryThemeService initialized.");
 		}
+		//public void Apply()
+		//{
+		//	Color background = ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
+		//	HarmonyMode harmonyMode = _settingsService.Settings.TheoryThemeHarmonyMode;
+
+		//	TheoryColorPalette palette = BuildPalette(background, harmonyMode);
+		//	CurrentPalette = palette;
+
+		//	RemoveOverride();
+
+		//	ResourceDictionary overrideDict = new ResourceDictionary();
+		//	overrideDict.ThemeDictionaries["Light"] = BuildThemeDictionary(palette);
+		//	overrideDict.ThemeDictionaries["Dark"] = BuildThemeDictionary(palette);
+
+		//	Application.Current.Resources.MergedDictionaries.Add(overrideDict);
+		//	_overrideDictionary = overrideDict;
+
+		//	ApplyRootBackground(palette.Surface);
+
+		//	_logger.LogInformation(
+		//		"TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",
+		//		_settingsService.Settings.TheoryThemeBackgroundColorHex,
+		//		harmonyMode,
+		//		palette.IsDark);
+		//}
 		public void Apply()
 		{
 			Color background = ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
@@ -61,16 +87,20 @@ namespace AppBase.Core.Services.Theme
 			overrideDict.ThemeDictionaries["Light"] = BuildThemeDictionary(palette);
 			overrideDict.ThemeDictionaries["Dark"] = BuildThemeDictionary(palette);
 
-			//Application.Current.Resources.MergedDictionaries.Add(overrideDict);
-
-			//_logger.LogInformation("MergedDictionaries count after inject: {Count}", Application.Current.Resources.MergedDictionaries.Count);
-
-			//_overrideDictionary = overrideDict;
 			Application.Current.Resources.MergedDictionaries.Add(overrideDict);
 			_overrideDictionary = overrideDict;
 
-			//ApplyRootBackground(palette.Background);
-			ApplyRootBackground(palette.Surface);  // was palette.Background
+			// Root background = exact selected color (not Surface).
+			// For full black input this was producing dark grey because Surface
+			// always lifts lightness by at least 0.05–0.12.
+			ApplyRootBackground(palette.Background);
+
+			// ApplicationPageBackgroundThemeBrush is not reliably resolved from
+			// ThemeDictionaries at the Page scope in WinUI3 — it falls through to
+			// the system dark value, producing a mismatch with the nav pane.
+			// Setting it directly on Application.Current.Resources guarantees it wins.
+			Application.Current.Resources["ApplicationPageBackgroundThemeBrush"] = new SolidColorBrush(palette.Surface);
+			_pageBackgroundOverrideSet = true;
 
 			_logger.LogInformation(
 				"TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",
@@ -78,16 +108,31 @@ namespace AppBase.Core.Services.Theme
 				harmonyMode,
 				palette.IsDark);
 		}
+		//public void Remove()
+		//{
+		//	RemoveOverride();
+		//	ClearRootBackground();
+		//	CurrentPalette = null;
+
+		//	_logger.LogInformation("TheoryTheme removed.");
+		//}
+
+		// Private Methods — Palette Building
 		public void Remove()
 		{
 			RemoveOverride();
 			ClearRootBackground();
 			CurrentPalette = null;
 
+			if (_pageBackgroundOverrideSet)
+			{
+				Application.Current.Resources.Remove("ApplicationPageBackgroundThemeBrush");
+				_pageBackgroundOverrideSet = false;
+			}
+
 			_logger.LogInformation("TheoryTheme removed.");
 		}
 
-		// Private Methods — Palette Building
 		private static TheoryColorPalette BuildPalette(Color background, HarmonyMode harmonyMode)
 		{
 			(double h, double s, double l) = RgbToHsl(background.R, background.G, background.B);
@@ -422,10 +467,6 @@ namespace AppBase.Core.Services.Theme
 
 			return dict;
 		}
-
-
-
-
 		private void RemoveOverride()
 		{
 			if (_overrideDictionary == null)
