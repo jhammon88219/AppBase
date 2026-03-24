@@ -19,7 +19,8 @@ namespace AppBase.ViewModels
 		private DispatcherTimer? _theoryColorDebounceTimer;
 		private Color _pendingTheoryColor;
 
-		// Theme Properties
+		// Properties
+		#region Theme Properties
 		/// <summary>
 		/// Gets or sets the current theme mode.
 		/// Changes are applied immediately via NativeThemeService.
@@ -97,8 +98,9 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
+		#endregion
 
-		// Backdrop Properties
+		#region Backdrop Properties
 		/// <summary>
 		/// Gets or sets the current backdrop mode.
 		/// Changes are applied immediately via NativeBackdropService.
@@ -307,8 +309,9 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
+		#endregion
 
-		// Accent Color Properties
+		#region Accent Color Properties
 		/// <summary>
 		/// Gets or sets whether to use the Windows system accent color.
 		/// </summary>
@@ -344,8 +347,9 @@ namespace AppBase.ViewModels
 		/// </summary>
 		public Visibility CustomAccentColorVisibility =>
 			UseSystemAccentColor ? Visibility.Collapsed : Visibility.Visible;
+		#endregion
 
-		// Platform Capability Properties (read-only)
+		// Platform Capability Properties (read-only) FLAGGED FOR REMOVAL
 		/// <summary>
 		/// Gets whether Mica backdrop is supported on this system.
 		/// </summary>
@@ -391,7 +395,7 @@ namespace AppBase.ViewModels
 			_theoryThemeService = theoryThemeService;
 		}
 
-		// Private Helpers
+		// Property Changed Notification
 		private void NotifyThemePropertiesChanged()
 		{
 			OnPropertyChanged(nameof(IsSystemTheme));
@@ -429,6 +433,7 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
 		}
+
 		private static Color ParseHex(string hex)
 		{
 			hex = hex.TrimStart('#');
@@ -447,6 +452,7 @@ namespace AppBase.ViewModels
 			return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 		}
 
+		// Event Handlerss
 		private void OnTheoryColorDebounceTimerTick(object? sender, object e)
 		{
 			_theoryColorDebounceTimer!.Stop();
@@ -468,3 +474,8 @@ namespace AppBase.ViewModels
 		}
 	}
 }
+
+// Is the debounce timer here good SOC?
+// ParseHex and ColorToHex, do they truely belong here?
+// I dont think I want the platform capability properties to be shown. Does the code use it elsewhere, is it needed?
+// Private Helpers as a section comment too vauge. The Notify' ones and ones with 'On at the beginning are part of what patterns? Need better section names.

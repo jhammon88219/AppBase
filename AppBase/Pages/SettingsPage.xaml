@@ -17,28 +17,109 @@
                     <StackPanel Orientation="Vertical"
                                 Spacing="15">
                         <!-- App Theme -->
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="10">
+                        <StackPanel Spacing="8">
                             <TextBlock Text="App theme"
-                                       Width="120"
-                                       Style="{StaticResource BodyStrongTextBlockStyle}"
-                                       VerticalAlignment="Center"/>
-                            <RadioButton Content="System"
-                                         GroupName="ThemeGroup"
-                                         IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
-                                         VerticalAlignment="Center"/>
-                            <RadioButton Content="Light"
-                                         GroupName="ThemeGroup"
-                                         IsChecked="{x:Bind ViewModel.IsLightTheme, Mode=TwoWay}"
-                                         VerticalAlignment="Center"/>
-                            <RadioButton Content="Dark"
-                                         GroupName="ThemeGroup"
-                                         IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
-                                         VerticalAlignment="Center"/>
-                            <RadioButton Content="Theory Theme"
-                                         GroupName="ThemeGroup"
-                                         IsChecked="{x:Bind ViewModel.IsTheoryTheme, Mode=TwoWay}"
-                                         VerticalAlignment="Center"/>
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="Choose how AppBase looks. TheoryTheme builds a full color palette from any background color you choose."
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="8"
+                                        Margin="0,8,0,0">
+                                <!-- System -->
+                                <RadioButton Style="{StaticResource ThemeModeSelectionRadioButtonStyle}"
+                                             GroupName="ThemeGroup"
+                                             IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
+                                             Width="120">
+                                    <StackPanel Spacing="8">
+                                        <Grid Width="80"
+                                              Height="48"
+                                              CornerRadius="4"
+                                              HorizontalAlignment="Left">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0"
+                                                    Background="#F3F3F3"
+                                                    CornerRadius="4,0,0,4" />
+                                            <Border Grid.Column="1"
+                                                    Background="#202020"
+                                                    CornerRadius="0,4,4,0" />
+                                        </Grid>
+                                        <TextBlock Text="System"
+                                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock Text="Follows OS setting"
+                                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <!-- Light -->
+                                <RadioButton Style="{StaticResource ThemeModeSelectionRadioButtonStyle}"
+                                             GroupName="ThemeGroup"
+                                             IsChecked="{x:Bind ViewModel.IsLightTheme, Mode=TwoWay}"
+                                             Width="120">
+                                    <StackPanel Spacing="8">
+                                        <Border Width="80"
+                                                Height="48"
+                                                Background="#F3F3F3"
+                                                BorderBrush="#E0E0E0"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                HorizontalAlignment="Left" />
+                                        <TextBlock Text="Light"
+                                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock Text="Always light"
+                                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <!-- Dark -->
+                                <RadioButton Style="{StaticResource ThemeModeSelectionRadioButtonStyle}"
+                                             GroupName="ThemeGroup"
+                                             IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
+                                             Width="120">
+                                    <StackPanel Spacing="8">
+                                        <Border Width="80"
+                                                Height="48"
+                                                Background="#202020"
+                                                CornerRadius="4"
+                                                HorizontalAlignment="Left" />
+                                        <TextBlock Text="Dark"
+                                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock Text="Always dark"
+                                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <!-- TheoryTheme -->
+                                <RadioButton Style="{StaticResource ThemeModeSelectionRadioButtonStyle}"
+                                             GroupName="ThemeGroup"
+                                             IsChecked="{x:Bind ViewModel.IsTheoryTheme, Mode=TwoWay}"
+                                             Width="120">
+                                    <StackPanel Spacing="8">
+                                        <Grid Width="80"
+                                              Height="48"
+                                              CornerRadius="4"
+                                              HorizontalAlignment="Left">
+                                            <Border CornerRadius="4">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#4E5A8C" Offset="0.0" />
+                                                        <GradientStop Color="#8C4E6A" Offset="0.5" />
+                                                        <GradientStop Color="#C47A3C" Offset="1.0" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="TheoryTheme"
+                                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock Text="Color-derived palette"
+                                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
                         </StackPanel>
                         <!-- App Backdrop -->
                         <StackPanel Orientation="Horizontal"
