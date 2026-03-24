@@ -4,6 +4,7 @@ using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using System;
+using System.Collections.Generic;
 using Windows.UI;
 
 namespace AppBase.ViewModels
@@ -19,6 +20,26 @@ namespace AppBase.ViewModels
 
 		private DispatcherTimer? _theoryColorDebounceTimer;
 		private Color _pendingTheoryColor;
+		private ThemeMode _priorThemeMode = ThemeMode.System;
+		private TheoryThemePreset? _selectedPreset;
+
+		// TheoryTheme Presets
+		private static readonly IReadOnlyList<TheoryThemePreset> LightPresets = new[]
+		{
+			new TheoryThemePreset("Parchment", "#E8E2D4"),
+        	new TheoryThemePreset("Slate",     "#C5CCE0"),
+        	new TheoryThemePreset("Sage",      "#C8D9C8"),
+        	new TheoryThemePreset("Ember",     "#E0C8BC"),
+        	new TheoryThemePreset("Dusk",      "#D4C8E0"),
+        };
+		private static readonly IReadOnlyList<TheoryThemePreset> DarkPresets = new[]
+		{
+        	new TheoryThemePreset("Ink",    "#1E2230"),
+        	new TheoryThemePreset("Forest", "#1A2E20"),
+        	new TheoryThemePreset("Rust",   "#2E1E14"),
+        	new TheoryThemePreset("Violet", "#221A2E"),
+        	new TheoryThemePreset("Carbon", "#1A1A1C"),
+        };
 
 		// Properties
 		#region Theme Properties
@@ -83,22 +104,7 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-		/// <summary>
-		/// Gets or sets whether TheoryTheme mode is selected.
-		/// </summary>
-		public bool IsTheoryTheme
-		{
-			get => _nativeThemeService.ThemeMode == ThemeMode.TheoryTheme;
-			set
-			{
-				if (value && _nativeThemeService.ThemeMode != ThemeMode.TheoryTheme)
-				{
-					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
-					NotifyThemePropertiesChanged();
-					NotifyTheoryThemePropertiesChanged();
-				}
-			}
-		}
+		
 		#endregion
 
 		#region Backdrop Properties
@@ -189,6 +195,31 @@ namespace AppBase.ViewModels
 		#endregion
 
 		#region Theory Theme Properties
+		/// <summary>
+		/// Gets or sets whether TheoryTheme mode is selected.
+		/// </summary>
+		public bool IsTheoryTheme
+		{
+			get => _nativeThemeService.ThemeMode == ThemeMode.TheoryTheme;
+			set
+			{
+				if (value && _nativeThemeService.ThemeMode != ThemeMode.TheoryTheme)
+				{
+					_priorThemeMode = _nativeThemeService.ThemeMode;
+
+					_selectedPreset = _priorThemeMode == ThemeMode.Dark
+						? DarkPresets[0]
+						: LightPresets[0];
+
+					_settingsService.Settings.TheoryThemeBackgroundColorHex = _selectedPreset.ColorHex;
+
+					_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+
+					NotifyThemePropertiesChanged();
+					NotifyTheoryThemePropertiesChanged();
+				}
+			}
+		}
 		/// <summary>
 		/// Controls visibility of the TheoryTheme configuration panel.
 		/// </summary>
@@ -305,6 +336,38 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
+		/// <summary>
+		/// The preset list shown to the user — light or dark based on the prior theme mode.
+		/// </summary>
+		public IReadOnlyList<TheoryThemePreset> ActivePresets => _priorThemeMode == ThemeMode.Dark ? DarkPresets : LightPresets;
+		/// <summary>
+		/// The currently selected preset swatch.
+		/// Setting this applies the preset color immediately.
+		/// </summary>
+		public TheoryThemePreset? SelectedPreset
+		{
+			get => _selectedPreset;
+			set
+			{
+				if (_selectedPreset == value || value == null)
+				{
+					return;
+				}
+
+				_selectedPreset = value;
+				OnPropertyChanged();
+
+				_settingsService.Settings.TheoryThemeBackgroundColorHex = value.ColorHex;
+
+				if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+				{
+					_theoryThemeService.Apply();
+					_nativeThemeService.ForceThemeRefresh();
+				}
+
+				OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+			}
+		}
 		#endregion
 
 		#region Accent Color Properties
@@ -397,6 +460,12 @@ namespace AppBase.ViewModels
 			_nativeBackdropService = nativeBackdropService;
 			_nativeAccentColorService = nativeAccentColorService;
 			_theoryThemeService = theoryThemeService;
+
+			// If TT is already active on launch, try to match saved color to a preset
+			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+			{
+				_selectedPreset = FindMatchingPreset(_settingsService.Settings.TheoryThemeBackgroundColorHex);
+			}
 		}
 
 		// Property Changed Notification
@@ -436,6 +505,29 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(IsMonochromaticHarmony));
 			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+			OnPropertyChanged(nameof(ActivePresets));
+			OnPropertyChanged(nameof(SelectedPreset));
+		}
+
+		private TheoryThemePreset? FindMatchingPreset(string colorHex)
+		{
+			foreach (TheoryThemePreset preset in LightPresets)
+			{
+				if (preset.ColorHex.Equals(colorHex, StringComparison.OrdinalIgnoreCase))
+				{
+					return preset;
+				}
+			}
+
+			foreach (TheoryThemePreset preset in DarkPresets)
+			{
+				if (preset.ColorHex.Equals(colorHex, StringComparison.OrdinalIgnoreCase))
+				{
+					return preset;
+				}
+			}
+
+			return null;
 		}
 
 		// Event Handlerss

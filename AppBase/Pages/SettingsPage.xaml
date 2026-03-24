@@ -5,6 +5,7 @@
       xmlns:local="using:AppBase.Pages"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:theme="using:AppBase.Core.Services.Theme"
       mc:Ignorable="d">
 
     <Grid Margin="10">
@@ -153,36 +154,82 @@
                             </StackPanel>
                         </StackPanel>
                         <!-- TheoryTheme Panel -->
-                        <StackPanel Orientation="Vertical"
-                                    Spacing="10"
-                                    Visibility="{x:Bind ViewModel.IsTheoryThemePanelVisible, Mode=OneWay}">
-                            <TextBlock Text="Background color"
-                                       Style="{StaticResource BodyStrongTextBlockStyle}"
-                                       Margin="0,10,0,8"/>
-                            <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
-                                         IsAlphaEnabled="False"
-                                         IsAlphaSliderVisible="False"
-                                         IsHexInputVisible="True"
-                                         IsMoreButtonVisible="False"
-                                         MaxWidth="400"
-                                         HorizontalAlignment="Left"
-                                         Margin="0,0,0,8"/>
-                            <TextBlock Text="Accent harmony"
-                                       Style="{StaticResource BodyStrongTextBlockStyle}"
-                                       Margin="0,10,0,8"/>
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="10">
-                                <RadioButton Content="Complementary"
-                                             GroupName="HarmonyGroup"
-                                             IsChecked="{x:Bind ViewModel.IsComplementaryHarmony, Mode=TwoWay}"/>
-                                <RadioButton Content="Split-complementary"
-                                             GroupName="HarmonyGroup"
-                                             IsChecked="{x:Bind ViewModel.IsSplitComplementaryHarmony, Mode=TwoWay}"/>
-                                <RadioButton Content="Monochromatic"
-                                             GroupName="HarmonyGroup"
-                                             IsChecked="{x:Bind ViewModel.IsMonochromaticHarmony, Mode=TwoWay}"/>
-                            </StackPanel>
-                        </StackPanel>
+                        <!-- TheoryTheme Panel -->
+<StackPanel Orientation="Vertical"
+            Spacing="10"
+            Visibility="{x:Bind ViewModel.IsTheoryThemePanelVisible, Mode=OneWay}">
+
+    <!-- Preset Swatches -->
+    <TextBlock Text="Starting palette"
+               Style="{StaticResource BodyStrongTextBlockStyle}"
+               Margin="0,10,0,4" />
+    <TextBlock Text="Pick a starting color. Fine-tune it with the picker below."
+               Style="{StaticResource CaptionTextBlockStyle}"
+               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+               Margin="0,0,0,8" />
+
+    <ListBox ItemsSource="{x:Bind ViewModel.ActivePresets, Mode=OneWay}"
+             SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
+             SelectionMode="Single"
+             Background="Transparent"
+             BorderThickness="0"
+             Padding="0"
+             ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
+        <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"
+                            Spacing="4" />
+            </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="theme:TheoryThemePreset">
+                <StackPanel Spacing="6"
+                            Width="68">
+                    <Border Width="60"
+                            Height="38"
+                            Background="{x:Bind PresetBrush}"
+                            CornerRadius="4"
+                            HorizontalAlignment="Center" />
+                    <TextBlock Text="{x:Bind Name}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center" />
+                </StackPanel>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+    </ListBox>
+
+    <!-- Background color -->
+    <TextBlock Text="Background color"
+               Style="{StaticResource BodyStrongTextBlockStyle}"
+               Margin="0,16,0,8" />
+    <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
+                 IsAlphaEnabled="False"
+                 IsAlphaSliderVisible="False"
+                 IsHexInputVisible="True"
+                 IsMoreButtonVisible="False"
+                 MaxWidth="400"
+                 HorizontalAlignment="Left"
+                 Margin="0,0,0,8" />
+
+    <!-- Accent harmony -->
+    <TextBlock Text="Accent harmony"
+               Style="{StaticResource BodyStrongTextBlockStyle}"
+               Margin="0,10,0,8" />
+    <StackPanel Orientation="Horizontal"
+                Spacing="10">
+        <RadioButton Content="Complementary"
+                     GroupName="HarmonyGroup"
+                     IsChecked="{x:Bind ViewModel.IsComplementaryHarmony, Mode=TwoWay}" />
+        <RadioButton Content="Split-complementary"
+                     GroupName="HarmonyGroup"
+                     IsChecked="{x:Bind ViewModel.IsSplitComplementaryHarmony, Mode=TwoWay}" />
+        <RadioButton Content="Monochromatic"
+                     GroupName="HarmonyGroup"
+                     IsChecked="{x:Bind ViewModel.IsMonochromaticHarmony, Mode=TwoWay}" />
+    </StackPanel>
+
+</StackPanel>
                         <!-- Accent Color -->
                         <StackPanel Visibility="{x:Bind ViewModel.IsAccentColorPickerVisible, Mode=OneWay}"
                                     Orientation="Vertical"
