@@ -87,21 +87,28 @@ namespace AppBase.Core.Services.Theme
 		// Private Methods — Palette Building
 		private static TheoryColorPalette BuildPalette(Color background, HarmonyMode harmonyMode)
 		{
-			(double h, double s, double l) = RgbToHsl(background.R, background.G, background.B);
-			//double luminance = GetLuminance(background.R, background.G, background.B);
+			//(double h, double s, double l) = RgbToHsl(background.R, background.G, background.B);
+			(double h, double s, double l) = ColorHelper.RgbToHsl(background.R, background.G, background.B);
 			double luminance = ColorHelper.GetLuminance(background.R, background.G, background.B);
 
 			bool isDark = luminance < 0.40;
 
 			double lift = CalculateSurfaceLift(l, isDark);
 
+			//Color surface = isDark
+			//	? HslToColor(h, s, Math.Min(1.0, l + lift))
+			//	: HslToColor(h, s, Math.Max(0.0, l - lift));
+
+			//Color surfaceAlt = isDark
+			//	? HslToColor(h, s, Math.Min(1.0, l + (lift * 1.7)))
+			//	: HslToColor(h, s, Math.Max(0.0, l - (lift * 1.7)));
 			Color surface = isDark
-				? HslToColor(h, s, Math.Min(1.0, l + lift))
-				: HslToColor(h, s, Math.Max(0.0, l - lift));
+	? ColorHelper.HslToColor(h, s, Math.Min(1.0, l + lift))
+	: ColorHelper.HslToColor(h, s, Math.Max(0.0, l - lift));
 
 			Color surfaceAlt = isDark
-				? HslToColor(h, s, Math.Min(1.0, l + (lift * 1.7)))
-				: HslToColor(h, s, Math.Max(0.0, l - (lift * 1.7)));
+				? ColorHelper.HslToColor(h, s, Math.Min(1.0, l + (lift * 1.7)))
+				: ColorHelper.HslToColor(h, s, Math.Max(0.0, l - (lift * 1.7)));
 
 			Color accent = DeriveAccent(h, s, l, harmonyMode);
 			Color accentLight = DeriveAccentLight(accent, isDark);
@@ -176,17 +183,20 @@ namespace AppBase.Core.Services.Theme
 					break;
 			}
 
-			return HslToColor(accentHue, accentSaturation, accentLightness);
+			//return HslToColor(accentHue, accentSaturation, accentLightness);
+			return ColorHelper.HslToColor(accentHue, accentSaturation, accentLightness);
 		}
 		private static Color DeriveAccentLight(Color accent, bool isDark)
 		{
-			(double h, double s, double l) = RgbToHsl(accent.R, accent.G, accent.B);
+			//(double h, double s, double l) = RgbToHsl(accent.R, accent.G, accent.B);
+			(double h, double s, double l) = ColorHelper.RgbToHsl(accent.R, accent.G, accent.B);
 
 			double newL = isDark
 				? Math.Min(1.0, l + 0.15)
 				: Math.Max(0.0, l - 0.12);
 
-			return HslToColor(h, s, newL);
+			//return HslToColor(h, s, newL);
+			return ColorHelper.HslToColor(h, s, newL);
 		}
 
 		// Private Methods — Resource Injection
@@ -440,79 +450,6 @@ namespace AppBase.Core.Services.Theme
 			{
 				rootPanel.Background = null;
 			}
-		}
-
-		// Private Methods — Color Math
-		private static (double h, double s, double l) RgbToHsl(byte r, byte g, byte b)
-		{
-			double rd = r / 255.0;
-			double gd = g / 255.0;
-			double bd = b / 255.0;
-
-			double max = Math.Max(rd, Math.Max(gd, bd));
-			double min = Math.Min(rd, Math.Min(gd, bd));
-			double delta = max - min;
-
-			double l = (max + min) / 2.0;
-			double h = 0.0;
-			double s = 0.0;
-
-			if (delta > 0.0)
-			{
-				s = l > 0.5
-					? delta / (2.0 - max - min)
-					: delta / (max + min);
-
-				if (max == rd)
-				{
-					h = ((gd - bd) / delta + (gd < bd ? 6.0 : 0.0)) / 6.0;
-				}
-				else if (max == gd)
-				{
-					h = ((bd - rd) / delta + 2.0) / 6.0;
-				}
-				else
-				{
-					h = ((rd - gd) / delta + 4.0) / 6.0;
-				}
-			}
-
-			return (h * 360.0, s, l);
-		}
-		private static Color HslToColor(double h, double s, double l)
-		{
-			h /= 360.0;
-
-			double r, g, b;
-
-			if (s == 0.0)
-			{
-				r = g = b = l;
-			}
-			else
-			{
-				double q = l < 0.5 ? l * (1.0 + s) : l + s - (l * s);
-				double p = (2.0 * l) - q;
-
-				r = HueToRgb(p, q, h + (1.0 / 3.0));
-				g = HueToRgb(p, q, h);
-				b = HueToRgb(p, q, h - (1.0 / 3.0));
-			}
-
-			return Color.FromArgb(
-				255,
-				(byte)Math.Round(r * 255.0),
-				(byte)Math.Round(g * 255.0),
-				(byte)Math.Round(b * 255.0));
-		}
-		private static double HueToRgb(double p, double q, double t)
-		{
-			if (t < 0.0) t += 1.0;
-			if (t > 1.0) t -= 1.0;
-			if (t < 1.0 / 6.0) return p + ((q - p) * 6.0 * t);
-			if (t < 1.0 / 2.0) return q;
-			if (t < 2.0 / 3.0) return p + ((q - p) * ((2.0 / 3.0) - t) * 6.0);
-			return p;
 		}
 	}
 }
