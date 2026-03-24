@@ -1,4 +1,5 @@
-﻿using AppBase.Core.Services.Theme;
+﻿using AppBase.Core.Helpers;
+using AppBase.Core.Services.Theme;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
@@ -185,14 +186,9 @@ namespace AppBase.ViewModels
 			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
 				? Visibility.Collapsed
 				: Visibility.Visible;
-		/// <summary>
-		/// Controls visibility of the accent color section.
-		/// Hidden when TheoryTheme is active — accent is derived automatically in that mode.
-		/// </summary>
-		public Visibility IsAccentColorPickerVisible =>
-			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
-				? Visibility.Collapsed
-				: Visibility.Visible;
+		#endregion
+
+		#region Theory Theme Properties
 		/// <summary>
 		/// Controls visibility of the TheoryTheme configuration panel.
 		/// </summary>
@@ -205,10 +201,10 @@ namespace AppBase.ViewModels
 		/// </summary>
 		public Color TheoryThemeBackgroundColor
 		{
-			get => ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex);
+			get => ColorHelper.ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex, Color.FromArgb(255, 26, 26, 46));
 			set
 			{
-				string hex = ColorToHex(value);
+				string hex = ColorHelper.ToHex(value);
 				if (_settingsService.Settings.TheoryThemeBackgroundColorHex == hex)
 				{
 					return;
@@ -347,6 +343,14 @@ namespace AppBase.ViewModels
 		/// </summary>
 		public Visibility CustomAccentColorVisibility =>
 			UseSystemAccentColor ? Visibility.Collapsed : Visibility.Visible;
+		/// <summary>
+		/// Controls visibility of the accent color section.
+		/// Hidden when TheoryTheme is active — accent is derived automatically in that mode.
+		/// </summary>
+		public Visibility IsAccentColorPickerVisible =>
+			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
+				? Visibility.Collapsed
+				: Visibility.Visible;
 		#endregion
 
 		// Platform Capability Properties (read-only) FLAGGED FOR REMOVAL
@@ -434,30 +438,13 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
 		}
 
-		private static Color ParseHex(string hex)
-		{
-			hex = hex.TrimStart('#');
-			if (hex.Length != 6)
-			{
-				return Color.FromArgb(255, 26, 26, 46);
-			}
-			return Color.FromArgb(
-				255,
-				Convert.ToByte(hex.Substring(0, 2), 16),
-				Convert.ToByte(hex.Substring(2, 2), 16),
-				Convert.ToByte(hex.Substring(4, 2), 16));
-		}
-		private static string ColorToHex(Color color)
-		{
-			return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
-		}
-
 		// Event Handlerss
 		private void OnTheoryColorDebounceTimerTick(object? sender, object e)
 		{
 			_theoryColorDebounceTimer!.Stop();
 
-			string hex = ColorToHex(_pendingTheoryColor);
+			//string hex = ColorToHex(_pendingTheoryColor);
+			string hex = ColorHelper.ToHex(_pendingTheoryColor);
 			_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
 
 			if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
@@ -474,8 +461,3 @@ namespace AppBase.ViewModels
 		}
 	}
 }
-
-// Is the debounce timer here good SOC?
-// ParseHex and ColorToHex, do they truely belong here?
-// I dont think I want the platform capability properties to be shown. Does the code use it elsewhere, is it needed?
-// Private Helpers as a section comment too vauge. The Notify' ones and ones with 'On at the beginning are part of what patterns? Need better section names.
