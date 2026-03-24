@@ -154,7 +154,6 @@
                             </StackPanel>
                         </StackPanel>
                         <!-- TheoryTheme Panel -->
-                        <!-- TheoryTheme Panel -->
 <StackPanel Orientation="Vertical"
             Spacing="10"
             Visibility="{x:Bind ViewModel.IsTheoryThemePanelVisible, Mode=OneWay}">

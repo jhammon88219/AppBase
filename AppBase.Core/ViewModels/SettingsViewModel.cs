@@ -207,7 +207,7 @@ namespace AppBase.ViewModels
 				{
 					_priorThemeMode = _nativeThemeService.ThemeMode;
 
-					_selectedPreset = _priorThemeMode == ThemeMode.Dark
+					_selectedPreset = _nativeThemeService.ActualTheme == ElementTheme.Dark
 						? DarkPresets[0]
 						: LightPresets[0];
 
