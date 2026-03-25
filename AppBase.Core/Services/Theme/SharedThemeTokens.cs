@@ -106,5 +106,26 @@
 			/// <summary>Alpha for TextOnAccentFillColorSecondaryBrush in the native accent override.</summary>
 			public const byte AlphaTextOnAccentSecondary = 178;
 		}
+
+		// ── BackdropFallback ──────────────────────────────────────────────────────────
+		/// <summary>
+		/// Solid background colors used by NativeBackdropService when no backdrop
+		/// effect is active or supported. Adjust here to tune the no-backdrop appearance.
+		/// </summary>
+		public static class BackdropFallback
+		{
+			/// <summary>Red channel of the solid background color in light mode.</summary>
+			public const byte LightR = 243;
+			/// <summary>Green channel of the solid background color in light mode.</summary>
+			public const byte LightG = 243;
+			/// <summary>Blue channel of the solid background color in light mode.</summary>
+			public const byte LightB = 243;
+			/// <summary>Red channel of the solid background color in dark mode.</summary>
+			public const byte DarkR = 32;
+			/// <summary>Green channel of the solid background color in dark mode.</summary>
+			public const byte DarkG = 32;
+			/// <summary>Blue channel of the solid background color in dark mode.</summary>
+			public const byte DarkB = 32;
+		}
 	}
 }

@@ -156,11 +156,12 @@ namespace AppBase.Core.Services.Theme
 			{
 				rootPanel.Background = null;
 			}
+			
 			else
 			{
 				Color backgroundColor = theme == ElementTheme.Light
-					? Color.FromArgb(255, 243, 243, 243)
-					: Color.FromArgb(255, 32, 32, 32);
+					? Color.FromArgb(255, SharedThemeTokens.BackdropFallback.LightR, SharedThemeTokens.BackdropFallback.LightG, SharedThemeTokens.BackdropFallback.LightB)
+					: Color.FromArgb(255, SharedThemeTokens.BackdropFallback.DarkR, SharedThemeTokens.BackdropFallback.DarkG, SharedThemeTokens.BackdropFallback.DarkB);
 
 				rootPanel.Background = new SolidColorBrush(backgroundColor);
 			}

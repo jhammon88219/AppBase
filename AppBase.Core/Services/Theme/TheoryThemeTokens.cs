@@ -17,6 +17,22 @@
 		public static class Surface
 		{
 			/// <summary>
+			/// Background lightness below this value uses LiftDarkDeepest in dark mode.
+			/// </summary>
+			public const double LightnessThresholdDeepest = 0.10;
+			/// <summary>
+			/// Background lightness below this value uses LiftDarkDeep in dark mode.
+			/// </summary>
+			public const double LightnessThresholdDeep = 0.20;
+			/// <summary>
+			/// Background lightness below this value uses LiftDarkMid in dark mode.
+			/// </summary>
+			public const double LightnessThresholdMid = 0.35;
+
+
+
+
+			/// <summary>
 			/// Lift applied to Surface in dark mode when background lightness is below 0.10.
 			/// </summary>
 			public const double LiftDarkDeepest = 0.12;
@@ -60,14 +76,17 @@
 			/// Fixed lightness used when deriving Complementary and SplitComplementary accents.
 			/// </summary>
 			public const double DefaultLightness = 0.55;
-
+			/// <summary>
+			/// Background lightness above this value uses MonochromaticLightnessOnLight
+			/// rather than MonochromaticLightnessOnDark for Monochromatic accent derivation.
+			/// </summary>
+			public const double MonochromaticLightnessPivot = 0.50;
 			/// <summary>Minimum saturation clamp for Complementary accent derivation.</summary>
 			public const double ComplementarySaturationMin = 0.55;
 			/// <summary>Maximum saturation clamp for Complementary accent derivation.</summary>
 			public const double ComplementarySaturationMax = 0.85;
 			/// <summary>Fallback saturation for Complementary when source saturation is low.</summary>
 			public const double ComplementarySaturationFallback = 0.75;
-
 			/// <summary>Minimum saturation clamp for SplitComplementary accent derivation.</summary>
 			public const double SplitComplementarySaturationMin = 0.55;
 			/// <summary>Maximum saturation clamp for SplitComplementary accent derivation.</summary>
@@ -76,17 +95,14 @@
 			public const double SplitComplementarySaturationFallback = 0.70;
 			/// <summary>Hue offset in degrees for SplitComplementary accent derivation.</summary>
 			public const double SplitComplementaryHueOffset = 150.0;
-
 			/// <summary>Saturation boost applied in Monochromatic accent derivation.</summary>
 			public const double MonochromaticSaturationBoost = 0.15;
 			/// <summary>Lightness used for Monochromatic accent when background is light.</summary>
 			public const double MonochromaticLightnessOnLight = 0.35;
 			/// <summary>Lightness used for Monochromatic accent when background is dark.</summary>
 			public const double MonochromaticLightnessOnDark = 0.72;
-
 			/// <summary>Source saturation below this value triggers the fallback saturation.</summary>
 			public const double LowSaturationThreshold = 0.20;
-
 			/// <summary>Lightness lift applied to AccentLight in dark mode.</summary>
 			public const double AccentLightLiftDark = 0.15;
 			/// <summary>Lightness reduction applied to AccentLight in light mode.</summary>

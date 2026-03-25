@@ -139,9 +139,9 @@ namespace AppBase.Core.Services.Theme
 		{
 			if (isDark)
 			{
-				if (lightness < 0.10) return TheoryThemeTokens.Surface.LiftDarkDeepest;
-				if (lightness < 0.20) return TheoryThemeTokens.Surface.LiftDarkDeep;
-				if (lightness < 0.35) return TheoryThemeTokens.Surface.LiftDarkMid;
+				if (lightness < TheoryThemeTokens.Surface.LightnessThresholdDeepest) return TheoryThemeTokens.Surface.LiftDarkDeepest;
+				if (lightness < TheoryThemeTokens.Surface.LightnessThresholdDeep) return TheoryThemeTokens.Surface.LiftDarkDeep;
+				if (lightness < TheoryThemeTokens.Surface.LightnessThresholdMid) return TheoryThemeTokens.Surface.LiftDarkMid;
 				return TheoryThemeTokens.Surface.LiftDarkShallow;
 			}
 
@@ -180,7 +180,7 @@ namespace AppBase.Core.Services.Theme
 				case HarmonyMode.Monochromatic:
 					accentHue = h;
 					accentSaturation = Math.Min(1.0, s + TheoryThemeTokens.Accent.MonochromaticSaturationBoost);
-					accentLightness = l > 0.50
+					accentLightness = l > TheoryThemeTokens.Accent.MonochromaticLightnessPivot
 						? TheoryThemeTokens.Accent.MonochromaticLightnessOnLight
 						: TheoryThemeTokens.Accent.MonochromaticLightnessOnDark;
 					break;
