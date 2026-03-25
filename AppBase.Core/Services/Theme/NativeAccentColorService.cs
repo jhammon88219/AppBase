@@ -12,6 +12,7 @@ namespace AppBase.Core.Services.Theme
 	/// Provides custom accent color management for WinUI 3 controls.
 	/// Injects a ResourceDictionary with accent brush overrides into
 	/// Application.Current.Resources to shadow XamlControlsResources ThemeDictionaries.
+	/// Keys sourced from ThemeResourceKeys, values from ThemeTokens.
 	/// </summary>
 	public class NativeAccentColorService : INativeAccentColorService
 	{
@@ -51,11 +52,9 @@ namespace AppBase.Core.Services.Theme
 		/// </summary>
 		public Color CustomAccentColor
 		{
-			//get => ParseHex(_settingsService.Settings.CustomAccentColorHex);
 			get => ColorHelper.ParseHex(_settingsService.Settings.CustomAccentColorHex, Color.FromArgb(255, 0, 120, 212));
 			set
 			{
-				//string hex = ColorToHex(value);
 				string hex = ColorHelper.ToHex(value);
 
 				if (_settingsService.Settings.CustomAccentColorHex == hex)
@@ -97,8 +96,6 @@ namespace AppBase.Core.Services.Theme
 
 			_rootElement = rootElement;
 
-			// If we pre-injected the dictionary at startup, trigger a refresh now that
-			// the UI is loaded to ensure all controls pick up the override.
 			if (!UseSystemAccentColor)
 			{
 				_nativeThemeService.ForceThemeRefresh();
@@ -128,17 +125,16 @@ namespace AppBase.Core.Services.Theme
 				_nativeThemeService.ForceThemeRefresh();
 			}
 		}
+
+		// Private Methods
 		private void InjectAccentOverride(Color color)
 		{
-			// Remove existing override before re-injecting
 			RemoveAccentOverride();
 
 			ResourceDictionary overrideDict = new ResourceDictionary();
 			overrideDict.ThemeDictionaries["Light"] = BuildThemeDictionary(color);
 			overrideDict.ThemeDictionaries["Dark"] = BuildThemeDictionary(color);
 
-			// Add as last MergedDictionary — last-in-wins for resource lookup,
-			// which lets us shadow XamlControlsResources' internal ThemeDictionaries.
 			Application.Current.Resources.MergedDictionaries.Add(overrideDict);
 			_overrideDictionary = overrideDict;
 
@@ -160,40 +156,38 @@ namespace AppBase.Core.Services.Theme
 		// Private Methods — Dictionary Construction
 		/// <summary>
 		/// Builds a ResourceDictionary that applies the chosen color directly to all
-		/// accent fill and text brush keys. The same dictionary is used for both
-		/// Light and Dark theme entries while the injection mechanism is being validated.
+		/// accent fill and text brush keys. Keys sourced from ThemeResourceKeys,
+		/// alpha values from ThemeTokens.NativeAccentColor.
 		/// </summary>
 		private static ResourceDictionary BuildThemeDictionary(Color color)
 		{
 			ResourceDictionary dict = new ResourceDictionary();
 			Color textOnAccent = ColorHelper.GetTextOnColor(color);
 
-			// SystemAccentColor keys — used by custom XAML via {ThemeResource SystemAccentColor}
-			dict["SystemAccentColor"] = color;
-			dict["SystemAccentColorLight1"] = color;
-			dict["SystemAccentColorLight2"] = color;
-			dict["SystemAccentColorLight3"] = color;
-			dict["SystemAccentColorDark1"] = color;
-			dict["SystemAccentColorDark2"] = color;
-			dict["SystemAccentColorDark3"] = color;
+			// SystemAccentColor keys
+			dict[NativeThemeResourceKeys.SystemAccentColors.SystemAccentColor] = color;
+			dict[NativeThemeResourceKeys.SystemAccentColors.Light1] = color;
+			dict[NativeThemeResourceKeys.SystemAccentColors.Light2] = color;
+			dict[NativeThemeResourceKeys.SystemAccentColors.Light3] = color;
+			dict[NativeThemeResourceKeys.SystemAccentColors.Dark1] = color;
+			dict[NativeThemeResourceKeys.SystemAccentColors.Dark2] = color;
+			dict[NativeThemeResourceKeys.SystemAccentColors.Dark3] = color;
 
-			// AccentFill brushes — control backgrounds (AccentButton, ToggleButton checked, etc.)
-			dict["AccentFillColorDefaultBrush"] = new SolidColorBrush(color);
-			dict["AccentFillColorSecondaryBrush"] = new SolidColorBrush(color);
-			dict["AccentFillColorTertiaryBrush"] = new SolidColorBrush(ColorHelper.WithAlpha(color, 204));
+			// AccentFill brushes
+			dict[NativeThemeResourceKeys.AccentFills.Default] = new SolidColorBrush(color);
+			dict[NativeThemeResourceKeys.AccentFills.Secondary] = new SolidColorBrush(color);
+			dict[NativeThemeResourceKeys.AccentFills.Tertiary] = new SolidColorBrush(ColorHelper.WithAlpha(color, SharedThemeTokens.NativeAccentColor.AlphaFillTertiary));
+			dict[NativeThemeResourceKeys.AccentFills.SelectedTextBackground] = new SolidColorBrush(color);
 
-			dict["AccentFillColorSelectedTextBackgroundBrush"] = new SolidColorBrush(color);
+			// TextOnAccent brushes
+			dict[NativeThemeResourceKeys.TextOnAccent.Primary] = new SolidColorBrush(textOnAccent);
+			dict[NativeThemeResourceKeys.TextOnAccent.Secondary] = new SolidColorBrush(ColorHelper.WithAlpha(textOnAccent, SharedThemeTokens.NativeAccentColor.AlphaTextOnAccentSecondary));
+			dict[NativeThemeResourceKeys.TextOnAccent.SelectedText] = new SolidColorBrush(textOnAccent);
 
-			// TextOnAccent brushes — foreground for text on accent-colored backgrounds
-			dict["TextOnAccentFillColorPrimaryBrush"] = new SolidColorBrush(textOnAccent);
-			dict["TextOnAccentFillColorSecondaryBrush"] = new SolidColorBrush(ColorHelper.WithAlpha(textOnAccent, 178));
-
-			dict["TextOnAccentFillColorSelectedTextBrush"] = new SolidColorBrush(textOnAccent);
-
-			// AccentText brushes — accent-colored text on normal backgrounds
-			dict["AccentTextFillColorPrimaryBrush"] = new SolidColorBrush(color);
-			dict["AccentTextFillColorSecondaryBrush"] = new SolidColorBrush(color);
-			dict["AccentTextFillColorTertiaryBrush"] = new SolidColorBrush(color);
+			// AccentText brushes
+			dict[NativeThemeResourceKeys.AccentText.Primary] = new SolidColorBrush(color);
+			dict[NativeThemeResourceKeys.AccentText.Secondary] = new SolidColorBrush(color);
+			dict[NativeThemeResourceKeys.AccentText.Tertiary] = new SolidColorBrush(color);
 
 			return dict;
 		}

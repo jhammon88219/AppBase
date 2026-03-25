@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AppBase.Core.Services.Theme;
+using System;
 using Windows.UI;
 
 namespace AppBase.Core.Helpers
@@ -25,8 +26,7 @@ namespace AppBase.Core.Helpers
 
 			try
 			{
-				return Color.FromArgb(
-					255,
+				return Color.FromArgb(255,
 					Convert.ToByte(hex.Substring(0, 2), 16),
 					Convert.ToByte(hex.Substring(2, 2), 16),
 					Convert.ToByte(hex.Substring(4, 2), 16));
@@ -52,13 +52,14 @@ namespace AppBase.Core.Helpers
 		}
 		/// <summary>
 		/// Returns white or near-black based on WCAG relative luminance of the given color.
+		/// Uses ThemeTokens.Luminance.PolarityThreshold as the decision boundary.
 		/// Use to ensure readable text on colored backgrounds.
 		/// </summary>
 		public static Color GetTextOnColor(Color background)
 		{
 			double luminance = GetLuminance(background.R, background.G, background.B);
 
-			return luminance > 0.40
+			return luminance > SharedThemeTokens.Luminance.PolarityThreshold
 				? Color.FromArgb(255, 20, 20, 20)
 				: Color.FromArgb(255, 240, 239, 235);
 		}
