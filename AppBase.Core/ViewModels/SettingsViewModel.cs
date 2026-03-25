@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Windows.UI;
 
 namespace AppBase.ViewModels
@@ -20,26 +21,23 @@ namespace AppBase.ViewModels
 
 		private DispatcherTimer? _theoryColorDebounceTimer;
 		private Color _pendingTheoryColor;
-		private ThemeMode _priorThemeMode = ThemeMode.System;
+		private bool _priorIsDark = false;
 		private TheoryThemePreset? _selectedPreset;
 
 		// TheoryTheme Presets
-		private static readonly IReadOnlyList<TheoryThemePreset> LightPresets = new[]
+		private static readonly IReadOnlyList<TheoryThemePreset> AllPresets = new[]
 		{
 			new TheoryThemePreset("Parchment", "#E8E2D4"),
-        	new TheoryThemePreset("Slate",     "#C5CCE0"),
-        	new TheoryThemePreset("Sage",      "#C8D9C8"),
-        	new TheoryThemePreset("Ember",     "#E0C8BC"),
-        	new TheoryThemePreset("Dusk",      "#D4C8E0"),
-        };
-		private static readonly IReadOnlyList<TheoryThemePreset> DarkPresets = new[]
-		{
-        	new TheoryThemePreset("Ink",    "#1E2230"),
-        	new TheoryThemePreset("Forest", "#1A2E20"),
-        	new TheoryThemePreset("Rust",   "#2E1E14"),
-        	new TheoryThemePreset("Violet", "#221A2E"),
-        	new TheoryThemePreset("Carbon", "#1A1A1C"),
-        };
+	        new TheoryThemePreset("Slate",     "#C5CCE0"),
+	        new TheoryThemePreset("Sage",      "#C8D9C8"),
+	        new TheoryThemePreset("Ember",     "#E0C8BC"),
+	        new TheoryThemePreset("Dusk",      "#D4C8E0"),
+	        new TheoryThemePreset("Ink",       "#1E2230"),
+	        new TheoryThemePreset("Forest",    "#1A2E20"),
+	        new TheoryThemePreset("Rust",      "#2E1E14"),
+	        new TheoryThemePreset("Violet",    "#221A2E"),
+	        new TheoryThemePreset("Carbon",    "#1A1A1C"),
+		};
 
 		// Properties
 		#region Theme Properties
@@ -205,11 +203,11 @@ namespace AppBase.ViewModels
 			{
 				if (value && _nativeThemeService.ThemeMode != ThemeMode.TheoryTheme)
 				{
-					_priorThemeMode = _nativeThemeService.ThemeMode;
+					_priorIsDark = _nativeThemeService.ActualTheme == ElementTheme.Dark;
 
-					_selectedPreset = _nativeThemeService.ActualTheme == ElementTheme.Dark
-						? DarkPresets[0]
-						: LightPresets[0];
+					_selectedPreset = _priorIsDark
+						? AllPresets.First(p => p.ColorHex == "#1E2230")
+						: AllPresets.First(p => p.ColorHex == "#E8E2D4");
 
 					_settingsService.Settings.TheoryThemeBackgroundColorHex = _selectedPreset.ColorHex;
 
@@ -337,9 +335,9 @@ namespace AppBase.ViewModels
 			}
 		}
 		/// <summary>
-		/// The preset list shown to the user — light or dark based on the prior theme mode.
+		/// The full preset list — light presets first, then dark.
 		/// </summary>
-		public IReadOnlyList<TheoryThemePreset> ActivePresets => _priorThemeMode == ThemeMode.Dark ? DarkPresets : LightPresets;
+		public IReadOnlyList<TheoryThemePreset> ActivePresets => AllPresets;
 		/// <summary>
 		/// The currently selected preset swatch.
 		/// Setting this applies the preset color immediately.
@@ -448,12 +446,11 @@ namespace AppBase.ViewModels
 		}
 
 		// Constructor
-		public SettingsViewModel(
-			ISettingsService settingsService,
-			INativeThemeService nativeThemeService,
-			INativeBackdropService nativeBackdropService,
-			INativeAccentColorService nativeAccentColorService,
-			ITheoryThemeService theoryThemeService)
+		public SettingsViewModel(ISettingsService settingsService,
+			                     INativeThemeService nativeThemeService,
+			                     INativeBackdropService nativeBackdropService,
+			                     INativeAccentColorService nativeAccentColorService,
+			                     ITheoryThemeService theoryThemeService)
 		{
 			_settingsService = settingsService;
 			_nativeThemeService = nativeThemeService;
@@ -509,17 +506,10 @@ namespace AppBase.ViewModels
 			OnPropertyChanged(nameof(SelectedPreset));
 		}
 
+		// Theory Theme Helpers
 		private TheoryThemePreset? FindMatchingPreset(string colorHex)
 		{
-			foreach (TheoryThemePreset preset in LightPresets)
-			{
-				if (preset.ColorHex.Equals(colorHex, StringComparison.OrdinalIgnoreCase))
-				{
-					return preset;
-				}
-			}
-
-			foreach (TheoryThemePreset preset in DarkPresets)
+			foreach (TheoryThemePreset preset in AllPresets)
 			{
 				if (preset.ColorHex.Equals(colorHex, StringComparison.OrdinalIgnoreCase))
 				{
@@ -530,7 +520,7 @@ namespace AppBase.ViewModels
 			return null;
 		}
 
-		// Event Handlerss
+		// Event Handlers
 		private void OnTheoryColorDebounceTimerTick(object? sender, object e)
 		{
 			_theoryColorDebounceTimer!.Stop();
