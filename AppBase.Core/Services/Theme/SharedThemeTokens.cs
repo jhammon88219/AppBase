@@ -106,7 +106,6 @@
 			/// <summary>Alpha for TextOnAccentFillColorSecondaryBrush in the native accent override.</summary>
 			public const byte AlphaTextOnAccentSecondary = 178;
 		}
-
 		// ── BackdropFallback ──────────────────────────────────────────────────────────
 		/// <summary>
 		/// Solid background colors used by NativeBackdropService when no backdrop
