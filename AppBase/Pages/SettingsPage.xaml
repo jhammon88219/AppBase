@@ -21,10 +21,10 @@
         </Grid.RowDefinitions>
 
         <!-- Theme -->
-        <ctk:SettingsExpander Header="Theme"
+        <ctk:SettingsExpander IsExpanded="{x:Bind ViewModel.IsSettingsExpanderOpen, Mode=TwoWay}"
+                              Header="Theme"
                               Background="Transparent"
                               Description="Choose how AppBase looks"
-                              IsExpanded="False"
                               Grid.Row="0">
             <!-- Expander Items -->
             <ctk:SettingsExpander.Items>

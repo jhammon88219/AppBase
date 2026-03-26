@@ -1,4 +1,5 @@
 ﻿using AppBase.Core.Helpers;
+using AppBase.Core.Services.Navigation;
 using AppBase.Core.Services.Theme;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,7 +11,7 @@ using Windows.UI;
 
 namespace AppBase.ViewModels
 {
-	public partial class SettingsViewModel : ObservableObject
+	public partial class SettingsViewModel : ObservableObject, INavigationLeaving
 	{
 		// Fields
 		private readonly ISettingsService _settingsService;
@@ -23,6 +24,8 @@ namespace AppBase.ViewModels
 		private Color _pendingTheoryColor;
 		private bool _priorIsDark = false;
 		private TheoryThemePreset? _selectedPreset;
+
+		[ObservableProperty] private bool _isSettingsExpanderOpen = false; //
 
 		// TheoryTheme Presets
 		private static readonly IReadOnlyList<TheoryThemePreset> AllPresets = new[]
@@ -463,6 +466,12 @@ namespace AppBase.ViewModels
 			{
 				_selectedPreset = FindMatchingPreset(_settingsService.Settings.TheoryThemeBackgroundColorHex);
 			}
+		}
+
+		// INavigationLeaving
+		public void OnNavigatingAway()
+		{
+			IsSettingsExpanderOpen = false;
 		}
 
 		// Property Changed Notification
