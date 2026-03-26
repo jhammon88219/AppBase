@@ -184,7 +184,7 @@ namespace AppBase.Core.Services.Theme
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
 
-		// Private
+		//Private
 		/// <summary>
 		/// Updates caption buttons and fires ActualThemeChanged when the resolved theme changes.
 		/// NativeBackdropService listens to ActualThemeChanged to update root background.
