@@ -107,17 +107,33 @@ namespace AppBase.Core.Services.Theme
 				_ => ElementTheme.Default
 			};
 
-			// Route through Default as the intermediate — it is always a distinct value
-			// from both Light and Dark, guaranteeing a real theme transition regardless
-			// of what ActualTheme currently reports. The prior toggle-to-opposite approach
-			// could be a no-op when ActualTheme already matched the toggle target.
-			_rootElement.RequestedTheme = ElementTheme.Default;
+			// Always toggle through a concrete opposing theme — never through Default.
+			// Default resolves to the system theme; if the system matches themeToRestore,
+			// ActualTheme never changes and ThemeResource bindings are never re-evaluated.
+			ElementTheme toggleTarget;
+
+			if (themeToRestore == ElementTheme.Light)
+			{
+				toggleTarget = ElementTheme.Dark;
+			}
+			else if (themeToRestore == ElementTheme.Dark)
+			{
+				toggleTarget = ElementTheme.Light;
+			}
+			else
+			{
+				// System mode: themeToRestore is Default which resolves to ActualTheme.
+				// Toggle through the concrete opposite so the transition is always real.
+				toggleTarget = _rootElement.ActualTheme == ElementTheme.Dark
+					? ElementTheme.Light
+					: ElementTheme.Dark;
+			}
+
+			_rootElement.RequestedTheme = toggleTarget;
 			_rootElement.RequestedTheme = themeToRestore;
 
 			_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
 		}
-
-		// Private Methods
 		private void ApplyTheme()
 		{
 			if (_rootElement == null)
@@ -156,13 +172,19 @@ namespace AppBase.Core.Services.Theme
 
 			_rootElement.RequestedTheme = themeToApply;
 
-			// Force ThemeResource re-evaluation after removing TheoryTheme override dict.
-			// Without this, lazily-rendered controls (e.g. SettingsExpander content)
-			// may retain stale cached brushes from the override dictionary.
-			ForceThemeRefresh();
+			// Defer ForceThemeRefresh to the next dispatcher cycle rather than calling it
+			// synchronously. TheoryThemeService.Remove() just pulled the override dictionary
+			// from MergedDictionaries, but on cold first run the WinRT resource system has not
+			// yet committed that removal before a synchronous toggle fires — causing controls
+			// to re-evaluate against the dict that is mid-removal rather than fully gone.
+			// Deferring guarantees the removal is committed before ThemeResource bindings
+			// are forced to re-evaluate.
+			_rootElement.DispatcherQueue.TryEnqueue(ForceThemeRefresh);
 
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
+
+		// Private
 		/// <summary>
 		/// Updates caption buttons and fires ActualThemeChanged when the resolved theme changes.
 		/// NativeBackdropService listens to ActualThemeChanged to update root background.
