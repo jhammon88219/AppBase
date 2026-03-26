@@ -2,31 +2,33 @@
 using AppBase.Core.Services.Theme;
 using AppBase.Core.Services.Theme.Native;
 using AppBase.Core.Services.Theme.Theory;
+using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Windows.UI;
 
 namespace AppBase.ViewModels
 {
-	public partial class SettingsViewModel : ObservableObject
+	public partial class SettingsViewModel : ObservableObject, INavigationAware, INavigationGuard
 	{
-		// Fields
+		// Private Fields
 		private readonly ISettingsService _settingsService;
 		private readonly INativeThemeService _nativeThemeService;
 		private readonly INativeBackdropService _nativeBackdropService;
 		private readonly INativeAccentColorService _nativeAccentColorService;
 		private readonly ITheoryThemeService _theoryThemeService;
-
+		private readonly ILogger<SettingsViewModel> _logger;
+		/// Theory Theme
 		private DispatcherTimer? _theoryColorDebounceTimer;
 		private Color _pendingTheoryColor;
 		private bool _priorIsDark = false;
 		private TheoryThemePreset? _selectedPreset;
-
-		// TheoryTheme Presets
 		private static readonly IReadOnlyList<TheoryThemePreset> AllPresets = new[]
 		{
 			new TheoryThemePreset("Parchment", "#E8E2D4"),
@@ -104,7 +106,6 @@ namespace AppBase.ViewModels
 				}
 			}
 		}
-		
 		#endregion
 
 		#region Backdrop Properties
@@ -416,44 +417,15 @@ namespace AppBase.ViewModels
 				: Visibility.Visible;
 		#endregion
 
-		// Platform Capability Properties (read-only) FLAGGED FOR REMOVAL
-		/// <summary>
-		/// Gets whether Mica backdrop is supported on this system.
-		/// </summary>
-		public bool IsMicaSupported => _nativeBackdropService.IsMicaSupported;
-		/// <summary>
-		/// Gets whether Acrylic backdrop is supported on this system.
-		/// </summary>
-		public bool IsAcrylicSupported => _nativeBackdropService.IsAcrylicSupported;
-		/// <summary>
-		/// Gets a message describing backdrop support on this system.
-		/// </summary>
-		public string BackdropSupportMessage
-		{
-			get
-			{
-				if (IsMicaSupported && IsAcrylicSupported)
-				{
-					return "All backdrop effects are supported on this system.";
-				}
-				else if (IsAcrylicSupported)
-				{
-					return "Mica requires Windows 11. Acrylic is available.";
-				}
-				else
-				{
-					return "Backdrop effects are not supported on this system.";
-				}
-			}
-		}
-
 		// Constructor
-		public SettingsViewModel(ISettingsService settingsService,
+		public SettingsViewModel(ILogger<SettingsViewModel> logger,
+								 ISettingsService settingsService,
 			                     INativeThemeService nativeThemeService,
 			                     INativeBackdropService nativeBackdropService,
 			                     INativeAccentColorService nativeAccentColorService,
 			                     ITheoryThemeService theoryThemeService)
 		{
+			_logger = logger;
 			_settingsService = settingsService;
 			_nativeThemeService = nativeThemeService;
 			_nativeBackdropService = nativeBackdropService;
@@ -465,6 +437,8 @@ namespace AppBase.ViewModels
 			{
 				_selectedPreset = FindMatchingPreset(_settingsService.Settings.TheoryThemeBackgroundColorHex);
 			}
+
+			_logger.LogInformation("SettingsViewModel constructed.");
 		}
 
 		// Property Changed Notification
@@ -542,6 +516,19 @@ namespace AppBase.ViewModels
 			}
 
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+		}
+
+		// Navigation
+		/// INavigationAware
+		public Task OnNavigatedToAsync(NavigationContext context)
+		{
+			_logger.LogDebug("Navigated to Settings.");
+			return Task.CompletedTask;
+		}
+		/// INavigationGuard
+		public NavigationBlocker? GetNavigationBlocker()
+		{
+			return null;
 		}
 	}
 }
