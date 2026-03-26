@@ -107,26 +107,11 @@ namespace AppBase.Core.Services.Theme
 				_ => ElementTheme.Default
 			};
 
-			// For System mode use ActualTheme to determine toggle direction.
-			// For all other modes toggle to the opposite of themeToRestore — this
-			// guarantees a real theme transition regardless of what ActualTheme
-			// currently reports, which may be stale immediately after RequestedTheme
-			// was just set.
-			ElementTheme toggleTarget;
-			if (themeToRestore == ElementTheme.Default)
-			{
-				toggleTarget = _rootElement.ActualTheme == ElementTheme.Dark
-					? ElementTheme.Light
-					: ElementTheme.Dark;
-			}
-			else
-			{
-				toggleTarget = themeToRestore == ElementTheme.Dark
-					? ElementTheme.Light
-					: ElementTheme.Dark;
-			}
-
-			_rootElement.RequestedTheme = toggleTarget;
+			// Route through Default as the intermediate — it is always a distinct value
+			// from both Light and Dark, guaranteeing a real theme transition regardless
+			// of what ActualTheme currently reports. The prior toggle-to-opposite approach
+			// could be a no-op when ActualTheme already matched the toggle target.
+			_rootElement.RequestedTheme = ElementTheme.Default;
 			_rootElement.RequestedTheme = themeToRestore;
 
 			_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
@@ -170,6 +155,11 @@ namespace AppBase.Core.Services.Theme
 			};
 
 			_rootElement.RequestedTheme = themeToApply;
+
+			// Force ThemeResource re-evaluation after removing TheoryTheme override dict.
+			// Without this, lazily-rendered controls (e.g. SettingsExpander content)
+			// may retain stale cached brushes from the override dictionary.
+			ForceThemeRefresh();
 
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}

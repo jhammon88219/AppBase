@@ -52,9 +52,7 @@ namespace AppBase.Core.Services.Theme
 		}
 		public void Apply()
 		{
-			Color background = ColorHelper.ParseHex(
-				_settingsService.Settings.TheoryThemeBackgroundColorHex,
-				Color.FromArgb(255, 26, 26, 46));
+			Color background = ColorHelper.ParseHex(_settingsService.Settings.TheoryThemeBackgroundColorHex, Color.FromArgb(255, 26, 26, 46));
 
 			HarmonyMode harmonyMode = _settingsService.Settings.TheoryThemeHarmonyMode;
 
@@ -72,11 +70,10 @@ namespace AppBase.Core.Services.Theme
 
 			ApplyRootBackground(palette.Background);
 
-			_logger.LogInformation(
-				"TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",
-				_settingsService.Settings.TheoryThemeBackgroundColorHex,
-				harmonyMode,
-				palette.IsDark);
+			_logger.LogInformation("TheoryTheme applied. Background: {Background}, Harmony: {Harmony}, IsDark: {IsDark}",
+				                   _settingsService.Settings.TheoryThemeBackgroundColorHex,
+				                   harmonyMode,
+				                   palette.IsDark);
 		}
 		public void Remove()
 		{
