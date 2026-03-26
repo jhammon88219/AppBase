@@ -1,4 +1,4 @@
-﻿namespace AppBase.Core.Services.Theme
+﻿namespace AppBase.Core.Services.Theme.Native
 {
 	/// <summary>
 	/// WinUI 3 resource key strings injected into Application.Current.Resources.
@@ -7,7 +7,7 @@
 	/// </summary>
 	public static class NativeThemeResourceKeys
 	{
-		// ── System Accent Colors ──────────────────────────────────────────────────────
+		// System Accent Colors
 		public static class SystemAccentColors
 		{
 			public const string SystemAccentColor = "SystemAccentColor";
@@ -18,7 +18,7 @@
 			public const string Dark2 = "SystemAccentColorDark2";
 			public const string Dark3 = "SystemAccentColorDark3";
 		}
-		// ── Background and Surface Fills ──────────────────────────────────────────────
+		// Background and Surface Fills
 		public static class BackgroundFills
 		{
 			public const string ApplicationPageBackground = "ApplicationPageBackgroundThemeBrush";
@@ -31,7 +31,7 @@
 			public const string CardDefault = "CardBackgroundFillColorDefaultBrush";
 			public const string CardSecondary = "CardBackgroundFillColorSecondaryBrush";
 		}
-		// ── Control Fills ─────────────────────────────────────────────────────────────
+		// Control Fills
 		public static class ControlFills
 		{
 			public const string Default = "ControlFillColorDefaultBrush";
@@ -40,7 +40,7 @@
 			public const string Disabled = "ControlFillColorDisabledBrush";
 			public const string Transparent = "ControlFillColorTransparentBrush";
 		}
-		// ── Subtle Fills ──────────────────────────────────────────────────────────────
+		// Subtle Fills
 		public static class SubtleFills
 		{
 			public const string Transparent = "SubtleFillColorTransparentBrush";
@@ -48,7 +48,7 @@
 			public const string Tertiary = "SubtleFillColorTertiaryBrush";
 			public const string Disabled = "SubtleFillColorDisabledBrush";
 		}
-		// ── Text Fills ────────────────────────────────────────────────────────────────
+		// Text Fills
 		public static class TextFills
 		{
 			public const string Primary = "TextFillColorPrimaryBrush";
@@ -57,7 +57,7 @@
 			public const string Disabled = "TextFillColorDisabledBrush";
 			public const string Inverse = "TextFillColorInverseBrush";
 		}
-		// ── Strokes ───────────────────────────────────────────────────────────────────
+		// Strokes
 		public static class Strokes
 		{
 			public const string ControlDefault = "ControlStrokeColorDefaultBrush";
@@ -66,7 +66,7 @@
 			public const string CardDefault = "CardStrokeColorDefaultBrush";
 			public const string CardDefaultSolid = "CardStrokeColorDefaultSolidBrush";
 		}
-		// ── Accent Fills ──────────────────────────────────────────────────────────────
+		// Accent Fills
 		public static class AccentFills
 		{
 			public const string Default = "AccentFillColorDefaultBrush";
@@ -74,21 +74,21 @@
 			public const string Tertiary = "AccentFillColorTertiaryBrush";
 			public const string SelectedTextBackground = "AccentFillColorSelectedTextBackgroundBrush";
 		}
-		// ── Text On Accent ────────────────────────────────────────────────────────────
+		// Text On Accent
 		public static class TextOnAccent
 		{
 			public const string Primary = "TextOnAccentFillColorPrimaryBrush";
 			public const string Secondary = "TextOnAccentFillColorSecondaryBrush";
 			public const string SelectedText = "TextOnAccentFillColorSelectedTextBrush";
 		}
-		// ── Accent Text ───────────────────────────────────────────────────────────────
+		// Accent Text
 		public static class AccentText
 		{
 			public const string Primary = "AccentTextFillColorPrimaryBrush";
 			public const string Secondary = "AccentTextFillColorSecondaryBrush";
 			public const string Tertiary = "AccentTextFillColorTertiaryBrush";
 		}
-		// ── TextControl ───────────────────────────────────────────────────────────────
+		// TextControl
 		public static class TextControl
 		{
 			public const string Background = "TextControlBackground";
@@ -120,7 +120,7 @@
 			public const string ButtonForegroundPointerOver = "TextControlButtonForegroundPointerOver";
 			public const string ButtonForegroundPressed = "TextControlButtonForegroundPressed";
 		}
-		// ── TabView ───────────────────────────────────────────────────────────────────
+		// TabView
 		public static class TabView
 		{
 			public const string Background = "TabViewBackground";
@@ -147,7 +147,7 @@
 			public const string ButtonForegroundPressed = "TabViewButtonForegroundPressed";
 			public const string ItemSeparator = "TabViewItemSeparator";
 		}
-		// ── ComboBox ──────────────────────────────────────────────────────────────────
+		// ComboBox
 		public static class ComboBox
 		{
 			public const string Background = "ComboBoxBackground";
@@ -180,7 +180,7 @@
 			public const string ItemBackgroundSelectedPointerOver = "ComboBoxItemBackgroundSelectedPointerOver";
 			public const string ItemBackgroundSelectedPressed = "ComboBoxItemBackgroundSelectedPressed";
 		}
-		// ── NavigationView ────────────────────────────────────────────────────────────
+		// NavigationView
 		public static class NavigationView
 		{
 			public const string DefaultPaneBackground = "NavigationViewDefaultPaneBackground";

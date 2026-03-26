@@ -1,6 +1,6 @@
 ﻿using Microsoft.UI.Xaml;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Native
 {
 	/// <summary>
 	/// Provides window backdrop effect management.

@@ -2,7 +2,7 @@
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Theory
 {
 	/// <summary>
 	/// Represents a named preset background color for TheoryTheme.
@@ -25,7 +25,6 @@ namespace AppBase.Core.Services.Theme
 		/// </summary>
 		public SolidColorBrush PresetBrush { get; }
 
-		// CTOR
 		public TheoryThemePreset(string name, string colorHex)
 		{
 			Name = name;

@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.UI;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Native
 {
 	/// <summary>
 	/// Provides custom accent color management for WinUI 3 controls.
@@ -126,7 +126,7 @@ namespace AppBase.Core.Services.Theme
 			}
 		}
 
-		// Private Methods
+		// Private Helpers
 		private void InjectAccentOverride(Color color)
 		{
 			RemoveAccentOverride();

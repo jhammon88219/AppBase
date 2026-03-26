@@ -1,7 +1,7 @@
 ﻿using Microsoft.UI.Xaml;
 using System;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Native
 {
 	/// <summary>
 	/// Provides window-level theme management.

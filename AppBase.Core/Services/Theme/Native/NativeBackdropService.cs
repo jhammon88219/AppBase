@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.UI;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Native
 {
 	/// <summary>
 	/// Provides window backdrop effect management.
@@ -88,7 +88,7 @@ namespace AppBase.Core.Services.Theme
 			ApplyBackdrop();
 		}
 
-		// Private Methods — Backdrop
+		// Private Helpers
 		private void ApplyBackdrop()
 		{
 			if (_window == null)

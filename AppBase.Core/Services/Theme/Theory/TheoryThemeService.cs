@@ -1,4 +1,5 @@
 ﻿using AppBase.Core.Helpers;
+using AppBase.Core.Services.Theme.Native;
 using AppBase.Services.Settings;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
@@ -7,7 +8,7 @@ using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.UI;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Theory
 {
 	/// <summary>
 	/// Derives a full color palette from a user-chosen background color using color theory,
@@ -84,7 +85,8 @@ namespace AppBase.Core.Services.Theme
 			_logger.LogInformation("TheoryTheme removed.");
 		}
 
-		// Private Methods — Palette Building
+		// Private Helpers
+		/// Palette Building
 		private static TheoryColorPalette BuildPalette(Color background, HarmonyMode harmonyMode)
 		{
 			(double h, double s, double l) = ColorHelper.RgbToHsl(background.R, background.G, background.B);
@@ -206,14 +208,7 @@ namespace AppBase.Core.Services.Theme
 
 			return ColorHelper.HslToColor(h, s, newL);
 		}
-
-		// Private Methods — Resource Injection
-		/// <summary>
-		/// Builds a ResourceDictionary that overrides both the semantic alias layer
-		/// and the control-specific layer so all WinUI 3 controls render with Theory
-		/// palette colors. Keys sourced from ThemeResourceKeys, values from
-		/// TheoryThemeTokens and ThemeTokens.
-		/// </summary>
+		/// Resource Injection
 		private static ResourceDictionary BuildThemeDictionary(TheoryColorPalette palette)
 		{
 			ResourceDictionary dict = new ResourceDictionary();

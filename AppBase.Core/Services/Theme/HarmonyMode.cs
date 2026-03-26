@@ -11,13 +11,11 @@
 		/// Produces maximum contrast and visual pop. Default mode.
 		/// </summary>
 		Complementary = 0,
-
 		/// <summary>
 		/// Accent hue is offset 150° from the background hue.
 		/// Softer than complementary while remaining visually distinct.
 		/// </summary>
 		SplitComplementary = 1,
-
 		/// <summary>
 		/// Accent hue matches the background hue, shifted dramatically in lightness.
 		/// Produces a cohesive, intentional appearance.

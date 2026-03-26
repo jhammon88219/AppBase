@@ -7,7 +7,7 @@
 	/// </summary>
 	public static class SharedThemeTokens
 	{
-		// ── Luminance ─────────────────────────────────────────────────────────────────
+		// Luminance
 		/// <summary>
 		/// Constants governing the WCAG luminance threshold used to determine
 		/// dark vs light polarity for a given color.
@@ -20,7 +20,7 @@
 			/// </summary>
 			public const double PolarityThreshold = 0.40;
 		}
-		// ── Text ──────────────────────────────────────────────────────────────────────
+		// Text
 		/// <summary>
 		/// Alpha values for text fill brushes.
 		/// </summary>
@@ -39,7 +39,7 @@
 			/// <summary>Alpha for placeholder text in a disabled input.</summary>
 			public const byte AlphaPlaceholderDisabled = 80;
 		}
-		// ── Stroke ────────────────────────────────────────────────────────────────────
+		// Stroke
 		/// <summary>
 		/// Alpha values for stroke and border brushes.
 		/// </summary>
@@ -50,7 +50,7 @@
 			/// <summary>Alpha for strokes in light mode (black base color).</summary>
 			public const byte AlphaLight = 26;
 		}
-		// ── SubtleFill ────────────────────────────────────────────────────────────────
+		// SubtleFill
 		/// <summary>
 		/// Alpha values for subtle fill brushes derived from the primary text color.
 		/// </summary>
@@ -61,7 +61,7 @@
 			/// <summary>Alpha for SubtleFillColorTertiaryBrush.</summary>
 			public const byte AlphaTertiary = 10;
 		}
-		// ── InteractionFill ───────────────────────────────────────────────────────────
+		// InteractionFill
 		/// <summary>
 		/// Alpha values for hover and pressed interaction fills derived from the primary text color.
 		/// Used by NavigationView items, ComboBox items, TextBox buttons, and tab headers.
@@ -77,7 +77,7 @@
 			/// <summary>Alpha for pressed fills on list items and nav items.</summary>
 			public const byte AlphaPressedSubtle = 18;
 		}
-		// ── Input ─────────────────────────────────────────────────────────────────────
+		// Input
 		/// <summary>
 		/// Alpha values for input control backgrounds and borders across all states.
 		/// Applies to TextBox, PasswordBox, AutoSuggestBox, NumberBox, and ComboBox.
@@ -95,7 +95,7 @@
 			/// <summary>Alpha for pointer-over input border.</summary>
 			public const byte AlphaBorderHover = 80;
 		}
-		// ── NativeAccentColor ─────────────────────────────────────────────────────────
+		// NativeAccentColor
 		/// <summary>
 		/// Alpha values specific to the NativeAccentColorService override dictionary.
 		/// </summary>
@@ -106,7 +106,7 @@
 			/// <summary>Alpha for TextOnAccentFillColorSecondaryBrush in the native accent override.</summary>
 			public const byte AlphaTextOnAccentSecondary = 178;
 		}
-		// ── BackdropFallback ──────────────────────────────────────────────────────────
+		// BackdropFallback
 		/// <summary>
 		/// Solid background colors used by NativeBackdropService when no backdrop
 		/// effect is active or supported. Adjust here to tune the no-backdrop appearance.

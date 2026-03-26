@@ -1,7 +1,7 @@
 ﻿using Microsoft.UI.Xaml;
 using Windows.UI;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Native
 {
 	/// <summary>
 	/// Provides custom accent color management for WinUI 3 controls.

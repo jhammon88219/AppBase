@@ -1,5 +1,7 @@
 ﻿using AppBase.Core.Helpers;
 using AppBase.Core.Services.Theme;
+using AppBase.Core.Services.Theme.Native;
+using AppBase.Core.Services.Theme.Theory;
 using AppBase.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;

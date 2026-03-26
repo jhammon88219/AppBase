@@ -1,11 +1,12 @@
-﻿using AppBase.Services.Settings;
+﻿using AppBase.Core.Services.Theme.Theory;
+using AppBase.Services.Settings;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using System;
 
-namespace AppBase.Core.Services.Theme
+namespace AppBase.Core.Services.Theme.Native
 {
 	/// <summary>
 	/// Provides window-level theme management.
@@ -184,7 +185,7 @@ namespace AppBase.Core.Services.Theme
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
 
-		//Private
+		//Private Helpers
 		/// <summary>
 		/// Updates caption buttons and fires ActualThemeChanged when the resolved theme changes.
 		/// NativeBackdropService listens to ActualThemeChanged to update root background.

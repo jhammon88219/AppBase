@@ -1,4 +1,4 @@
-﻿namespace AppBase.Core.Services.Theme
+﻿namespace AppBase.Core.Services.Theme.Theory
 {
 	/// <summary>
 	/// Algorithm parameters specific to the TheoryTheme palette derivation system.
@@ -9,7 +9,7 @@
 	/// </summary>
 	public static class TheoryThemeTokens
 	{
-		// ── Surface ───────────────────────────────────────────────────────────────────
+		// Surface
 		/// <summary>
 		/// Constants governing the surface hierarchy lift amounts used to derive
 		/// Surface and SurfaceAlt from the background color.
@@ -28,10 +28,6 @@
 			/// Background lightness below this value uses LiftDarkMid in dark mode.
 			/// </summary>
 			public const double LightnessThresholdMid = 0.35;
-
-
-
-
 			/// <summary>
 			/// Lift applied to Surface in dark mode when background lightness is below 0.10.
 			/// </summary>
@@ -65,7 +61,7 @@
 			/// <summary>Alpha for ControlFillColorTertiaryBrush and ControlFillColorDisabledBrush.</summary>
 			public const byte AlphaControlTertiary = 77;
 		}
-		// ── Accent ────────────────────────────────────────────────────────────────────
+		// Accent
 		/// <summary>
 		/// Constants governing accent color derivation from the background hue,
 		/// and alpha values for accent-derived brushes in the TheoryTheme dictionary.
