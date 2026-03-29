@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="AppBase.Pages.SettingsPages.ThemeSettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="using:AppBase.Pages.SettingsPages"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Padding="24"
+                Spacing="32"
+                MaxWidth="800"
+                HorizontalAlignment="Left">
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- SECTION: Theme Mode                                     -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <StackPanel Spacing="12">
+            <TextBlock Text="Theme Mode"
+                       Style="{StaticResource SubtitleTextBlockStyle}"/>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <RadioButton Grid.Column="0"
+                             IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE770;"
+                                  FontSize="20"/>
+                        <TextBlock Text="System"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                        <TextBlock Text="Follow Windows setting"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton Grid.Column="1"
+                             IsChecked="{x:Bind ViewModel.IsLightTheme, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE706;"
+                                  FontSize="20"/>
+                        <TextBlock Text="Light"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                        <TextBlock Text="Always light theme"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton Grid.Column="2"
+                             IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE708;"
+                                  FontSize="20"/>
+                        <TextBlock Text="Dark"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                        <TextBlock Text="Always dark theme"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton Grid.Column="3"
+                             IsChecked="{x:Bind ViewModel.IsTheoryTheme, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                    <StackPanel Spacing="4">
+                        <FontIcon Glyph="&#xE790;"
+                                  FontSize="20"/>
+                        <TextBlock Text="Theory"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                        <TextBlock Text="Color theory palette"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </RadioButton>
+
+            </Grid>
+        </StackPanel>
+
+    </StackPanel>
+</ScrollViewer>
+</Page>

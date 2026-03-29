@@ -5,6 +5,7 @@ using AppBase.Core.Services.Theme.Native;
 using AppBase.Core.Services.Theme.Theory;
 using AppBase.Core.ViewModels;
 using AppBase.Pages;
+using AppBase.Pages.SettingsPages;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
@@ -22,10 +23,14 @@ namespace AppBase
 {
 	public partial class App : Application
 	{
+		// Private Fields
 		private Window? _shellWindow;
 		private ILogger<App> _logger = null!;
+
+		// Public Fields
 		public IServiceProvider Services { get; }
 
+		// CTOR ---
 		public App()
 		{
 			InitializeComponent();
@@ -33,6 +38,7 @@ namespace AppBase
 			ConfigureLogging();
 			Services = ConfigureServices();
 			_logger = Services.GetRequiredService<ILogger<App>>();
+
 			this.UnhandledException += OnUnhandledException;
 			AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
 			TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
@@ -40,6 +46,7 @@ namespace AppBase
 			Log.Information("Application started");
 		}
 
+		// Private Helpers
 		private static void ConfigureLogging()
 		{
 			string logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.AppName, "Logs");
@@ -80,6 +87,7 @@ namespace AppBase
 			services.AddSingleton<SettingsViewModel>();
 			services.AddSingleton<ShellViewModel>();
 			services.AddSingleton<ControlDemoViewModel>();
+			services.AddSingleton<ThemeSettingsViewModel>();
 
 			// Window
 			services.AddSingleton<ShellWindow>();
@@ -88,9 +96,12 @@ namespace AppBase
 			services.AddTransient<HomePage>();
 			services.AddTransient<SettingsPage>();
 			services.AddTransient<ControlDemoPage>();
+			services.AddTransient<ThemeSettingsPage>();
 
 			return services.BuildServiceProvider();
 		}
+
+		// Event Handlers
 		protected override void OnLaunched(LaunchActivatedEventArgs args)
 		{
 			INavigationService navigationService = Services.GetRequiredService<INavigationService>();
@@ -118,7 +129,6 @@ namespace AppBase
 			_shellWindow = Services.GetRequiredService<ShellWindow>();
 			_shellWindow.Activate();
 		}
-
 		private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
 		{
 			_logger.LogCritical(e.Exception, "Unhandled exception: {Message}", e.Message);

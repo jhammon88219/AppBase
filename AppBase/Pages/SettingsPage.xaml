@@ -7,17 +7,30 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:theme="using:AppBase.Core.Services.Theme"
       mc:Ignorable="d">
-
-
-
+    
     <Grid Margin="0,50,0,0">
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <NavigationView x:Name="SettingsCategoryNavigationView"
+                        Grid.Row="0"
+                        PaneDisplayMode="Left"
+                        IsSettingsVisible="False"
+                        IsBackButtonVisible="Collapsed"
+                        IsPaneToggleButtonVisible="False"
+                        SelectionChanged="OnCategorySelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Theme"
+                                    Tag="Theme"/>
+                <!-- General Settings — placeholder for template consumers -->
+                <NavigationViewItem Content="General"
+                                    Tag="General"/>
+            </NavigationView.MenuItems>
+            <Frame x:Name="SettingsContentFrame"/>
+        </NavigationView>
+        
     </Grid>
 </Page>
