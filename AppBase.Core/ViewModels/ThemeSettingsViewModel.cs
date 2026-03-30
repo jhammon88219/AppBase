@@ -8,6 +8,7 @@ using AppBase.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -421,6 +422,11 @@ namespace AppBase.Core.ViewModels
 			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
 				? Visibility.Collapsed
 				: Visibility.Visible;
+		/// <summary>
+		/// Pre-computed brush for the accent color swatch button.
+		/// Avoids needing a converter in XAML.
+		/// </summary>
+		public SolidColorBrush CustomAccentColorBrush => new SolidColorBrush(_nativeAccentColorService.CustomAccentColor);
 		#endregion
 
 		// CTOR
@@ -477,6 +483,7 @@ namespace AppBase.Core.ViewModels
 			OnPropertyChanged(nameof(UseSystemAccentColor));
 			OnPropertyChanged(nameof(CustomAccentColor));
 			OnPropertyChanged(nameof(CustomAccentColorVisibility));
+			OnPropertyChanged(nameof(CustomAccentColorBrush));
 		}
 		private void NotifyTheoryThemePropertiesChanged()
 		{

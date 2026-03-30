@@ -5,6 +5,7 @@
       xmlns:local="using:AppBase.Pages.SettingsPages"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:theory="using:AppBase.Core.Services.Theme.Theory"
       mc:Ignorable="d">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -86,6 +87,180 @@
             </Grid>
         </StackPanel>
 
+        
+        
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- SECTION: Accent Color                                   -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <StackPanel Spacing="12"
+                    Visibility="{x:Bind ViewModel.IsAccentColorPickerVisible, Mode=OneWay}">
+            <TextBlock Text="Accent Color"
+                       Style="{StaticResource SubtitleTextBlockStyle}"/>
+        
+            <!-- System / Custom toggle -->
+            <ToggleSwitch Header="Use Windows accent color"
+                          IsOn="{x:Bind ViewModel.UseSystemAccentColor, Mode=TwoWay}"
+                          OnContent="System"
+                          OffContent="Custom"/>
+        
+            <!-- Custom color picker — only visible when UseSystemAccentColor is false -->
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12"
+                        Visibility="{x:Bind ViewModel.CustomAccentColorVisibility, Mode=OneWay}">
+                <TextBlock Text="Custom color"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource BodyTextBlockStyle}"/>
+                <Button>
+                    <Button.Content>
+                        <Border Width="32"
+                                Height="32"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Background="{x:Bind ViewModel.CustomAccentColorBrush, Mode=OneWay}"/>
+                    </Button.Content>
+                    <Button.Flyout>
+                        <Flyout>
+                            <ColorPicker Color="{x:Bind ViewModel.CustomAccentColor, Mode=TwoWay}"
+                                         IsAlphaEnabled="False"
+                                         IsHexInputVisible="True"/>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+
+</StackPanel>
+        
+        
+        
+        
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- SECTION: Theory Theme                                   -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <StackPanel Spacing="24"
+                    Visibility="{x:Bind ViewModel.IsTheoryThemePanelVisible, Mode=OneWay}">
+        <TextBlock Text="Theory Theme"
+                   Style="{StaticResource SubtitleTextBlockStyle}"/>
+        
+        <!-- Theory Presets -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="Presets"
+                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            <!-- ListBox -->
+            <ListBox ItemsSource="{x:Bind ViewModel.ActivePresets}"
+                     SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
+                     Background="Transparent"
+                     SelectionMode="Single"
+                     ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="theory:TheoryThemePreset">
+                        <StackPanel Spacing="4"
+                                    Width="56">
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="22"
+                                    Background="{x:Bind PresetBrush}"
+                                    HorizontalAlignment="Center"/>
+                            <TextBlock Text="{x:Bind Name}"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+
+        <!-- Custom Background Color -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="Custom Background Color"
+                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12">
+                <TextBlock Text="Pick a color"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource BodyTextBlockStyle}"/>
+                <Button>
+                    <Button.Content>
+                        <Border Width="32"
+                                Height="32"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Background="{x:Bind ViewModel.SelectedPreset.PresetBrush, Mode=OneWay}"/>
+                    </Button.Content>
+                    <Button.Flyout>
+                        <Flyout>
+                            <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
+                                         IsAlphaEnabled="False"
+                                         IsHexInputVisible="True"/>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Harmony Mode -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="Harmony Mode"
+                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+        
+                <RadioButton Grid.Column="0"
+                             IsChecked="{x:Bind ViewModel.IsComplementaryHarmony, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Complementary"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="Maximum contrast"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </RadioButton>
+        
+                <RadioButton Grid.Column="1"
+                             IsChecked="{x:Bind ViewModel.IsSplitComplementaryHarmony, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Split"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="Softer contrast"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </RadioButton>
+        
+                <RadioButton Grid.Column="2"
+                             IsChecked="{x:Bind ViewModel.IsMonochromaticHarmony, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Monochromatic"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="Cohesive tones"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </RadioButton>
+        
+            </Grid>
+        </StackPanel>
+
+</StackPanel>
+        
+        
+        
+        
     </StackPanel>
 </ScrollViewer>
 </Page>

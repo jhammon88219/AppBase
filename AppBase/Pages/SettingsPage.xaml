@@ -10,17 +10,11 @@
     
     <Grid Margin="0,50,0,0">
 
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
         <NavigationView x:Name="SettingsCategoryNavigationView"
-                        Grid.Row="0"
                         PaneDisplayMode="Left"
                         IsSettingsVisible="False"
                         IsBackButtonVisible="Collapsed"
-                        IsPaneToggleButtonVisible="False"
+                        IsPaneToggleButtonVisible="True"
                         SelectionChanged="OnCategorySelectionChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="Theme"
@@ -29,7 +23,9 @@
                 <NavigationViewItem Content="General"
                                     Tag="General"/>
             </NavigationView.MenuItems>
-            <Frame x:Name="SettingsContentFrame"/>
+            <Frame x:Name="SettingsContentFrame"
+                   HorizontalAlignment="Stretch"
+                   VerticalAlignment="Stretch"/>
         </NavigationView>
         
     </Grid>

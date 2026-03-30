@@ -44,14 +44,10 @@ namespace AppBase.Pages
 				_ => null
 			};
 
-			if (subPage == null)
-			{
-				return;
-			}
-
+			// Always update frame content — null clears it (e.g. General placeholder)
 			SettingsContentFrame.Content = subPage;
 
-			if (subPage.DataContext is INavigationAware aware)
+			if (subPage?.DataContext is INavigationAware aware)
 			{
 				await aware.OnNavigatedToAsync(new NavigationContext());
 			}
