@@ -7,21 +7,29 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:theme="using:AppBase.Core.Services.Theme"
       mc:Ignorable="d">
-    
-    <Grid Margin="0,50,0,0">
 
+    <Grid Margin="0,35,0,0">
         <NavigationView x:Name="SettingsCategoryNavigationView"
                         PaneDisplayMode="Left"
                         IsSettingsVisible="False"
                         IsBackButtonVisible="Collapsed"
                         IsPaneToggleButtonVisible="True"
+                        IsPaneOpen="False"
                         SelectionChanged="OnCategorySelectionChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="Theme"
-                                    Tag="Theme"/>
+                                    Tag="Theme">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE790;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <!-- General Settings — placeholder for template consumers -->
                 <NavigationViewItem Content="General"
-                                    Tag="General"/>
+                                    Tag="General">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE700;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <Frame x:Name="SettingsContentFrame"
                    HorizontalAlignment="Stretch"

@@ -104,30 +104,29 @@
                           OffContent="Custom"/>
         
             <!-- Custom color picker — only visible when UseSystemAccentColor is false -->
-            <StackPanel Orientation="Horizontal"
+                <StackPanel Orientation="Horizontal"
                         Spacing="12"
                         Visibility="{x:Bind ViewModel.CustomAccentColorVisibility, Mode=OneWay}">
-                <TextBlock Text="Custom color"
+                    <TextBlock Text="Custom color"
                            VerticalAlignment="Center"
                            Style="{StaticResource BodyTextBlockStyle}"/>
-                <Button>
-                    <Button.Content>
-                        <Border Width="32"
+                    <Button>
+                        <Button.Content>
+                            <Border Width="32"
                                 Height="32"
                                 CornerRadius="{StaticResource ControlCornerRadius}"
                                 Background="{x:Bind ViewModel.CustomAccentColorBrush, Mode=OneWay}"/>
-                    </Button.Content>
-                    <Button.Flyout>
-                        <Flyout>
-                            <ColorPicker Color="{x:Bind ViewModel.CustomAccentColor, Mode=TwoWay}"
+                        </Button.Content>
+                        <Button.Flyout>
+                            <Flyout>
+                                <ColorPicker Color="{x:Bind ViewModel.CustomAccentColor, Mode=TwoWay}"
                                          IsAlphaEnabled="False"
                                          IsHexInputVisible="True"/>
-                        </Flyout>
-                    </Button.Flyout>
-                </Button>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
             </StackPanel>
-
-</StackPanel>
         
         
         
@@ -149,6 +148,7 @@
                      SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
                      Background="Transparent"
                      SelectionMode="Single"
+ 
                      ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -174,6 +174,10 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            
+            <!-- ListBox -->
+            
+            
         </StackPanel>
 
         <!-- Custom Background Color -->
