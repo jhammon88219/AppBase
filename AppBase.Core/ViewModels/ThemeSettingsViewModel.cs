@@ -36,21 +36,42 @@ namespace AppBase.Core.ViewModels
 		private Color _theoryThemePendingColor;                  // For ColorPicker Scroll Debounce.
 		private bool _priorIsDark = false;
 		private TheoryThemePreset? _selectedTheoryThemePreset;
-		private static readonly IReadOnlyList<TheoryThemePreset> TheoryThemeAllPresets = new[]
-		{
-			new TheoryThemePreset("Parchment", "#E8E2D4"),
-			new TheoryThemePreset("Slate",     "#C5CCE0"),
-			new TheoryThemePreset("Sage",      "#C8D9C8"),
-			new TheoryThemePreset("Ember",     "#E0C8BC"),
-			new TheoryThemePreset("Dusk",      "#D4C8E0"),
-			new TheoryThemePreset("Ink",       "#1E2230"),
-			new TheoryThemePreset("Forest",    "#1A2E20"),
-			new TheoryThemePreset("Rust",      "#2E1E14"),
-			new TheoryThemePreset("Violet",    "#221A2E"),
-			new TheoryThemePreset("Carbon",    "#1A1A1C"),
-		};
+
+
+		//private static readonly IReadOnlyList<TheoryThemePreset> TheoryThemeAllPresets = new[]
+		//{
+		//	new TheoryThemePreset("Parchment", "#E8E2D4"),
+		//	new TheoryThemePreset("Slate",     "#C5CCE0"),
+		//	new TheoryThemePreset("Sage",      "#C8D9C8"),
+		//	new TheoryThemePreset("Ember",     "#E0C8BC"),
+		//	new TheoryThemePreset("Dusk",      "#D4C8E0"),
+		//	new TheoryThemePreset("Ink",       "#1E2230"),
+		//	new TheoryThemePreset("Forest",    "#1A2E20"),
+		//	new TheoryThemePreset("Rust",      "#2E1E14"),
+		//	new TheoryThemePreset("Violet",    "#221A2E"),
+		//	new TheoryThemePreset("Carbon",    "#1A1A1C"),
+		//};
 
 		// Properties
+
+		private static readonly IReadOnlyList<TheoryThemePreset> TheoryThemeLightPresets = new[]
+        {
+        	new TheoryThemePreset("Parchment", "#E8E2D4"),
+        	new TheoryThemePreset("Slate",     "#C5CCE0"),
+        	new TheoryThemePreset("Sage",      "#C8D9C8"),
+        	new TheoryThemePreset("Ember",     "#E0C8BC"),
+        	new TheoryThemePreset("Dusk",      "#D4C8E0"),
+        };
+		private static readonly IReadOnlyList<TheoryThemePreset> TheoryThemeDarkPresets = new[]
+		{
+        	new TheoryThemePreset("Ink",    "#1E2230"),
+        	new TheoryThemePreset("Forest", "#1A2E20"),
+        	new TheoryThemePreset("Rust",   "#2E1E14"),
+        	new TheoryThemePreset("Violet", "#221A2E"),
+        	new TheoryThemePreset("Carbon", "#1A1A1C"),
+        };
+
+
 		#region Theme Properties
 		/// <summary>
 		/// Gets or sets the current theme mode.
@@ -215,9 +236,12 @@ namespace AppBase.Core.ViewModels
 				{
 					_priorIsDark = _nativeThemeService.ActualTheme == ElementTheme.Dark;
 
+					//_selectedTheoryThemePreset = _priorIsDark
+					//	? TheoryThemeAllPresets.First(p => p.ColorHex == "#1E2230")
+					//	: TheoryThemeAllPresets.First(p => p.ColorHex == "#E8E2D4");
 					_selectedTheoryThemePreset = _priorIsDark
-						? TheoryThemeAllPresets.First(p => p.ColorHex == "#1E2230")
-						: TheoryThemeAllPresets.First(p => p.ColorHex == "#E8E2D4");
+	? TheoryThemeDarkPresets.First(p => p.ColorHex == "#1E2230")
+	: TheoryThemeLightPresets.First(p => p.ColorHex == "#E8E2D4");
 
 					_settingsService.Settings.TheoryThemeBackgroundColorHex = _selectedTheoryThemePreset.ColorHex;
 
@@ -344,10 +368,22 @@ namespace AppBase.Core.ViewModels
 				}
 			}
 		}
+
 		/// <summary>
 		/// The full preset list — light presets first, then dark.
 		/// </summary>
-		public IReadOnlyList<TheoryThemePreset> ActivePresets => TheoryThemeAllPresets;
+		//public IReadOnlyList<TheoryThemePreset> ActivePresets => TheoryThemeAllPresets;
+
+		/// <summary>
+		/// Light polarity presets.
+		/// </summary>
+		public IReadOnlyList<TheoryThemePreset> LightPresets => TheoryThemeLightPresets;
+		/// <summary>
+		/// Dark polarity presets.
+		/// </summary>
+		public IReadOnlyList<TheoryThemePreset> DarkPresets => TheoryThemeDarkPresets;
+
+
 		/// <summary>
 		/// The currently selected preset swatch.
 		/// Setting this applies the preset color immediately.
@@ -487,19 +523,49 @@ namespace AppBase.Core.ViewModels
 		}
 		private void NotifyTheoryThemePropertiesChanged()
 		{
+			//OnPropertyChanged(nameof(IsComplementaryHarmony));
+			//OnPropertyChanged(nameof(IsSplitComplementaryHarmony));
+			//OnPropertyChanged(nameof(IsMonochromaticHarmony));
+			//OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
+			//OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+			//OnPropertyChanged(nameof(ActivePresets));
+			//OnPropertyChanged(nameof(SelectedPreset));
+
 			OnPropertyChanged(nameof(IsComplementaryHarmony));
 			OnPropertyChanged(nameof(IsSplitComplementaryHarmony));
 			OnPropertyChanged(nameof(IsMonochromaticHarmony));
 			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
-			OnPropertyChanged(nameof(ActivePresets));
+			OnPropertyChanged(nameof(LightPresets));
+			OnPropertyChanged(nameof(DarkPresets));
 			OnPropertyChanged(nameof(SelectedPreset));
 		}
 
 		// Theory Theme Helpers
+		//private TheoryThemePreset? FindMatchingPreset(string colorHex)
+		//{
+		//	foreach (TheoryThemePreset preset in TheoryThemeAllPresets)
+		//	{
+		//		if (preset.ColorHex.Equals(colorHex, StringComparison.OrdinalIgnoreCase))
+		//		{
+		//			return preset;
+		//		}
+		//	}
+
+		//	return null;
+		//}
+
 		private TheoryThemePreset? FindMatchingPreset(string colorHex)
 		{
-			foreach (TheoryThemePreset preset in TheoryThemeAllPresets)
+			foreach (TheoryThemePreset preset in TheoryThemeLightPresets)
+			{
+				if (preset.ColorHex.Equals(colorHex, StringComparison.OrdinalIgnoreCase))
+				{
+					return preset;
+				}
+			}
+
+			foreach (TheoryThemePreset preset in TheoryThemeDarkPresets)
 			{
 				if (preset.ColorHex.Equals(colorHex, StringComparison.OrdinalIgnoreCase))
 				{
