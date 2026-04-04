@@ -22,6 +22,7 @@ namespace AppBase.Core.Services.Theme.Native
 		private Window? _window;
 		private FrameworkElement? _rootElement;
 		private ElementTheme _actualTheme = ElementTheme.Default;
+		private bool _isRefreshPending;
 		private readonly ITheoryThemeService _theoryThemeService;
 
 		// Public Properties
@@ -97,43 +98,56 @@ namespace AppBase.Core.Services.Theme.Native
 				return;
 			}
 
-			ElementTheme themeToRestore = ThemeMode switch
+			if (_isRefreshPending)
 			{
-				ThemeMode.Light => ElementTheme.Light,
-				ThemeMode.Dark => ElementTheme.Dark,
-				ThemeMode.TheoryTheme => _theoryThemeService.CurrentPalette?.IsDark == true
-					? ElementTheme.Dark
-					: ElementTheme.Light,
-				ThemeMode.System => ElementTheme.Default,
-				_ => ElementTheme.Default
-			};
-
-			// Always toggle through a concrete opposing theme — never through Default.
-			// Default resolves to the system theme; if the system matches themeToRestore,
-			// ActualTheme never changes and ThemeResource bindings are never re-evaluated.
-			ElementTheme toggleTarget;
-
-			if (themeToRestore == ElementTheme.Light)
-			{
-				toggleTarget = ElementTheme.Dark;
-			}
-			else if (themeToRestore == ElementTheme.Dark)
-			{
-				toggleTarget = ElementTheme.Light;
-			}
-			else
-			{
-				// System mode: themeToRestore is Default which resolves to ActualTheme.
-				// Toggle through the concrete opposite so the transition is always real.
-				toggleTarget = _rootElement.ActualTheme == ElementTheme.Dark
-					? ElementTheme.Light
-					: ElementTheme.Dark;
+				_logger.LogDebug("ForceThemeRefresh already pending, coalescing.");
+				return;
 			}
 
-			_rootElement.RequestedTheme = toggleTarget;
-			_rootElement.RequestedTheme = themeToRestore;
+			_isRefreshPending = true;
 
-			_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
+			_rootElement.DispatcherQueue.TryEnqueue(() =>
+			{
+				_isRefreshPending = false;
+
+				if (_rootElement == null)
+				{
+					return;
+				}
+
+				ElementTheme themeToRestore = ThemeMode switch
+				{
+					ThemeMode.Light => ElementTheme.Light,
+					ThemeMode.Dark => ElementTheme.Dark,
+					ThemeMode.TheoryTheme => _theoryThemeService.CurrentPalette?.IsDark == true
+						? ElementTheme.Dark
+						: ElementTheme.Light,
+					ThemeMode.System => ElementTheme.Default,
+					_ => ElementTheme.Default
+				};
+
+				ElementTheme toggleTarget;
+
+				if (themeToRestore == ElementTheme.Light)
+				{
+					toggleTarget = ElementTheme.Dark;
+				}
+				else if (themeToRestore == ElementTheme.Dark)
+				{
+					toggleTarget = ElementTheme.Light;
+				}
+				else
+				{
+					toggleTarget = _rootElement.ActualTheme == ElementTheme.Dark
+						? ElementTheme.Light
+						: ElementTheme.Dark;
+				}
+
+				_rootElement.RequestedTheme = toggleTarget;
+				_rootElement.RequestedTheme = themeToRestore;
+
+				_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
+			});
 		}
 		private void ApplyTheme()
 		{
@@ -171,7 +185,9 @@ namespace AppBase.Core.Services.Theme.Native
 				_ => ElementTheme.Default
 			};
 
-			_rootElement.RequestedTheme = themeToApply;
+			//_rootElement.RequestedTheme = themeToApply;
+			// Changed: ForceThemeRefresh now self-defers, no need to wrap in TryEnqueue
+			ForceThemeRefresh();
 
 			// Defer ForceThemeRefresh to the next dispatcher cycle rather than calling it
 			// synchronously. TheoryThemeService.Remove() just pulled the override dictionary
