@@ -35,8 +35,6 @@ namespace AppBase.Core.ViewModels
 		private Color _theoryThemePendingColor;                  // For ColorPicker Scroll Debounce.
 		private bool _priorIsDark = false;
 		private TheoryThemePreset? _selectedTheoryThemePreset;
-
-
 		private static readonly IReadOnlyList<TheoryThemePreset> TheoryThemeAllPresets = new[]
 		{
 			new TheoryThemePreset("Parchment", "#E8E2D4"),
@@ -50,11 +48,11 @@ namespace AppBase.Core.ViewModels
 			new TheoryThemePreset("Violet",    "#221A2E"),
 			new TheoryThemePreset("Carbon",    "#1A1A1C"),
 		};
+		// Added: filtered preset lists for light/dark split
+		private static readonly IReadOnlyList<TheoryThemePreset> LightPresetsList = TheoryThemeAllPresets.Take(5).ToArray();
+		private static readonly IReadOnlyList<TheoryThemePreset> DarkPresetsList = TheoryThemeAllPresets.Skip(5).ToArray();
 
 		// Properties
-
-
-
 		#region Theme Properties
 		/// <summary>
 		/// Gets or sets the current theme mode.
@@ -352,7 +350,17 @@ namespace AppBase.Core.ViewModels
 		/// <summary>
 		/// The full preset list — light presets first, then dark.
 		/// </summary>
-		public IReadOnlyList<TheoryThemePreset> ActivePresets => TheoryThemeAllPresets;
+		//public IReadOnlyList<TheoryThemePreset> ActivePresets => TheoryThemeAllPresets;
+		// Changed: split into light/dark for separate ListBox binding
+		/// <summary>
+		/// Light preset swatches.
+		/// </summary>
+		public IReadOnlyList<TheoryThemePreset> LightPresets => LightPresetsList;
+
+		/// <summary>
+		/// Dark preset swatches.
+		/// </summary>
+		public IReadOnlyList<TheoryThemePreset> DarkPresets => DarkPresetsList;
 
 
 		/// <summary>

@@ -185,18 +185,9 @@ namespace AppBase.Core.Services.Theme.Native
 				_ => ElementTheme.Default
 			};
 
-			//_rootElement.RequestedTheme = themeToApply;
-			// Changed: ForceThemeRefresh now self-defers, no need to wrap in TryEnqueue
+			_rootElement.RequestedTheme = themeToApply;
+			
 			ForceThemeRefresh();
-
-			// Defer ForceThemeRefresh to the next dispatcher cycle rather than calling it
-			// synchronously. TheoryThemeService.Remove() just pulled the override dictionary
-			// from MergedDictionaries, but on cold first run the WinRT resource system has not
-			// yet committed that removal before a synchronous toggle fires — causing controls
-			// to re-evaluate against the dict that is mid-removal rather than fully gone.
-			// Deferring guarantees the removal is committed before ThemeResource bindings
-			// are forced to re-evaluate.
-			_rootElement.DispatcherQueue.TryEnqueue(ForceThemeRefresh);
 
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
