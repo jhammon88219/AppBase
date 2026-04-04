@@ -4,7 +4,6 @@ using AppBase.Core.Services.Theme.Native;
 using AppBase.Core.Services.Theme.Theory;
 using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
-using AppBase.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
