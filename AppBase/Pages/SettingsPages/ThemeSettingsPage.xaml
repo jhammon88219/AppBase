@@ -255,7 +255,7 @@
                                         <Border Width="32"
                                                 Height="32"
                                                 CornerRadius="{StaticResource ControlCornerRadius}"
-                                                Background="{x:Bind ViewModel.SelectedPreset.PresetBrush, Mode=OneWay}"/>
+                                                Background="{x:Bind ViewModel.TheoryThemeBackgroundColorBrush, Mode=OneWay}"/>
                                     </Button.Content>
                                     <Button.Flyout>
                                         <Flyout>

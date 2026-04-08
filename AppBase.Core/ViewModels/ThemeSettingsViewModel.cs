@@ -369,31 +369,6 @@ namespace AppBase.Core.ViewModels
 			get => _selectedTheoryThemePreset;
 			set
 			{
-				//if (_selectedTheoryThemePreset == value || value == null || _isApplyingPreset)
-				//{
-				//	return;
-				//}
-
-				//_isApplyingPreset = true;
-				//try
-				//{
-				//	_selectedTheoryThemePreset = value;
-				//	OnPropertyChanged();
-
-				//	_settingsService.Settings.TheoryThemeBackgroundColorHex = value.ColorHex;
-
-				//	if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
-				//	{
-				//		_theoryThemeService.Apply();
-				//		_nativeThemeService.ForceThemeRefresh();
-				//	}
-
-				//	OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
-				//}
-				//finally
-				//{
-				//	_isApplyingPreset = false;
-				//}
 				if (_selectedTheoryThemePreset == value || value == null || _isApplyingPreset)
 				{
 					return;
@@ -414,7 +389,7 @@ namespace AppBase.Core.ViewModels
 					}
 
 					OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
-					// Added: selecting a preset exits custom mode
+					OnPropertyChanged(nameof(TheoryThemeBackgroundColorBrush));
 					OnPropertyChanged(nameof(IsCustomBackgroundColor));
 					OnPropertyChanged(nameof(CustomBackgroundColorBorderBrush));
 				}
@@ -424,14 +399,12 @@ namespace AppBase.Core.ViewModels
 				}
 			}
 		}
-
 		/// <summary>
 		/// True when TheoryTheme is active and no preset is selected (custom color mode).
 		/// Drives the accent border on the custom color picker area.
 		/// </summary>
 		public bool IsCustomBackgroundColor => _nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
 			&& _selectedTheoryThemePreset == null;
-
 		/// <summary>
 		/// Accent border brush when custom color is active, transparent otherwise.
 		/// Avoids needing a converter in XAML.
@@ -440,6 +413,12 @@ namespace AppBase.Core.ViewModels
 			? new SolidColorBrush((_theoryThemeService.CurrentPalette?.Accent
 				?? Microsoft.UI.Colors.Transparent))
 			: new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+		/// <summary>
+		/// Pre-computed brush for the TheoryTheme background color swatch button.
+		/// Always reflects the active background color regardless of preset/custom mode.
+		/// Avoids needing a converter in XAML.
+		/// </summary>
+		public SolidColorBrush TheoryThemeBackgroundColorBrush => new SolidColorBrush(TheoryThemeBackgroundColor);
 		#endregion
 
 		#region Accent Color Properties
@@ -556,8 +535,8 @@ namespace AppBase.Core.ViewModels
 			OnPropertyChanged(nameof(IsMonochromaticHarmony));
 			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+			OnPropertyChanged(nameof(TheoryThemeBackgroundColorBrush));
 			OnPropertyChanged(nameof(SelectedPreset));
-			// Added: keep custom-mode indicator in sync
 			OnPropertyChanged(nameof(IsCustomBackgroundColor));
 			OnPropertyChanged(nameof(CustomBackgroundColorBorderBrush));
 		}
@@ -580,25 +559,6 @@ namespace AppBase.Core.ViewModels
 		// Event Handlers
 		private void OnTheoryColorDebounceTimerTick(object? sender, object e)
 		{
-			//_theoryThemeColorDebounceTimer!.Stop();
-
-			//string hex = ColorHelper.ToHex(_theoryThemePendingColor);
-			//_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
-
-			//if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
-			//{
-			//	_theoryThemeService.Apply();
-			//	_nativeThemeService.ForceThemeRefresh();
-			//}
-			//else
-			//{
-			//	_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
-			//}
-
-			//OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
-
-			//_selectedTheoryThemePreset = null;
-			//OnPropertyChanged(nameof(SelectedPreset));
 			_theoryThemeColorDebounceTimer!.Stop();
 
 			string hex = ColorHelper.ToHex(_theoryThemePendingColor);
@@ -615,8 +575,9 @@ namespace AppBase.Core.ViewModels
 			}
 
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+			// Added: keep swatch brush in sync with custom color
+			OnPropertyChanged(nameof(TheoryThemeBackgroundColorBrush));
 
-			// Added: clear preset selection and signal custom mode
 			_selectedTheoryThemePreset = null;
 			OnPropertyChanged(nameof(SelectedPreset));
 			OnPropertyChanged(nameof(IsCustomBackgroundColor));
