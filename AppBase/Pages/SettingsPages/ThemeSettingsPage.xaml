@@ -233,36 +233,41 @@
                     </ListBox>
                     
                     <!-- BACKGROUND COLOR PICKER -->
-                    <StackPanel Grid.Column="1"
-                                Grid.Row="0"
-                                Grid.RowSpan="2"
-                                Spacing="10"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
-                        <TextBlock Text="Custom Background Color"
-                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="12">
-                            <TextBlock Text="Pick a color"
-                                       VerticalAlignment="Center"
-                                       Style="{StaticResource BodyTextBlockStyle}"/>
-                            <Button>
-                                <Button.Content>
-                                    <Border Width="32"
-                                            Height="32"
-                                            CornerRadius="{StaticResource ControlCornerRadius}"
-                                            Background="{x:Bind ViewModel.SelectedPreset.PresetBrush, Mode=OneWay}"/>
-                                </Button.Content>
-                                <Button.Flyout>
-                                    <Flyout>
-                                        <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
-                                                     IsAlphaEnabled="False"
-                                                     IsHexInputVisible="True"/>
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
+                    <Border Grid.Column="1"
+                            Grid.Row="0"
+                            Grid.RowSpan="2"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            CornerRadius="{StaticResource ControlCornerRadius}"
+                            BorderThickness="2"
+                            BorderBrush="{x:Bind ViewModel.CustomBackgroundColorBorderBrush, Mode=OneWay}"
+                            Padding="12">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Custom Background Color"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="12">
+                                <TextBlock Text="Pick a color"
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource BodyTextBlockStyle}"/>
+                                <Button>
+                                    <Button.Content>
+                                        <Border Width="32"
+                                                Height="32"
+                                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                                Background="{x:Bind ViewModel.SelectedPreset.PresetBrush, Mode=OneWay}"/>
+                                    </Button.Content>
+                                    <Button.Flyout>
+                                        <Flyout>
+                                            <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
+                                                         IsAlphaEnabled="False"
+                                                         IsHexInputVisible="True"/>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Border>
                     
                     <!-- HARMONY MODE -->
                     <StackPanel Spacing="8"

@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 using Windows.UI;
 
 // THIS IS A SETTINGS PAGE (For Theme Settings).
-// SETTINGS FROM A DIFFERENT CATEGORY WOULD GO IN A NEW SETTINGS PAGE.
+// SETTINGS FROM A DIFFERENT CATEGORY WOULD GO IN A NEW/DIFFERENT SETTINGS PAGE.
 
 namespace AppBase.Core.ViewModels
 {
@@ -28,11 +28,10 @@ namespace AppBase.Core.ViewModels
 		private readonly INativeBackdropService _nativeBackdropService;
 		private readonly INativeAccentColorService _nativeAccentColorService;
 		private readonly ITheoryThemeService _theoryThemeService;
-		/// Logger
 		private readonly ILogger<ThemeSettingsViewModel> _logger;
 		/// TheoryTheme
-		private DispatcherTimer? _theoryThemeColorDebounceTimer; // For ColorPicker Scroll Debounce.
-		private Color _theoryThemePendingColor;                  // For ColorPicker Scroll Debounce.
+		private DispatcherTimer? _theoryThemeColorDebounceTimer;
+		private Color _theoryThemePendingColor;
 		private bool _priorIsDark = false;
 		private TheoryThemePreset? _selectedTheoryThemePreset;
 		private bool _isApplyingPreset;
@@ -370,6 +369,31 @@ namespace AppBase.Core.ViewModels
 			get => _selectedTheoryThemePreset;
 			set
 			{
+				//if (_selectedTheoryThemePreset == value || value == null || _isApplyingPreset)
+				//{
+				//	return;
+				//}
+
+				//_isApplyingPreset = true;
+				//try
+				//{
+				//	_selectedTheoryThemePreset = value;
+				//	OnPropertyChanged();
+
+				//	_settingsService.Settings.TheoryThemeBackgroundColorHex = value.ColorHex;
+
+				//	if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+				//	{
+				//		_theoryThemeService.Apply();
+				//		_nativeThemeService.ForceThemeRefresh();
+				//	}
+
+				//	OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+				//}
+				//finally
+				//{
+				//	_isApplyingPreset = false;
+				//}
 				if (_selectedTheoryThemePreset == value || value == null || _isApplyingPreset)
 				{
 					return;
@@ -390,6 +414,9 @@ namespace AppBase.Core.ViewModels
 					}
 
 					OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+					// Added: selecting a preset exits custom mode
+					OnPropertyChanged(nameof(IsCustomBackgroundColor));
+					OnPropertyChanged(nameof(CustomBackgroundColorBorderBrush));
 				}
 				finally
 				{
@@ -397,6 +424,22 @@ namespace AppBase.Core.ViewModels
 				}
 			}
 		}
+
+		/// <summary>
+		/// True when TheoryTheme is active and no preset is selected (custom color mode).
+		/// Drives the accent border on the custom color picker area.
+		/// </summary>
+		public bool IsCustomBackgroundColor => _nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
+			&& _selectedTheoryThemePreset == null;
+
+		/// <summary>
+		/// Accent border brush when custom color is active, transparent otherwise.
+		/// Avoids needing a converter in XAML.
+		/// </summary>
+		public SolidColorBrush CustomBackgroundColorBorderBrush => IsCustomBackgroundColor
+			? new SolidColorBrush((_theoryThemeService.CurrentPalette?.Accent
+				?? Microsoft.UI.Colors.Transparent))
+			: new SolidColorBrush(Microsoft.UI.Colors.Transparent);
 		#endregion
 
 		#region Accent Color Properties
@@ -514,6 +557,9 @@ namespace AppBase.Core.ViewModels
 			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
 			OnPropertyChanged(nameof(SelectedPreset));
+			// Added: keep custom-mode indicator in sync
+			OnPropertyChanged(nameof(IsCustomBackgroundColor));
+			OnPropertyChanged(nameof(CustomBackgroundColorBorderBrush));
 		}
 
 		// Theory Theme Helpers
@@ -534,6 +580,25 @@ namespace AppBase.Core.ViewModels
 		// Event Handlers
 		private void OnTheoryColorDebounceTimerTick(object? sender, object e)
 		{
+			//_theoryThemeColorDebounceTimer!.Stop();
+
+			//string hex = ColorHelper.ToHex(_theoryThemePendingColor);
+			//_settingsService.Settings.TheoryThemeBackgroundColorHex = hex;
+
+			//if (_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme)
+			//{
+			//	_theoryThemeService.Apply();
+			//	_nativeThemeService.ForceThemeRefresh();
+			//}
+			//else
+			//{
+			//	_nativeThemeService.ThemeMode = ThemeMode.TheoryTheme;
+			//}
+
+			//OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+
+			//_selectedTheoryThemePreset = null;
+			//OnPropertyChanged(nameof(SelectedPreset));
 			_theoryThemeColorDebounceTimer!.Stop();
 
 			string hex = ColorHelper.ToHex(_theoryThemePendingColor);
@@ -550,6 +615,12 @@ namespace AppBase.Core.ViewModels
 			}
 
 			OnPropertyChanged(nameof(TheoryThemeBackgroundColor));
+
+			// Added: clear preset selection and signal custom mode
+			_selectedTheoryThemePreset = null;
+			OnPropertyChanged(nameof(SelectedPreset));
+			OnPropertyChanged(nameof(IsCustomBackgroundColor));
+			OnPropertyChanged(nameof(CustomBackgroundColorBorderBrush));
 		}
 
 		// Navigation
