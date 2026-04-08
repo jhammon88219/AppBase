@@ -126,5 +126,19 @@
 			/// <summary>Blue channel of the solid background color in dark mode.</summary>
 			public const byte DarkB = 32;
 		}
+
+		// NavigationView
+		/// <summary>
+		/// Layout constants for the shell NavigationView pane.
+		/// Adjust OpenPaneWidth when page names change.
+		/// </summary>
+		//public static class NavigationView
+		//{
+		//	/// <summary>
+		//	/// Width of the expanded nav pane. Sized to fit the longest page name
+		//	/// (currently "Control Demo") plus icon column and padding.
+		//	/// </summary>
+		//	public const double OpenPaneWidth = 180;
+		//}
 	}
 }

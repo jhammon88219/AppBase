@@ -10,11 +10,12 @@
 
     <Grid Margin="0,35,0,0">
         <NavigationView x:Name="SettingsCategoryNavigationView"
+                        OpenPaneLength="{StaticResource SettingsCategoryNavigationViewOpenPaneLength}"
                         PaneDisplayMode="Left"
                         IsSettingsVisible="False"
                         IsBackButtonVisible="Collapsed"
-                        IsPaneToggleButtonVisible="True"
-                        IsPaneOpen="False"
+                        IsPaneToggleButtonVisible="False"
+                        IsPaneOpen="True"
                         SelectionChanged="OnCategorySelectionChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="Theme"

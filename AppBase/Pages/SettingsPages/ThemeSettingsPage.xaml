@@ -8,102 +8,103 @@
       xmlns:theory="using:AppBase.Core.Services.Theme.Theory"
       mc:Ignorable="d">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Padding="24"
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalAlignment="Left">
+        <StackPanel Padding="24"
                 Spacing="32"
                 MaxWidth="800"
                 HorizontalAlignment="Left">
 
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- SECTION: Theme Mode                                     -->
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <StackPanel Spacing="12">
-            <TextBlock Text="Theme Mode"
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- SECTION: Theme Mode                                     -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel Spacing="12">
+                <TextBlock Text="Theme Mode"
                        Style="{StaticResource SubtitleTextBlockStyle}"/>
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <RadioButton Grid.Column="0"
+                    <RadioButton Grid.Column="0"
                              IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
                              Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-                    <StackPanel Spacing="4">
-                        <FontIcon Glyph="&#xE770;"
+                        <StackPanel Spacing="4">
+                            <FontIcon Glyph="&#xE770;"
                                   FontSize="20"/>
-                        <TextBlock Text="System"
+                            <TextBlock Text="System"
                                    Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                        <TextBlock Text="Follow Windows setting"
+                            <TextBlock Text="Follow Windows setting"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+                        </StackPanel>
+                    </RadioButton>
 
-                <RadioButton Grid.Column="1"
+                    <RadioButton Grid.Column="1"
                              IsChecked="{x:Bind ViewModel.IsLightTheme, Mode=TwoWay}"
                              Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-                    <StackPanel Spacing="4">
-                        <FontIcon Glyph="&#xE706;"
+                        <StackPanel Spacing="4">
+                            <FontIcon Glyph="&#xE706;"
                                   FontSize="20"/>
-                        <TextBlock Text="Light"
+                            <TextBlock Text="Light"
                                    Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                        <TextBlock Text="Always light theme"
+                            <TextBlock Text="Always light theme"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+                        </StackPanel>
+                    </RadioButton>
 
-                <RadioButton Grid.Column="2"
+                    <RadioButton Grid.Column="2"
                              IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
                              Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-                    <StackPanel Spacing="4">
-                        <FontIcon Glyph="&#xE708;"
+                        <StackPanel Spacing="4">
+                            <FontIcon Glyph="&#xE708;"
                                   FontSize="20"/>
-                        <TextBlock Text="Dark"
+                            <TextBlock Text="Dark"
                                    Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                        <TextBlock Text="Always dark theme"
+                            <TextBlock Text="Always dark theme"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+                        </StackPanel>
+                    </RadioButton>
 
-                <RadioButton Grid.Column="3"
+                    <RadioButton Grid.Column="3"
                              IsChecked="{x:Bind ViewModel.IsTheoryTheme, Mode=TwoWay}"
                              Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-                    <StackPanel Spacing="4">
-                        <FontIcon Glyph="&#xE790;"
+                        <StackPanel Spacing="4">
+                            <FontIcon Glyph="&#xE790;"
                                   FontSize="20"/>
-                        <TextBlock Text="Theory"
+                            <TextBlock Text="Theory"
                                    Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                        <TextBlock Text="Color theory palette"
+                            <TextBlock Text="Color theory palette"
                                    Style="{StaticResource CaptionTextBlockStyle}"
                                    TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
+                        </StackPanel>
+                    </RadioButton>
 
-            </Grid>
-        </StackPanel>
+                </Grid>
+            </StackPanel>
 
-        
-        
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- SECTION: Accent Color                                   -->
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <StackPanel Spacing="12"
+
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- SECTION: Accent Color                                   -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <StackPanel Spacing="12"
                     Visibility="{x:Bind ViewModel.IsAccentColorPickerVisible, Mode=OneWay}">
-            <TextBlock Text="Accent Color"
+                <TextBlock Text="Accent Color"
                        Style="{StaticResource SubtitleTextBlockStyle}"/>
-        
-            <!-- System / Custom toggle -->
-            <ToggleSwitch Header="Use Windows accent color"
+
+                <!-- System / Custom toggle -->
+                <ToggleSwitch Header="Use Windows accent color"
                           IsOn="{x:Bind ViewModel.UseSystemAccentColor, Mode=TwoWay}"
                           OnContent="System"
                           OffContent="Custom"/>
-        
-            <!-- Custom color picker — only visible when UseSystemAccentColor is false -->
+
+                <!-- Custom color picker — only visible when UseSystemAccentColor is false -->
                 <StackPanel Orientation="Horizontal"
                         Spacing="12"
                         Visibility="{x:Bind ViewModel.CustomAccentColorVisibility, Mode=OneWay}">
@@ -127,33 +128,57 @@
                     </Button>
                 </StackPanel>
             </StackPanel>
-        
-        
-        
-        
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- SECTION: Theory Theme                                   -->
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <StackPanel Spacing="24"
-                    Visibility="{x:Bind ViewModel.IsTheoryThemePanelVisible, Mode=OneWay}">
-                <!-- Dark Presets -->
-                <TextBlock Text="Theory Theme"
-                           Style="{StaticResource SubtitleTextBlockStyle}"/>
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Presets"
-                               Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                    <TextBlock Text="Light"
-                               Style="{StaticResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+
+
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- SECTION: Theory Theme                                   -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <Grid Visibility="{x:Bind ViewModel.IsTheoryThemePanelVisible, Mode=OneWay}">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- TITLE -->
+                <TextBlock Text="Choose a Preset"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,10"
+                           Grid.Row="0"
+                           Grid.Column="0"/>
+
+                <!-- PRESETS, COLOR PICKER, HARMONY MODE -->
+                <Grid Grid.Row="1"
+                      Margin="0,0,10,10">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LIGHT PRESETS -->
                     <ListBox ItemsSource="{x:Bind ViewModel.LightPresets}"
                              SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
                              Background="Transparent"
                              SelectionMode="Single"
+                             Grid.Row="0"
                              ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal"
-                                            Spacing="8"/>
+                                        Spacing="8"/>
                             </ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
                         <ListBox.ItemTemplate>
@@ -170,131 +195,137 @@
                                                HorizontalAlignment="Center"
                                                TextAlignment="Center"
                                                TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- DARK PRESETS -->
+                    <ListBox ItemsSource="{x:Bind ViewModel.DarkPresets}"
+                             SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
+                             Grid.Row="1"
+                             Background="Transparent"
+                             SelectionMode="Single"
+                             ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"
+                                        Spacing="8"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="theory:TheoryThemePreset">
+                                <StackPanel Spacing="4"
+                                        Width="56">
+                                    <Border Width="44"
+                                        Height="44"
+                                        CornerRadius="22"
+                                        Background="{x:Bind PresetBrush}"
+                                        HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{x:Bind Name}"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                     
-                 <!-- Dark presets -->
-                <TextBlock Text="Dark"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                    <ListBox ItemsSource="{x:Bind ViewModel.DarkPresets}"
-                             SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
-                             Background="Transparent"
-                             SelectionMode="Single"
-                             ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal"
-                                            Spacing="8"/>
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="theory:TheoryThemePreset">
-                                <StackPanel Spacing="4"
-                                            Width="56">
-                                    <Border Width="44"
-                                            Height="44"
-                                            CornerRadius="22"
-                                            Background="{x:Bind PresetBrush}"
-                                            HorizontalAlignment="Center"/>
-                                    <TextBlock Text="{x:Bind Name}"
+                    <!-- BACKGROUND COLOR PICKER -->
+                    <StackPanel Grid.Column="1"
+                                Grid.Row="0"
+                                Grid.RowSpan="2"
+                                Spacing="10"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+                        <TextBlock Text="Custom Background Color"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="12">
+                            <TextBlock Text="Pick a color"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource BodyTextBlockStyle}"/>
+                            <Button>
+                                <Button.Content>
+                                    <Border Width="32"
+                                            Height="32"
+                                            CornerRadius="{StaticResource ControlCornerRadius}"
+                                            Background="{x:Bind ViewModel.SelectedPreset.PresetBrush, Mode=OneWay}"/>
+                                </Button.Content>
+                                <Button.Flyout>
+                                    <Flyout>
+                                        <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
+                                                     IsAlphaEnabled="False"
+                                                     IsHexInputVisible="True"/>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                    
+                    <!-- HARMONY MODE -->
+                    <StackPanel Spacing="8"
+                                Grid.Row="3"
+                                Margin="0,10,0,0">
+                        <TextBlock Text="Harmony Mode"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                    
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                    
+                            <RadioButton Grid.Column="0"
+                                         IsChecked="{x:Bind ViewModel.IsComplementaryHarmony, Mode=TwoWay}"
+                                         Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Complementary"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                                               TextWrapping="Wrap"/>
+                                    <TextBlock Text="Maximum contrast"
                                                Style="{StaticResource CaptionTextBlockStyle}"
-                                               HorizontalAlignment="Center"
-                                               TextAlignment="Center"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </StackPanel>
+                            </RadioButton>
+                    
+                            <RadioButton Grid.Column="1"
+                                     IsChecked="{x:Bind ViewModel.IsSplitComplementaryHarmony, Mode=TwoWay}"
+                                     Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Split"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           TextWrapping="Wrap"/>
+                                    <TextBlock Text="Softer contrast"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                    
+                            <RadioButton Grid.Column="2"
+                                     IsChecked="{x:Bind ViewModel.IsMonochromaticHarmony, Mode=TwoWay}"
+                                     Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Monochromatic"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           TextWrapping="Wrap"/>
+                                    <TextBlock Text="Cohesive tones"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </Grid>
+                    </StackPanel>
+                    
+                </Grid>
 
-        <!-- Custom Background Color -->
-        <StackPanel Spacing="8">
-            <TextBlock Text="Custom Background Color"
-                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
-            <StackPanel Orientation="Horizontal"
-                        Spacing="12">
-                <TextBlock Text="Pick a color"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource BodyTextBlockStyle}"/>
-                <Button>
-                    <Button.Content>
-                        <Border Width="32"
-                                Height="32"
-                                CornerRadius="{StaticResource ControlCornerRadius}"
-                                Background="{x:Bind ViewModel.SelectedPreset.PresetBrush, Mode=OneWay}"/>
-                    </Button.Content>
-                    <Button.Flyout>
-                        <Flyout>
-                            <ColorPicker Color="{x:Bind ViewModel.TheoryThemeBackgroundColor, Mode=TwoWay}"
-                                         IsAlphaEnabled="False"
-                                         IsHexInputVisible="True"/>
-                        </Flyout>
-                    </Button.Flyout>
-                </Button>
-            </StackPanel>
-        </StackPanel>
+                
 
-        <!-- Harmony Mode -->
-        <StackPanel Spacing="8">
-            <TextBlock Text="Harmony Mode"
-                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-        
-                <RadioButton Grid.Column="0"
-                             IsChecked="{x:Bind ViewModel.IsComplementaryHarmony, Mode=TwoWay}"
-                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Complementary"
-                                   Style="{StaticResource BodyStrongTextBlockStyle}"
-                                   TextWrapping="Wrap"/>
-                        <TextBlock Text="Maximum contrast"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
-        
-                <RadioButton Grid.Column="1"
-                             IsChecked="{x:Bind ViewModel.IsSplitComplementaryHarmony, Mode=TwoWay}"
-                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Split"
-                                   Style="{StaticResource BodyStrongTextBlockStyle}"
-                                   TextWrapping="Wrap"/>
-                        <TextBlock Text="Softer contrast"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
-        
-                <RadioButton Grid.Column="2"
-                             IsChecked="{x:Bind ViewModel.IsMonochromaticHarmony, Mode=TwoWay}"
-                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Monochromatic"
-                                   Style="{StaticResource BodyStrongTextBlockStyle}"
-                                   TextWrapping="Wrap"/>
-                        <TextBlock Text="Cohesive tones"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap"/>
-                    </StackPanel>
-                </RadioButton>
-        
+                
             </Grid>
+            
         </StackPanel>
-
-</StackPanel>
-        
-        
-        
-        
-    </StackPanel>
-</ScrollViewer>
+    </ScrollViewer>
 </Page>

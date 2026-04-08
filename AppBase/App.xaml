@@ -13,6 +13,9 @@
             </ResourceDictionary.MergedDictionaries>
             
             <!-- Other app resources here -->
+            <!-- NavigationView Layout -->
+            <x:Double x:Key="SettingsCategoryNavigationViewOpenPaneLength">180</x:Double>
+            
         </ResourceDictionary>
     </Application.Resources>
 </Application>
