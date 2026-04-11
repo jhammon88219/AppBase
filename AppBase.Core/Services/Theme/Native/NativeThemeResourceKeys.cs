@@ -203,6 +203,9 @@
 			public const string ItemBackgroundDisabled = "NavigationViewItemBackgroundDisabled";
 			public const string SelectionIndicatorForeground = "NavigationViewSelectionIndicatorForeground";
 			public const string ContentBackground = "NavigationViewContentBackground";
+			public const string ContentGridBorderBrush = "NavigationViewContentGridBorderBrush";
+			public const string ContentGridCornerRadius = "NavigationViewContentGridCornerRadius";
+			public const string ContentGridMargin = "NavigationViewContentGridMargin";
 		}
 	}
 }

@@ -390,6 +390,7 @@ namespace AppBase.Core.Services.Theme.Theory
 			dict[NativeThemeResourceKeys.NavigationView.ItemBackgroundDisabled] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 			dict[NativeThemeResourceKeys.NavigationView.SelectionIndicatorForeground] = new SolidColorBrush(palette.Accent);
 			dict[NativeThemeResourceKeys.NavigationView.ContentBackground] = new SolidColorBrush(palette.Background);
+			dict[NativeThemeResourceKeys.NavigationView.ContentGridBorderBrush] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 
 			return dict;
 		}
