@@ -5,14 +5,18 @@
     <!-- Preset Swatch ListBoxItem Style -->
     <Style x:Key="PresetSwatchListBoxItemStyle"
            TargetType="ListBoxItem">
+        
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Grid>
+                        
+                        <!-- VisualStateManager -->
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />

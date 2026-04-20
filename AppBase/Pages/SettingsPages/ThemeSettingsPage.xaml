@@ -11,9 +11,9 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalAlignment="Left">
         <StackPanel Padding="24"
-                Spacing="32"
-                MaxWidth="800"
-                HorizontalAlignment="Left">
+                    Spacing="32"
+                    MaxWidth="800"
+                    HorizontalAlignment="Left">
 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- SECTION: Theme Mode                                     -->
@@ -174,7 +174,8 @@
                              Background="Transparent"
                              SelectionMode="Single"
                              Grid.Row="0"
-                             ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
+                             ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}"
+                             Margin="0,0,10,0">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal"
@@ -184,7 +185,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="theory:TheoryThemePreset">
                                 <StackPanel Spacing="4"
-                                            Width="56">
+                                            Width="64">
                                     <Border Width="44"
                                             Height="44"
                                             CornerRadius="22"
@@ -206,7 +207,8 @@
                              Grid.Row="1"
                              Background="Transparent"
                              SelectionMode="Single"
-                             ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}">
+                             ItemContainerStyle="{StaticResource PresetSwatchListBoxItemStyle}"
+                             Margin="0,0,10,0">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal"
@@ -216,7 +218,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="theory:TheoryThemePreset">
                                 <StackPanel Spacing="4"
-                                        Width="56">
+                                        Width="64">
                                     <Border Width="44"
                                         Height="44"
                                         CornerRadius="22"
