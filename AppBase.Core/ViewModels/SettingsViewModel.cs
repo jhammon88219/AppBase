@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
 // THIS IS THE ACTUAL SETTINGS PAGE, IT CONTAINS THE NESTED NavigationView FOR SETTINGS CATEGORIES.
-// SETTINGS ARE NOT PLACED HERE.
 
 namespace AppBase.ViewModels
 {

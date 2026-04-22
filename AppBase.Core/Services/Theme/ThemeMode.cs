@@ -26,6 +26,15 @@
 		/// Accent color, text colors, and surface hierarchy are calculated automatically.
 		/// Backdrop effects are disabled in this mode.
 		/// </summary>
-		TheoryTheme = 3
+		TheoryTheme = 3,
+
+		// Step 1 Add
+		/// <summary>
+		/// Provides native or custom image-based backdrop effects.
+		/// Native mode offers Mica, Mica Alt, and Acrylic.
+		/// Custom mode processes a user-chosen image into a Mica-like blurred backdrop.
+		/// Light/dark polarity follows the system theme.
+		/// </summary>
+        Backdrop = 4
 	}
 }

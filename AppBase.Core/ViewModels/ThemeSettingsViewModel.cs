@@ -114,6 +114,24 @@ namespace AppBase.Core.ViewModels
 				}
 			}
 		}
+
+		// Step 7 Added
+		/// <summary>
+		/// Gets or sets whether Backdrop theme mode is selected.
+		/// </summary>
+		public bool IsBackdropTheme
+		{
+			get => _nativeThemeService.ThemeMode == ThemeMode.Backdrop;
+			set
+			{
+				if (value && _nativeThemeService.ThemeMode != ThemeMode.Backdrop)
+				{
+					_nativeThemeService.ThemeMode = ThemeMode.Backdrop;
+					NotifyThemePropertiesChanged();
+				}
+			}
+		}
+
 		#endregion
 
 		#region Backdrop Properties
@@ -193,14 +211,28 @@ namespace AppBase.Core.ViewModels
 				}
 			}
 		}
+
+
+		// Step 7 Replace
 		/// <summary>
 		/// Controls visibility of the backdrop picker.
 		/// Hidden when TheoryTheme is active — backdrop is forced off in that mode.
 		/// </summary>
-		public Visibility IsBackdropPickerVisible =>
+		public Visibility IsBackdropPickerVisibleOLD =>
 			_nativeThemeService.ThemeMode == ThemeMode.TheoryTheme
 				? Visibility.Collapsed
 				: Visibility.Visible;
+		// With
+		/// <summary>
+		/// Controls visibility of the backdrop picker panel.
+		/// Changed: only visible when Backdrop theme mode is active.
+		/// </summary>
+		public Visibility IsBackdropPickerVisible =>
+			_nativeThemeService.ThemeMode == ThemeMode.Backdrop
+				? Visibility.Visible
+				: Visibility.Collapsed;
+
+
 		#endregion
 
 		#region Theory Theme Properties
@@ -498,7 +530,9 @@ namespace AppBase.Core.ViewModels
 		}
 
 		// Property Changed Notification
-		private void NotifyThemePropertiesChanged()
+
+		// Step 8 Replace
+		private void NotifyThemePropertiesChangedOLD()
 		{
 			OnPropertyChanged(nameof(IsSystemTheme));
 			OnPropertyChanged(nameof(IsLightTheme));
@@ -514,6 +548,28 @@ namespace AppBase.Core.ViewModels
 			// background after TheoryTheme is removed. No-op if TheoryTheme is active.
 			_nativeBackdropService.Reapply();
 		}
+		// With
+		private void NotifyThemePropertiesChanged()
+		{
+			OnPropertyChanged(nameof(IsSystemTheme));
+			OnPropertyChanged(nameof(IsLightTheme));
+			OnPropertyChanged(nameof(IsDarkTheme));
+			OnPropertyChanged(nameof(IsTheoryTheme));
+			// Added: Backdrop mode radio button state
+			OnPropertyChanged(nameof(IsBackdropTheme));
+			OnPropertyChanged(nameof(IsBackdropPickerVisible));
+			OnPropertyChanged(nameof(IsAccentColorPickerVisible));
+			OnPropertyChanged(nameof(IsTheoryThemePanelVisible));
+
+			_nativeAccentColorService.ApplyAccentColor();
+
+			// Reapply backdrop when switching themes — applies or removes
+			// system backdrop based on whether Backdrop mode is active.
+			_nativeBackdropService.Reapply();
+		}
+
+
+
 		private void NotifyBackdropPropertiesChanged()
 		{
 			OnPropertyChanged(nameof(IsMicaBackdrop));

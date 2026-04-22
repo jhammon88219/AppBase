@@ -90,7 +90,10 @@ namespace AppBase.Core.Services.Theme.Native
 
 			_logger.LogInformation("NativeThemeService initialized.");
 		}
-		public void ForceThemeRefresh()
+
+
+		// Step 2 Replace
+		public void ForceThemeRefreshOLD()
 		{
 			if (_rootElement == null)
 			{
@@ -149,7 +152,71 @@ namespace AppBase.Core.Services.Theme.Native
 				_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
 			});
 		}
-		private void ApplyTheme()
+		// With
+		public void ForceThemeRefresh()
+		{
+			if (_rootElement == null)
+			{
+				_logger.LogWarning("ForceThemeRefresh called before Initialize.");
+				return;
+			}
+
+			if (_isRefreshPending)
+			{
+				_logger.LogDebug("ForceThemeRefresh already pending, coalescing.");
+				return;
+			}
+
+			_isRefreshPending = true;
+
+			_rootElement.DispatcherQueue.TryEnqueue(() =>
+			{
+				_isRefreshPending = false;
+
+				if (_rootElement == null)
+				{
+					return;
+				}
+
+				ElementTheme themeToRestore = ThemeMode switch
+				{
+					ThemeMode.Light => ElementTheme.Light,
+					ThemeMode.Dark => ElementTheme.Dark,
+					ThemeMode.TheoryTheme => _theoryThemeService.CurrentPalette?.IsDark == true
+						? ElementTheme.Dark
+						: ElementTheme.Light,
+					ThemeMode.System => ElementTheme.Default,
+					// Added: Backdrop follows system polarity
+					ThemeMode.Backdrop => ElementTheme.Default,
+					_ => ElementTheme.Default
+				};
+
+				ElementTheme toggleTarget;
+
+				if (themeToRestore == ElementTheme.Light)
+				{
+					toggleTarget = ElementTheme.Dark;
+				}
+				else if (themeToRestore == ElementTheme.Dark)
+				{
+					toggleTarget = ElementTheme.Light;
+				}
+				else
+				{
+					toggleTarget = _rootElement.ActualTheme == ElementTheme.Dark
+						? ElementTheme.Light
+						: ElementTheme.Dark;
+				}
+
+				_rootElement.RequestedTheme = toggleTarget;
+				_rootElement.RequestedTheme = themeToRestore;
+
+				_logger.LogDebug("ForceThemeRefresh completed. Restored to {ThemeMode}", ThemeMode);
+			});
+		}
+
+		// Step 3 Replace
+		private void ApplyThemeOLD()
 		{
 			if (_rootElement == null)
 			{
@@ -191,6 +258,53 @@ namespace AppBase.Core.Services.Theme.Native
 
 			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
 		}
+		// With
+		private void ApplyTheme()
+		{
+			if (_rootElement == null)
+			{
+				_logger.LogWarning("ApplyTheme called before Initialize.");
+				return;
+			}
+
+			if (ThemeMode == ThemeMode.TheoryTheme)
+			{
+				_theoryThemeService.Apply();
+
+				ElementTheme derivedTheme = _theoryThemeService.CurrentPalette?.IsDark == true
+					? ElementTheme.Dark
+					: ElementTheme.Light;
+
+				_rootElement.RequestedTheme = derivedTheme;
+				ForceThemeRefresh();
+
+				_logger.LogInformation("TheoryTheme applied. Derived polarity: {Theme}", derivedTheme);
+				return;
+			}
+
+			if (_theoryThemeService.CurrentPalette != null)
+			{
+				_theoryThemeService.Remove();
+			}
+
+			ElementTheme themeToApply = ThemeMode switch
+			{
+				ThemeMode.Light => ElementTheme.Light,
+				ThemeMode.Dark => ElementTheme.Dark,
+				ThemeMode.System => ElementTheme.Default,
+				// Added: Backdrop follows system polarity
+				ThemeMode.Backdrop => ElementTheme.Default,
+				_ => ElementTheme.Default
+			};
+
+			_rootElement.RequestedTheme = themeToApply;
+
+			ForceThemeRefresh();
+
+			_logger.LogInformation("ApplyTheme set RequestedTheme to {Theme}", themeToApply);
+		}
+
+
 
 		//Private Helpers
 		/// <summary>
