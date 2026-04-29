@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "microSCADA (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "microSCADA (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
