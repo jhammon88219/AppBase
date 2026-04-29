@@ -1,5 +1,8 @@
 using AppBase.Constants;
 using AppBase.Core.Constants;
+using MicroScada.Core.Services.Connection;
+using MicroScada.Core.Services.Tags;
+using MicroScada.Core.ViewModels;
 using AppBase.Core.Services.Theme;
 using AppBase.Core.Services.Theme.Native;
 using AppBase.Core.Services.Theme.Theory;
@@ -87,12 +90,20 @@ namespace AppBase
 			services.AddSingleton<IToastNotificationService, ToastNotificationService>();
 			services.AddSingleton<IWindowManagerService, WindowManagerService>();
 
+			// MicroScada Services
+			services.AddSingleton<IConnectionService, ConnectionService>();
+			services.AddSingleton<ITagService, TagService>();
+
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();
 			services.AddSingleton<SettingsViewModel>();
 			services.AddSingleton<ShellViewModel>();
 			services.AddSingleton<ControlDemoViewModel>();
 			services.AddSingleton<ThemeSettingsViewModel>();
+
+			// MicroScada ViewModels
+			services.AddSingleton<DeviceManagerViewModel>();
+			services.AddSingleton<MonitorViewModel>();
 
 			// Window
 			services.AddSingleton<ShellWindow>();
@@ -102,6 +113,10 @@ namespace AppBase
 			services.AddTransient<SettingsPage>();
 			services.AddTransient<ControlDemoPage>();
 			services.AddTransient<ThemeSettingsPage>();
+
+			// MicroScada Pages
+			services.AddTransient<DeviceManagerPage>();
+			services.AddTransient<MonitorPage>();
 
 			return services.BuildServiceProvider();
 		}
@@ -114,6 +129,8 @@ namespace AppBase
 			navigationService.RegisterPage(PageKeys.Home, typeof(HomePage));
 			navigationService.RegisterPage(PageKeys.Settings, typeof(SettingsPage));
 			navigationService.RegisterPage(PageKeys.ControlDemo, typeof(ControlDemoPage));
+			navigationService.RegisterPage(PageKeys.DeviceManager, typeof(DeviceManagerPage));
+			navigationService.RegisterPage(PageKeys.Monitor, typeof(MonitorPage));
 
 			#region Move to Helpers???
 			// Pre-inject TheoryTheme resources before the window opens so controls

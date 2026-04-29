@@ -21,5 +21,13 @@
 		/// Key for the Control Demo page.
 		/// </summary>
 		public const string ControlDemo = "ControlDemo";
+		/// <summary>
+		/// Key for the Device Manager page.
+		/// </summary>
+		public const string DeviceManager = "DeviceManager";
+		/// <summary>
+		/// Key for the Live Monitor page.
+		/// </summary>
+		public const string Monitor = "Monitor";
 	}
 }

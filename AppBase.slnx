@@ -5,6 +5,7 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="AppBase.Core/AppBase.Core.csproj" Id="d5037694-2f5f-41c1-9053-59d7e4c41a0d" />
+  <Project Path="MicroScada.Core/MicroScada.Core.csproj" Id="f7a2e891-3c4d-4b5e-9f60-1d2c3e4f5a6b" />
   <Project Path="AppBase.Tests/AppBase.Tests.csproj" Id="83db409c-38de-4ffc-8031-efc400e59240">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />

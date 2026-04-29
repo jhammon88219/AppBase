@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="AppBase.Pages.DeviceManagerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24,32,24,32"
+                    Spacing="24"
+                    MaxWidth="600"
+                    HorizontalAlignment="Left">
+
+            <TextBlock Text="{x:Bind ViewModel.PageTitle}"
+                       Style="{StaticResource TitleTextBlockStyle}"/>
+
+            <InfoBar IsOpen="True"
+                     IsClosable="False"
+                     Severity="Informational"
+                     Title="Status"
+                     Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"/>
+
+            <StackPanel Spacing="12">
+                <TextBlock Text="Connection Settings"
+                           Style="{StaticResource SubtitleTextBlockStyle}"/>
+
+                <TextBox Header="Device Name"
+                         Text="{x:Bind ViewModel.DeviceName, Mode=TwoWay}"
+                         PlaceholderText="e.g. Arduino Uno"
+                         Width="300"
+                         HorizontalAlignment="Left"/>
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Bottom">
+                    <ComboBox Header="COM Port"
+                              ItemsSource="{x:Bind ViewModel.AvailablePorts}"
+                              SelectedItem="{x:Bind ViewModel.SelectedPort, Mode=TwoWay}"
+                              Width="160"/>
+                    <Button Content="Refresh"
+                            VerticalAlignment="Bottom"
+                            Command="{x:Bind ViewModel.RefreshPortsCommand}"/>
+                </StackPanel>
+
+                <ComboBox Header="Baud Rate"
+                          ItemsSource="{x:Bind ViewModel.BaudRates}"
+                          SelectedItem="{x:Bind ViewModel.BaudRate, Mode=TwoWay}"
+                          Width="160"
+                          HorizontalAlignment="Left"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="8">
+                <Button Content="Connect"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Command="{x:Bind ViewModel.ConnectCommand}"/>
+                <Button Content="Disconnect"
+                        Command="{x:Bind ViewModel.DisconnectCommand}"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

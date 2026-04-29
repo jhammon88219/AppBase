@@ -56,6 +56,18 @@
                         <FontIcon Glyph="&#xE7FB;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <!-- Device Manager -->
+                <NavigationViewItem Content="Device Manager" Tag="DeviceManager">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE839;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <!-- Live Monitor -->
+                <NavigationViewItem Content="Live Monitor" Tag="Monitor">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE9D9;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             
             <!-- Bottom Nav Items -->

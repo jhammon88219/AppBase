@@ -15,7 +15,9 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Pages\ControlDemoPage.xaml" />
+    <None Remove="Pages\DeviceManagerPage.xaml" />
     <None Remove="Pages\HomePage.xaml" />
+    <None Remove="Pages\MonitorPage.xaml" />
     <None Remove="Pages\SettingsPage.xaml" />
     <None Remove="Pages\SettingsPages\ThemeSettingsPage.xaml" />
     <None Remove="ShellWindow.xaml" />
@@ -60,6 +62,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AppBase.Core\AppBase.Core.csproj" />
+    <ProjectReference Include="..\MicroScada.Core\MicroScada.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Page Update="Styles\ListBox.xaml">
@@ -68,6 +71,16 @@
   </ItemGroup>
   <ItemGroup>
     <Page Update="Pages\ControlDemoPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Pages\DeviceManagerPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Pages\MonitorPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
