@@ -17,10 +17,4 @@
     <Platform Solution="*|x86" Project="x86" />
     <Deploy />
   </Project>
-  <Project Path="microSCADA/microSCADA.csproj" Id="f40f9de6-7194-4c62-8b23-59fc63144177">
-    <Platform Solution="*|ARM64" Project="ARM64" />
-    <Platform Solution="*|x64" Project="x64" />
-    <Platform Solution="*|x86" Project="x86" />
-    <Deploy />
-  </Project>
 </Solution>
