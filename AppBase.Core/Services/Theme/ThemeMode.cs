@@ -27,8 +27,6 @@
 		/// Backdrop effects are disabled in this mode.
 		/// </summary>
 		TheoryTheme = 3,
-
-		// Step 1 Add
 		/// <summary>
 		/// Provides native or custom image-based backdrop effects.
 		/// Native mode offers Mica, Mica Alt, and Acrylic.

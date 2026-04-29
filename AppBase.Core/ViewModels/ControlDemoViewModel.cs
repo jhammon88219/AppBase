@@ -1,4 +1,5 @@
-﻿using AppBase.Services.Navigation;
+using AppBase.Services.Navigation;
+using AppBase.Core.Services.Toast;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
@@ -11,6 +12,8 @@ namespace AppBase.Core.ViewModels
 	{
 		// Private Fields
 		private readonly ILogger<ControlDemoViewModel> _logger;
+		private readonly IToastNotificationService _toastService;
+		private readonly AppBase.Core.Services.Windowing.IWindowManagerService _windowManagerService;
 
 		// Observable Properties
 		/// Selection State
@@ -42,9 +45,11 @@ namespace AppBase.Core.ViewModels
 		};
 
 		// Constructor
-		public ControlDemoViewModel(ILogger<ControlDemoViewModel> logger)
+		public ControlDemoViewModel(ILogger<ControlDemoViewModel> logger, IToastNotificationService toastService, AppBase.Core.Services.Windowing.IWindowManagerService windowManagerService)
 		{
 			_logger = logger;
+			_toastService = toastService;
+			_windowManagerService = windowManagerService;
 			_logger.LogInformation("ControlDemoViewModel constructed.");
 		}
 
@@ -52,6 +57,16 @@ namespace AppBase.Core.ViewModels
 		[RelayCommand] private void ToggleProgress()
 		{
 			IsProgressIndeterminate = !IsProgressIndeterminate;
+		}
+
+		[RelayCommand] private void ShowTestToast()
+		{
+			_toastService.ShowToast("Hello WinUI 3", "This is a native Windows Toast Notification triggered from a ViewModel.");
+		}
+
+		[RelayCommand] private void OpenSecondaryWindow()
+		{
+			_windowManagerService.OpenWindow(AppBase.Constants.PageKeys.Settings, null, "Settings (Secondary)");
 		}
 
 		// Navigation

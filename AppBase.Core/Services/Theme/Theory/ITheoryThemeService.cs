@@ -1,4 +1,5 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
+using System;
 
 namespace AppBase.Core.Services.Theme.Theory
 {
@@ -8,6 +9,12 @@ namespace AppBase.Core.Services.Theme.Theory
 	/// </summary>
 	public interface ITheoryThemeService
 	{
+		/// <summary>
+		/// Fired after Apply() or Remove() completes, signaling that the active
+		/// palette (or lack thereof) has changed.  Subscribers such as
+		/// WindowManagerService use this to re-theme secondary windows.
+		/// </summary>
+		event EventHandler? ThemeChanged;
 		/// <summary>
 		/// Initializes the service with the root element needed for theme refresh.
 		/// Must be called after the window content is loaded.

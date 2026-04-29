@@ -318,6 +318,22 @@
                                 MaxWidth="800"
                                 HorizontalAlignment="Left">
 
+                        <!-- Toast Notification -->
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Toast Notifications"
+                                       Style="{StaticResource SubtitleTextBlockStyle}"/>
+                            <Button Content="Show Test Toast"
+                                    Command="{x:Bind ViewModel.ShowTestToastCommand}"/>
+                        </StackPanel>
+
+                        <!-- Windowing -->
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Windowing"
+                                       Style="{StaticResource SubtitleTextBlockStyle}"/>
+                            <Button Content="Open Secondary Window"
+                                    Command="{x:Bind ViewModel.OpenSecondaryWindowCommand}"/>
+                        </StackPanel>
+
                         <!-- InfoBar -->
                         <StackPanel Spacing="12">
                             <TextBlock Text="InfoBar"

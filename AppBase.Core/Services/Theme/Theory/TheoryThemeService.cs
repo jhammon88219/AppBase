@@ -1,4 +1,4 @@
-﻿using AppBase.Core.Helpers;
+using AppBase.Core.Helpers;
 using AppBase.Core.Services.Theme.Native;
 using AppBase.Services.Settings;
 using Microsoft.Extensions.Logging;
@@ -23,6 +23,9 @@ namespace AppBase.Core.Services.Theme.Theory
 		private readonly ISettingsService _settingsService;
 		private FrameworkElement? _rootElement;
 		private ResourceDictionary? _overrideDictionary;
+
+		// Events
+		public event EventHandler? ThemeChanged;
 
 		// Public Properties
 		public bool IsInitialized => _rootElement != null;
@@ -75,6 +78,8 @@ namespace AppBase.Core.Services.Theme.Theory
 				                   _settingsService.Settings.TheoryThemeBackgroundColorHex,
 				                   harmonyMode,
 				                   palette.IsDark);
+
+			ThemeChanged?.Invoke(this, EventArgs.Empty);
 		}
 		public void Remove()
 		{
@@ -83,6 +88,8 @@ namespace AppBase.Core.Services.Theme.Theory
 			CurrentPalette = null;
 
 			_logger.LogInformation("TheoryTheme removed.");
+
+			ThemeChanged?.Invoke(this, EventArgs.Empty);
 		}
 
 		// Private Helpers

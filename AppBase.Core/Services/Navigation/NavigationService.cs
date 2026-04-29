@@ -1,4 +1,4 @@
-﻿using AppBase.Constants;
+using AppBase.Constants;
 using AppBase.Services.Dialog;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml.Controls;
@@ -296,6 +296,14 @@ namespace AppBase.Services.Navigation
 		public void SyncNavigationViewSelection()
 		{
 			UpdateSelectedNavigationItem();
+		}
+		public Type? GetPageType(string pageKey)
+		{
+			if (_pageRegistry.TryGetValue(pageKey, out Type? pageType))
+			{
+				return pageType;
+			}
+			return null;
 		}
 
 		// Helpers

@@ -9,32 +9,39 @@
         Title="ShellWindow">
 
     <Grid x:Name="ShellRootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title Bar -->
+        <Grid x:Name="AppTitleBar"
+              Grid.Row="0"
+              Height="48"
+              Background="Transparent">
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="16,0,0,0"
+                        Spacing="12">
+                <FontIcon Glyph="&#xE912;"
+                          FontSize="16"
+                          VerticalAlignment="Center"/>
+                <TextBlock Text="{x:Bind ViewModel.AppName}"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource CaptionTextBlockStyle}"/>
+                <TextBlock Text="{x:Bind ViewModel.Version}"
+                           VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Style="{StaticResource CaptionTextBlockStyle}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Navigation View -->
         <NavigationView x:Name="ShellNavigationView"
+                        Grid.Row="1"
                         SelectionChanged="OnNavigationSelectionChanged"
                         BackRequested="OnBackRequested"
                         IsSettingsVisible="True">
-            <!-- App Identity Section -->
-            <NavigationView.PaneCustomContent>
-                <Grid Visibility="{x:Bind ShellNavigationView.IsPaneOpen, Mode=OneWay}"
-                      HorizontalAlignment="Center"
-                      Margin="0,0,0,10">
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <FontIcon Glyph="&#xE912;"
-                              FontSize="25"/>
-                    <TextBlock Text="{x:Bind ViewModel.AppName}"
-                               HorizontalAlignment="Center"
-                               Grid.Row="1"
-                               Margin="0,0,0,5"
-                               FontSize="24"/>
-                    <TextBlock Text="{x:Bind ViewModel.Version}"
-                               HorizontalAlignment="Center"
-                               Grid.Row="2"/>
-                </Grid>
-            </NavigationView.PaneCustomContent>
             <NavigationView.MenuItems>
                 <!-- Top Nav Items -->
                 <!-- Home -->

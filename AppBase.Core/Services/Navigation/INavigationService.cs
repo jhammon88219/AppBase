@@ -1,4 +1,4 @@
-﻿using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Threading.Tasks;
 
@@ -51,5 +51,9 @@ namespace AppBase.Services.Navigation
 		/// Synchronizes the NavigationView selection with the current page.
 		/// </summary>
 		void SyncNavigationViewSelection();
+		/// <summary>
+		/// Gets the registered Type for a given pageKey.
+		/// </summary>
+		Type? GetPageType(string pageKey);
 	}
 }

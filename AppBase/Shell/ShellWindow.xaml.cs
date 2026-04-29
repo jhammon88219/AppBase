@@ -32,6 +32,7 @@ namespace AppBase
 		{
 			InitializeComponent();
 			this.ExtendsContentIntoTitleBar = true;
+			this.SetTitleBar(AppTitleBar);
 
 			_dialogService = dialogService;
 			_navigationService = navigationService;

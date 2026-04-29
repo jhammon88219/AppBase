@@ -1,4 +1,4 @@
-﻿using AppBase.Constants;
+using AppBase.Constants;
 using AppBase.Core.Constants;
 using AppBase.Core.Services.Theme;
 using AppBase.Core.Services.Theme.Native;
@@ -9,6 +9,9 @@ using AppBase.Pages.SettingsPages;
 using AppBase.Services.Dialog;
 using AppBase.Services.Navigation;
 using AppBase.Services.Settings;
+using AppBase.Core.Services.Toast;
+using AppBase.Core.Services.Windowing;
+using AppBase.Services.Windowing;
 using AppBase.Shell;
 using AppBase.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -81,6 +84,8 @@ namespace AppBase
 			services.AddSingleton<INativeBackdropService, NativeBackdropService>();
 			services.AddSingleton<INativeAccentColorService, NativeAccentColorService>();
 			services.AddSingleton<ITheoryThemeService, TheoryThemeService>();
+			services.AddSingleton<IToastNotificationService, ToastNotificationService>();
+			services.AddSingleton<IWindowManagerService, WindowManagerService>();
 
 			// ViewModels
 			services.AddSingleton<HomeViewModel>();

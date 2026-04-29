@@ -15,15 +15,15 @@
                     MaxWidth="800"
                     HorizontalAlignment="Left">
 
-            <!-- Step 9 Replace --> 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- SECTION: Theme Mode                                     -->
             <!-- ═══════════════════════════════════════════════════════ -->
-            <!--<StackPanel Spacing="12">
+            <StackPanel Spacing="12">
                 <TextBlock Text="Theme Mode"
-                       Style="{StaticResource SubtitleTextBlockStyle}"/>
+                           Style="{StaticResource SubtitleTextBlockStyle}"/>
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
@@ -31,16 +31,16 @@
                     </Grid.ColumnDefinitions>
 
                     <RadioButton Grid.Column="0"
-                             IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
-                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                                 IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
+                                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
                         <StackPanel Spacing="4">
                             <FontIcon Glyph="&#xE770;"
-                                  FontSize="20"/>
+                                      FontSize="20"/>
                             <TextBlock Text="System"
-                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
                             <TextBlock Text="Follow Windows setting"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap"/>
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap"/>
                         </StackPanel>
                     </RadioButton>
 
@@ -86,100 +86,21 @@
                         </StackPanel>
                     </RadioButton>
 
+                    <RadioButton Grid.Column="4"
+                             IsChecked="{x:Bind ViewModel.IsBackdropTheme, Mode=TwoWay}"
+                             Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                        <StackPanel Spacing="4">
+                            <FontIcon Glyph="&#xE91B;"
+                                  FontSize="20"/>
+                            <TextBlock Text="Backdrop"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="Window backdrop effects"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </RadioButton>
                 </Grid>
-            </StackPanel>-->
-            <!-- With -->
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <!-- SECTION: Theme Mode                                     -->
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <StackPanel Spacing="12">
-    <TextBlock Text="Theme Mode"
-           Style="{StaticResource SubtitleTextBlockStyle}"/>
-    <!-- Changed: 5 columns for new Backdrop mode -->
-    <Grid ColumnSpacing="8">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <RadioButton Grid.Column="0"
-                 IsChecked="{x:Bind ViewModel.IsSystemTheme, Mode=TwoWay}"
-                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <FontIcon Glyph="&#xE770;"
-                      FontSize="20"/>
-                <TextBlock Text="System"
-                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Follow Windows setting"
-                       Style="{StaticResource CaptionTextBlockStyle}"
-                       TextWrapping="Wrap"/>
             </StackPanel>
-        </RadioButton>
-
-        <RadioButton Grid.Column="1"
-                 IsChecked="{x:Bind ViewModel.IsLightTheme, Mode=TwoWay}"
-                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <FontIcon Glyph="&#xE706;"
-                      FontSize="20"/>
-                <TextBlock Text="Light"
-                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Always light theme"
-                       Style="{StaticResource CaptionTextBlockStyle}"
-                       TextWrapping="Wrap"/>
-            </StackPanel>
-        </RadioButton>
-
-        <RadioButton Grid.Column="2"
-                 IsChecked="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
-                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <FontIcon Glyph="&#xE708;"
-                      FontSize="20"/>
-                <TextBlock Text="Dark"
-                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Always dark theme"
-                       Style="{StaticResource CaptionTextBlockStyle}"
-                       TextWrapping="Wrap"/>
-            </StackPanel>
-        </RadioButton>
-
-        <RadioButton Grid.Column="3"
-                 IsChecked="{x:Bind ViewModel.IsTheoryTheme, Mode=TwoWay}"
-                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <FontIcon Glyph="&#xE790;"
-                      FontSize="20"/>
-                <TextBlock Text="Theory"
-                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Color theory palette"
-                       Style="{StaticResource CaptionTextBlockStyle}"
-                       TextWrapping="Wrap"/>
-            </StackPanel>
-        </RadioButton>
-
-        <!-- Added: Backdrop theme mode -->
-        <RadioButton Grid.Column="4"
-                 IsChecked="{x:Bind ViewModel.IsBackdropTheme, Mode=TwoWay}"
-                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <FontIcon Glyph="&#xE91B;"
-                      FontSize="20"/>
-                <TextBlock Text="Backdrop"
-                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Window backdrop effects"
-                       Style="{StaticResource CaptionTextBlockStyle}"
-                       TextWrapping="Wrap"/>
-            </StackPanel>
-        </RadioButton>
-
-    </Grid>
-</StackPanel>
-            
-            
 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- SECTION: Accent Color                                   -->
@@ -219,9 +140,6 @@
                     </Button>
                 </StackPanel>
             </StackPanel>
-
-
-
 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- SECTION: Theory Theme                                   -->
@@ -424,75 +342,72 @@
                 
             </Grid>
             
-            
-            <!-- Step 10 Added -->
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- SECTION: Backdrop                                       -->
             <!-- ═══════════════════════════════════════════════════════ -->
             <StackPanel Spacing="12"
-            Visibility="{x:Bind ViewModel.IsBackdropPickerVisible, Mode=OneWay}">
-    <TextBlock Text="Backdrop Effect"
-               Style="{StaticResource SubtitleTextBlockStyle}"/>
+                        Visibility="{x:Bind ViewModel.IsBackdropPickerVisible, Mode=OneWay}">
+                <TextBlock Text="Backdrop Effect"
+                           Style="{StaticResource SubtitleTextBlockStyle}"/>
 
-    <Grid ColumnSpacing="8">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-        <RadioButton Grid.Column="0"
-                     IsChecked="{x:Bind ViewModel.IsMicaBackdrop, Mode=TwoWay}"
-                     Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <TextBlock Text="Mica"
-                           Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Subtle wallpaper tint"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           TextWrapping="Wrap"/>
+                    <RadioButton Grid.Column="0"
+                                 IsChecked="{x:Bind ViewModel.IsMicaBackdrop, Mode=TwoWay}"
+                                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Mica"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="Subtle wallpaper tint"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Grid.Column="1"
+                                 IsChecked="{x:Bind ViewModel.IsMicaAltBackdrop, Mode=TwoWay}"
+                                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Mica Alt"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="Stronger wallpaper tint"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Grid.Column="2"
+                                 IsChecked="{x:Bind ViewModel.IsAcrylicBackdrop, Mode=TwoWay}"
+                                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Acrylic"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="Blurred transparency"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Grid.Column="3"
+                                 IsChecked="{x:Bind ViewModel.IsNoneBackdrop, Mode=TwoWay}"
+                                 Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="None"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="Solid background"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </RadioButton>
+                </Grid>
             </StackPanel>
-        </RadioButton>
-
-        <RadioButton Grid.Column="1"
-                     IsChecked="{x:Bind ViewModel.IsMicaAltBackdrop, Mode=TwoWay}"
-                     Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <TextBlock Text="Mica Alt"
-                           Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Stronger wallpaper tint"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
-        </RadioButton>
-
-        <RadioButton Grid.Column="2"
-                     IsChecked="{x:Bind ViewModel.IsAcrylicBackdrop, Mode=TwoWay}"
-                     Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <TextBlock Text="Acrylic"
-                           Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Blurred transparency"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
-        </RadioButton>
-
-        <RadioButton Grid.Column="3"
-                     IsChecked="{x:Bind ViewModel.IsNoneBackdrop, Mode=TwoWay}"
-                     Style="{StaticResource ThemeModeSelectionRadioButtonStyle}">
-            <StackPanel Spacing="4">
-                <TextBlock Text="None"
-                           Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Text="Solid background"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
-        </RadioButton>
-
-    </Grid>
-</StackPanel>
-            
+        
         </StackPanel>
     </ScrollViewer>
 </Page>
